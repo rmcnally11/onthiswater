@@ -1,5 +1,12 @@
 import { withFetchRevalidate } from "@/lib/external-fetch";
-import { getNewsletter, letterWeekId, loadLetterTomorrows, withCoastWaters } from "@/lib/newsletter";
+import {
+  getNewsletter,
+  letterGaugeDate,
+  letterGaugeServedAt,
+  letterWeekId,
+  loadLetterTomorrows,
+  withCoastWaters,
+} from "@/lib/newsletter";
 import { FieldLetterHeader, PrintSheet, RoomSaltWater } from "@/components/house-art";
 import { JsonLd } from "@/components/json-ld";
 import { LetterIssue } from "@/components/letter-issue";
@@ -63,10 +70,10 @@ export default async function NewsletterPage({
     );
   }
 
-  const gaugeAt = issue.desks
-    .map((desk) => desk.briefing?.generatedAt)
-    .filter((value): value is string => Boolean(value))
-    .sort()[0];
+  const served = issue.desks
+    .map((desk) => letterGaugeServedAt(desk.areaId, letterGaugeDate(desk.areaId, null)))
+    .filter((value): value is number => typeof value === "number");
+  const gaugeAt = served.length ? new Date(Math.min(...served)).toISOString() : undefined;
   return (
     <>
       {jsonLd}

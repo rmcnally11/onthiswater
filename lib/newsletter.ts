@@ -211,7 +211,12 @@ function letterGaugePointerTag(areaId: string, activity: string, date: string) {
 
 const stagedGauges = new Map<string, StoredGauge>();
 const stagedGeneration = new Map<string, string>();
+const servedAt = new Map<string, number>();
 let refreshKick: Promise<void> | null = null;
+
+export function letterGaugeServedAt(areaId: string, date: string) {
+  return servedAt.get(`${areaId}:${date}`);
+}
 
 function readGeneration(areaId: string, activity: string, date: string) {
   const key = letterGaugeKey(areaId, activity, date);
@@ -313,6 +318,7 @@ async function sharedGauge(areaId: string, activity: string, date: string) {
   const activityId = activity || "all";
   const generation = await readGeneration(areaId, activityId, ymd);
   const stored = await readGaugeSlot(areaId, activityId, ymd, generation);
+  servedAt.set(`${areaId}:${ymd}`, stored.storedAt);
   if (Date.now() - stored.storedAt >= LETTER_GAUGE_REFRESH_MS) scheduleLetterGaugeRefresh();
   return stored.briefing;
 }
