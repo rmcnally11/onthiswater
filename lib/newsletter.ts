@@ -200,38 +200,60 @@ export function letterGaugeDate(areaId: string, dateRaw?: string | null, now = n
   return ymdInZone(now, getArea(areaId).timezone);
 }
 
-type StoredGauge = { storedAt: number; briefing: Briefing };
+type GaugeBundle = { storedAt: number; briefings: Record<string, Briefing> };
 
 const servedAt = new Map<string, number>();
-const gaugeFill = new Map<string, Promise<StoredGauge>>();
+let gaugeFill: Promise<GaugeBundle> | null = null;
 
 export function letterGaugeServedAt(areaId: string, date: string) {
   return servedAt.get(`${areaId}:${date}`);
 }
 
-function gaugeFillKey(areaId: string, activity: string, date: string) {
+function gaugeSlot(areaId: string, activity: string, date: string) {
   return `${areaId}:${activity}:${date}`;
 }
 
-/** One fill per desk. A second caller waits on the same promise and does not start another. */
-function fillLetterGauge(areaId: string, activity: string, date: string) {
-  const key = gaugeFillKey(areaId, activity, date);
-  const pending = gaugeFill.get(key);
-  if (pending) return pending;
-  const work = getBriefing(areaId, activity, date, { isolated: true })
-    .then((briefing) => ({ storedAt: Date.now(), briefing }))
-    .finally(() => {
-      if (gaugeFill.get(key) === work) gaugeFill.delete(key);
+/** One key for the whole letter. It changes when any desk's local date changes. */
+function gaugeDateKey(now = new Date()) {
+  return DESKS.map((desk) => `${desk.areaId}=${letterGaugeDate(desk.areaId, null, now)}`).join(",");
+}
+
+/** One fill for every desk. A second caller waits on it and does not start another. */
+function fillLetterGauges() {
+  if (gaugeFill) return gaugeFill;
+  const work = (async () => {
+    const now = new Date();
+    const briefings: Record<string, Briefing> = {};
+    const specs = DESKS.flatMap((desk) => {
+      const today = letterGaugeDate(desk.areaId, null, now);
+      return [today, addDaysYmd(today, 1)].map((date) => ({ areaId: desk.areaId, date }));
     });
-  gaugeFill.set(key, work);
+    await Promise.all(
+      specs.map(async (spec) => {
+        briefings[gaugeSlot(spec.areaId, "all", spec.date)] = await getBriefing(spec.areaId, "all", spec.date, {
+          isolated: true,
+        });
+      }),
+    );
+    return { storedAt: Date.now(), briefings };
+  })().finally(() => {
+    if (gaugeFill === work) gaugeFill = null;
+  });
+  gaugeFill = work;
   return work;
 }
 
-// A stale entry is returned on this request. Next refills it after the response
-// (`pendingRevalidates` → `waitUntil`) and does not make the reader wait.
-const cachedLetterGauge = unstable_cache(fillLetterGauge, ["letter-gauge-v6"], {
-  revalidate: LETTER_GAUGE_REFRESH_MS / 1000,
-});
+// A stale bundle is returned on this request. Next refills that same entry after
+// the response (`pendingRevalidates` → `waitUntil`) and does not make the reader wait.
+const cachedLetterGauge = unstable_cache(
+  async (dateKey: string) => {
+    // `dateKey` is the cache key: every desk's local date. The fill reads the clock.
+    if (dateKey.length === 0) throw new Error("letter gauge date key missing");
+    return fillLetterGauges();
+  },
+  ["letter-gauge-v6"],
+  { revalidate: LETTER_GAUGE_REFRESH_MS / 1000 },
+);
 
 async function sharedGauge(areaId: string, activity: string, date: string) {
   if (loadDeskBriefing !== getBriefing) {
@@ -239,14 +261,17 @@ async function sharedGauge(areaId: string, activity: string, date: string) {
   }
   const ymd = letterGaugeDate(areaId, date || null);
   const activityId = activity || "all";
-  const stored = await cachedLetterGauge(areaId, activityId, ymd);
-  if (Date.now() - stored.storedAt < LETTER_GAUGE_MAX_AGE_MS) {
-    servedAt.set(`${areaId}:${ymd}`, stored.storedAt);
-    return stored.briefing;
+  const dateKey = gaugeDateKey();
+  let bundle = await cachedLetterGauge(dateKey);
+  const slot = gaugeSlot(areaId, activityId, ymd);
+  if (Date.now() - bundle.storedAt >= LETTER_GAUGE_MAX_AGE_MS || !bundle.briefings[slot]) {
+    if (activityId === "all") bundle = await fillLetterGauges();
+    else return getBriefing(areaId, activityId, ymd, { isolated: true });
   }
-  const fresh = await fillLetterGauge(areaId, activityId, ymd);
-  servedAt.set(`${areaId}:${ymd}`, fresh.storedAt);
-  return fresh.briefing;
+  const briefing = bundle.briefings[slot];
+  if (!briefing) return getBriefing(areaId, activityId, ymd, { isolated: true });
+  servedAt.set(`${areaId}:${ymd}`, bundle.storedAt);
+  return briefing;
 }
 
 type LetterGaugeOptions = {
