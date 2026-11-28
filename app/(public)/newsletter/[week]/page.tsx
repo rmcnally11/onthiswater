@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { LetterIssue } from "@/components/letter-issue";
 import { withFetchRevalidate, withHistoricalFetches } from "@/lib/external-fetch";
@@ -6,7 +7,7 @@ import { letterWeekMeta } from "@/lib/letter-copy";
 import { getNewsletter, letterWeekId, loadLetterTomorrows, withCoastWaters } from "@/lib/newsletter";
 import { indexableLetterArchives } from "@/lib/archive-paths";
 import { letterArticleJsonLd, letterBreadcrumbJsonLd, pageMeta } from "@/lib/seo";
-import { isPastYmd, isYmd } from "@/lib/time";
+import { isPastYmd, isYmd, ymdInZone } from "@/lib/time";
 
 // Dynamic segments otherwise render per request and send `private, no-store`.
 // A passed Saturday is cached 30 days. This week's URL is redirected to /newsletter.
@@ -16,6 +17,33 @@ export const dynamic = "error";
 
 function pastIssue(week: string) {
   return isYmd(week) && isPastYmd(week, letterWeekId());
+}
+
+/** Civil weekday of a real YYYY-MM-DD. Invalid dates (Feb 31) are not a weekday. */
+function saturdayYmd(week: string) {
+  if (!isYmd(week)) return false;
+  const [year, month, day] = week.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCDay() === 6
+  );
+}
+
+/**
+ * Saturdays from the oldest archived issue through today. This week's
+ * Saturday is included; proxy.ts still redirects that URL to /newsletter.
+ * Junk, other weekdays, earlier dates, and future dates are not issues.
+ */
+function isRealLetterIssue(week: string) {
+  if (!saturdayYmd(week)) return false;
+  const now = new Date();
+  const archives = indexableLetterArchives(now);
+  const first = archives[archives.length - 1];
+  if (!first || week < first) return false;
+  return week <= ymdInZone(now, "America/Chicago");
 }
 
 export function generateStaticParams() {
@@ -28,12 +56,12 @@ export async function generateMetadata({
   params: Promise<{ week: string }>;
 }): Promise<Metadata> {
   const { week } = await params;
-  const date = isYmd(week) ? week : "this Saturday";
-  const meta = letterWeekMeta(date);
+  if (!isRealLetterIssue(week)) notFound();
+  const meta = letterWeekMeta(week);
   return pageMeta({
     title: meta.title,
     description: meta.description,
-    path: `/newsletter/${isYmd(week) ? week : ""}`.replace(/\/$/, ""),
+    path: `/newsletter/${week}`,
     imageAlt: meta.imageAlt,
   });
 }
@@ -71,6 +99,7 @@ export default async function WeekLetterPage({
   params: Promise<{ week: string }>;
 }) {
   const { week } = await params;
+  if (!isRealLetterIssue(week)) notFound();
   const body = !pastIssue(week)
     ? await withFetchRevalidate(300, async () => {
       let issue;

@@ -95,3 +95,9 @@ The scripts run on Node 22 with `node --experimental-strip-types`. `test:upstrea
 Internal links must point at the canonical URL, not a URL that canonicalizes elsewhere.
 
 The Saturday letter linked each desk to `/?area=<desk>&theater=<coast>`. The home page canonical for that query is `/morning/<desk>`, so Google was shown the query string. The link is `/morning/<desk>`. Keep a query only when that page already reads it: `/morning/<desk>` reads `activity`. It does not read `theater` or `date`. A dated morning is the path `/morning/<desk>/<yyyy-mm-dd>`.
+
+## 12. A newsletter week that is not an issue is a 404 (2026-11-28)
+
+Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
+
+`/newsletter/not-a-week` and `/newsletter/2019-03-05` answered HTTP 200 with `robots: index, follow`. The 2019 date also emitted Article JSON-LD claiming that day was published. Each of those requests ran the letter function for about 8 seconds. `app/(public)/newsletter/[week]/page.tsx` calls `notFound()` from `generateMetadata` and the page unless the slug is a Saturday from the oldest `indexableLetterArchives()` date through today. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
