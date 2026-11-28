@@ -115,3 +115,9 @@ On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Bl
 Hobby cron jobs run once per day. A schedule that runs more often fails the deploy with `Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.` That includes every 4 minutes. Do not add that expression to `vercel.json`. The dispatch cron stays `0 10 * * *` UTC, which is 4:00am CST and 5:00am CDT.
 
 The 300-second letter gauge went cold for the next visitor: production measured 3.28s, over the 2.5s target, while a warm read was about half a second. `letter-gauge-v2` keeps the last gauge (`revalidate: false`) and, once it is 4 minutes old, refreshes it after the response. The visitor who arrives after a quiet stretch is served the stored gauge. The first fill after a deploy still computes, because nothing on Hobby can run every 4 minutes to do that ahead of them. Write the next copy into its own slot before moving the pointer. Replacing the live slot first makes the following visitor rebuild it.
+
+## 15. Do not rebuild a letter gauge in `after()` (2026-11-28)
+
+`after()` keeps the invocation open through `waitUntil` (`node_modules/next/dist/server/after/after-context.js`). The refresh called `getBriefing`, and `getMorningSnapshot` in `lib/briefing.ts` joins any in-flight read of the same hour on that instance. `revalidateTag(..., { expire: 0 })` also makes the next pointer read a miss, and a miss in `readGaugeSlot` calls `getBriefing` again.
+
+Production after #55, 7 minutes idle, five hits: 0.59s, 6.68s, 0.49s, 0.43s, 0.38s. The preview of that same code was 2.06s, 2.92s, then half a second. The slow one is the request that arrives while the refresh is still filling, or the request that misses the slot the refresh just published. `letter-gauge-v3` only reads the stored gauge. It does not schedule a refresh.

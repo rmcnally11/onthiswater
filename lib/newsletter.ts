@@ -1,5 +1,4 @@
-import { revalidateTag, unstable_cache } from "next/cache";
-import { after } from "next/server";
+import { unstable_cache } from "next/cache";
 import type { Briefing, TheaterId } from "@/lib/types";
 import { getBriefing } from "@/lib/briefing";
 import { COAST_DEADLINE_MS, withDeadline } from "@/lib/deadline";
@@ -190,94 +189,20 @@ export function setLetterBriefingForTests(loader: typeof getBriefing | null) {
 }
 
 /**
- * How long a stored letter gauge is served before a refresh is scheduled.
- * Hobby cron jobs run once a day, so a 4-minute cron cannot keep this warm.
- * The stored entry itself does not expire: a later visitor gets it immediately,
- * and the refresh runs after that response.
+ * Letter gauges stay stored. Rebuilding them after the response made the next
+ * request wait: production after a 7-minute idle was 0.59s, then 6.68s, then
+ * half a second. Hobby cannot cron often enough to refresh ahead of that
+ * request. The first fill after a deploy still computes.
  */
-export const LETTER_GAUGE_REFRESH_MS = 4 * 60 * 1000;
+const cachedLetterGauge = unstable_cache(
+  async (areaId: string, activity: string, date: string) => getBriefing(areaId, activity, date || null),
+  ["letter-gauge-v3"],
+  { revalidate: false },
+);
 
-export function letterGaugeIsStale(storedAt: number, now = Date.now()) {
-  return now - storedAt >= LETTER_GAUGE_REFRESH_MS;
-}
-
-type StoredGauge = { briefing: Briefing; storedAt: number };
-
-function letterGaugeKey(areaId: string, activity: string, date: string) {
-  return `${areaId}:${activity}:${date || "today"}`;
-}
-
-/** The published slot. Only this tag is replaced, and only after the other slot is already stored. */
-function letterGaugePointerTag(areaId: string, activity: string, date: string) {
-  return `letter-gauge-v2-gen:${letterGaugeKey(areaId, activity, date)}`;
-}
-
-const stagedGauges = new Map<string, StoredGauge>();
-const stagedGeneration = new Map<string, string>();
-const gaugeRefreshInflight = new Set<string>();
-
-function readGeneration(areaId: string, activity: string, date: string) {
-  const key = letterGaugeKey(areaId, activity, date);
-  return unstable_cache(
-    async () => stagedGeneration.get(key) ?? "1",
-    ["letter-gauge-v2-generation", areaId, activity, date],
-    { revalidate: false, tags: [letterGaugePointerTag(areaId, activity, date)] },
-  )();
-}
-
-function readGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
-  const slotKey = `${letterGaugeKey(areaId, activity, date)}:${generation}`;
-  return unstable_cache(
-    async () => {
-      const staged = stagedGauges.get(slotKey);
-      if (staged) {
-        stagedGauges.delete(slotKey);
-        return staged;
-      }
-      const briefing = await getBriefing(areaId, activity, date || null);
-      return { briefing, storedAt: Date.now() };
-    },
-    ["letter-gauge-v2", areaId, activity, date, generation],
-    { revalidate: false },
-  )();
-}
-
-async function refreshStoredGauge(areaId: string, activity: string, date: string, generation: string) {
-  const key = letterGaugeKey(areaId, activity, date);
-  const next = generation === "1" ? "2" : "1";
-  const slotKey = `${key}:${next}`;
-  try {
-    const briefing = await getBriefing(areaId, activity, date || null);
-    stagedGauges.set(slotKey, { briefing, storedAt: Date.now() });
-    await readGaugeSlot(areaId, activity, date, next);
-    stagedGeneration.set(key, next);
-    revalidateTag(letterGaugePointerTag(areaId, activity, date), { expire: 0 });
-    await readGeneration(areaId, activity, date);
-  } catch {
-    stagedGauges.delete(slotKey);
-    stagedGeneration.delete(key);
-  } finally {
-    gaugeRefreshInflight.delete(key);
-  }
-}
-
-function scheduleGaugeRefresh(areaId: string, activity: string, date: string, generation: string) {
-  const key = letterGaugeKey(areaId, activity, date);
-  if (gaugeRefreshInflight.has(key)) return;
-  gaugeRefreshInflight.add(key);
-  try {
-    after(() => refreshStoredGauge(areaId, activity, date, generation));
-  } catch {
-    gaugeRefreshInflight.delete(key);
-  }
-}
-
-async function sharedGauge(areaId: string, activity: string, date: string) {
+function sharedGauge(areaId: string, activity: string, date: string) {
   if (loadDeskBriefing !== getBriefing) return loadDeskBriefing(areaId, activity, date || null);
-  const generation = await readGeneration(areaId, activity, date);
-  const stored = await readGaugeSlot(areaId, activity, date, generation);
-  if (letterGaugeIsStale(stored.storedAt)) scheduleGaugeRefresh(areaId, activity, date, generation);
-  return stored.briefing;
+  return cachedLetterGauge(areaId, activity, date);
 }
 
 type LetterGaugeOptions = {
