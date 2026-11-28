@@ -1,4 +1,5 @@
 import { revalidateTag, unstable_cache } from "next/cache";
+import { headers } from "next/headers";
 import { after } from "next/server";
 import type { Briefing, TheaterId } from "@/lib/types";
 import { getBriefing } from "@/lib/briefing";
@@ -283,14 +284,33 @@ export async function refreshLetterGauges(now = new Date()) {
 function scheduleLetterGaugeRefresh() {
   if (refreshKick) return;
   refreshKick = Promise.resolve();
+  // Captured during render. Reading headers inside after() does not see the request.
+  const context = headers().then((headerList) => ({
+    host: headerList.get("x-forwarded-host") ?? headerList.get("host"),
+    proto: headerList.get("x-forwarded-proto") ?? "https",
+    cookie: headerList.get("cookie") ?? "",
+    secret: process.env.CRON_SECRET?.trim() ?? "",
+  }));
   try {
     after(() => {
-      // Same module as the reader, so the new slot lands in the cache the page reads.
-      // getBriefing is isolated, and the live slot is not expired, so the next request
-      // does not join this fill.
-      refreshKick = refreshLetterGauges().finally(() => {
-        refreshKick = null;
-      });
+      // The rebuild runs on its own invocation. This call only waits for the
+      // route to accept the work, not for getBriefing.
+      refreshKick = context
+        .then(async (ctx) => {
+          if (!ctx.host) return;
+          await fetch(`${ctx.proto}://${ctx.host}/api/letter-gauge`, {
+            method: "POST",
+            headers: {
+              cookie: ctx.cookie,
+              ...(ctx.secret ? { authorization: `Bearer ${ctx.secret}` } : {}),
+            },
+            signal: AbortSignal.timeout(1500),
+          });
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          refreshKick = null;
+        });
       return refreshKick;
     });
   } catch {

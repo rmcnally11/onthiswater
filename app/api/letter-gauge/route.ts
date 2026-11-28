@@ -9,10 +9,19 @@ function authorized(request: NextRequest) {
   return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
-/** Returns before the rebuild. The rebuild does not share the page invocation. */
+/** `?wait=1` finishes the rebuild in this invocation. The page kick does not wait. */
 export async function POST(request: NextRequest) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "The gauge refresh is locked." }, { status: 401 });
+  }
+  if (request.nextUrl.searchParams.get("wait") === "1") {
+    try {
+      await refreshLetterGauges();
+      return NextResponse.json({ ok: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "refresh failed";
+      return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    }
   }
   after(() => refreshLetterGauges());
   return NextResponse.json({ ok: true });
