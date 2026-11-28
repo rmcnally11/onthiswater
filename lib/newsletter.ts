@@ -269,40 +269,53 @@ export async function refreshLetterGauges(now = new Date()) {
       { areaId: desk.areaId, date: addDaysYmd(today, 1) },
     ];
   });
-  await Promise.all(specs.map((spec) => writeGaugeSlot(spec.areaId, "all", spec.date, generation)));
-  for (const spec of specs) {
-    await publishGaugePointer(spec.areaId, "all", spec.date, generation);
-  }
-}
-
-async function kickLetterGaugeRefresh() {
   try {
-    const headerList = await headers();
-    const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-    if (!host) return;
-    const proto = headerList.get("x-forwarded-proto") ?? "https";
-    const secret = process.env.CRON_SECRET?.trim();
-    await fetch(`${proto}://${host}/api/letter-gauge`, {
-      method: "POST",
-      headers: {
-        cookie: headerList.get("cookie") ?? "",
-        ...(secret ? { authorization: `Bearer ${secret}` } : {}),
-      },
-      signal: AbortSignal.timeout(1500),
-    });
-  } catch {
-    // The page already has the stored gauge. A missed kick leaves it in place.
-  } finally {
-    refreshKick = null;
+    await Promise.all(specs.map((spec) => writeGaugeSlot(spec.areaId, "all", spec.date, generation)));
+    for (const spec of specs) {
+      await publishGaugePointer(spec.areaId, "all", spec.date, generation);
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "refresh failed";
+    console.error(`letter gauge refresh failed: ${message}`);
+    throw error;
   }
 }
 
 function scheduleLetterGaugeRefresh() {
   if (refreshKick) return;
   refreshKick = Promise.resolve();
+  // Read the request headers during render. `headers()` inside after() does not
+  // see them, so the kick never left the page and the gauge stayed put.
+  const context = headers().then((headerList) => ({
+    host: headerList.get("x-forwarded-host") ?? headerList.get("host"),
+    proto: headerList.get("x-forwarded-proto") ?? "https",
+    cookie: headerList.get("cookie") ?? "",
+    secret: process.env.CRON_SECRET?.trim() ?? "",
+  }));
   try {
     after(() => {
-      refreshKick = kickLetterGaugeRefresh();
+      refreshKick = context
+        .then(async (ctx) => {
+          if (!ctx.host) return;
+          const response = await fetch(`${ctx.proto}://${ctx.host}/api/letter-gauge`, {
+            method: "POST",
+            headers: {
+              cookie: ctx.cookie,
+              ...(ctx.secret ? { authorization: `Bearer ${ctx.secret}` } : {}),
+            },
+            signal: AbortSignal.timeout(1500),
+          });
+          if (!response.ok) {
+            console.error(`letter gauge kick answered ${response.status}`);
+          }
+        })
+        .catch((error: unknown) => {
+          const message = error instanceof Error ? error.message : "kick failed";
+          console.error(`letter gauge kick failed: ${message}`);
+        })
+        .finally(() => {
+          refreshKick = null;
+        });
       return refreshKick;
     });
   } catch {

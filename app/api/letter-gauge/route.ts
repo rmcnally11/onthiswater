@@ -1,6 +1,8 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { refreshLetterGauges } from "@/lib/newsletter";
 
+export const maxDuration = 60;
+
 function authorized(request: NextRequest) {
   const secret = process.env.CRON_SECRET?.trim();
   if (!secret) return true;
