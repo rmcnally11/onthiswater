@@ -1,5 +1,4 @@
 import { revalidateTag, unstable_cache } from "next/cache";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import type { Briefing, TheaterId } from "@/lib/types";
 import { getBriefing } from "@/lib/briefing";
@@ -284,38 +283,14 @@ export async function refreshLetterGauges(now = new Date()) {
 function scheduleLetterGaugeRefresh() {
   if (refreshKick) return;
   refreshKick = Promise.resolve();
-  // Read the request headers during render. `headers()` inside after() does not
-  // see them, so the kick never left the page and the gauge stayed put.
-  const context = headers().then((headerList) => ({
-    host: headerList.get("x-forwarded-host") ?? headerList.get("host"),
-    proto: headerList.get("x-forwarded-proto") ?? "https",
-    cookie: headerList.get("cookie") ?? "",
-    secret: process.env.CRON_SECRET?.trim() ?? "",
-  }));
   try {
     after(() => {
-      refreshKick = context
-        .then(async (ctx) => {
-          if (!ctx.host) return;
-          const response = await fetch(`${ctx.proto}://${ctx.host}/api/letter-gauge`, {
-            method: "POST",
-            headers: {
-              cookie: ctx.cookie,
-              ...(ctx.secret ? { authorization: `Bearer ${ctx.secret}` } : {}),
-            },
-            signal: AbortSignal.timeout(1500),
-          });
-          if (!response.ok) {
-            console.error(`letter gauge kick answered ${response.status}`);
-          }
-        })
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : "kick failed";
-          console.error(`letter gauge kick failed: ${message}`);
-        })
-        .finally(() => {
-          refreshKick = null;
-        });
+      // Same module as the reader, so the new slot lands in the cache the page reads.
+      // getBriefing is isolated, and the live slot is not expired, so the next request
+      // does not join this fill.
+      refreshKick = refreshLetterGauges().finally(() => {
+        refreshKick = null;
+      });
       return refreshKick;
     });
   } catch {
