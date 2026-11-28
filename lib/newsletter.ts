@@ -207,51 +207,66 @@ function letterGaugeKey(areaId: string, activity: string, date: string) {
   return `${areaId}:${activity}:${date || "today"}`;
 }
 
-function letterGaugeTag(areaId: string, activity: string, date: string) {
-  return `letter-gauge-v2:${letterGaugeKey(areaId, activity, date)}`;
+/** The published slot. Only this tag is replaced, and only after the other slot is already stored. */
+function letterGaugePointerTag(areaId: string, activity: string, date: string) {
+  return `letter-gauge-v2-gen:${letterGaugeKey(areaId, activity, date)}`;
 }
 
-/** Filled by a background refresh, then copied into the data cache on the same instance. */
 const stagedGauges = new Map<string, StoredGauge>();
+const stagedGeneration = new Map<string, string>();
 const gaugeRefreshInflight = new Set<string>();
 
-async function computeStoredGauge(areaId: string, activity: string, date: string): Promise<StoredGauge> {
-  const staged = stagedGauges.get(letterGaugeKey(areaId, activity, date));
-  if (staged) {
-    stagedGauges.delete(letterGaugeKey(areaId, activity, date));
-    return staged;
-  }
-  const briefing = await getBriefing(areaId, activity, date || null);
-  return { briefing, storedAt: Date.now() };
-}
-
-function readStoredGauge(areaId: string, activity: string, date: string) {
-  return unstable_cache(computeStoredGauge, ["letter-gauge-v2", areaId, activity, date], {
-    revalidate: false,
-    tags: [letterGaugeTag(areaId, activity, date)],
-  })(areaId, activity, date);
-}
-
-async function refreshStoredGauge(areaId: string, activity: string, date: string) {
+function readGeneration(areaId: string, activity: string, date: string) {
   const key = letterGaugeKey(areaId, activity, date);
+  return unstable_cache(
+    async () => stagedGeneration.get(key) ?? "1",
+    ["letter-gauge-v2-generation", areaId, activity, date],
+    { revalidate: false, tags: [letterGaugePointerTag(areaId, activity, date)] },
+  )();
+}
+
+function readGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
+  const slotKey = `${letterGaugeKey(areaId, activity, date)}:${generation}`;
+  return unstable_cache(
+    async () => {
+      const staged = stagedGauges.get(slotKey);
+      if (staged) {
+        stagedGauges.delete(slotKey);
+        return staged;
+      }
+      const briefing = await getBriefing(areaId, activity, date || null);
+      return { briefing, storedAt: Date.now() };
+    },
+    ["letter-gauge-v2", areaId, activity, date, generation],
+    { revalidate: false },
+  )();
+}
+
+async function refreshStoredGauge(areaId: string, activity: string, date: string, generation: string) {
+  const key = letterGaugeKey(areaId, activity, date);
+  const next = generation === "1" ? "2" : "1";
+  const slotKey = `${key}:${next}`;
   try {
     const briefing = await getBriefing(areaId, activity, date || null);
-    stagedGauges.set(key, { briefing, storedAt: Date.now() });
-    revalidateTag(letterGaugeTag(areaId, activity, date), { expire: 0 });
-    await readStoredGauge(areaId, activity, date);
+    stagedGauges.set(slotKey, { briefing, storedAt: Date.now() });
+    await readGaugeSlot(areaId, activity, date, next);
+    stagedGeneration.set(key, next);
+    revalidateTag(letterGaugePointerTag(areaId, activity, date), { expire: 0 });
+    await readGeneration(areaId, activity, date);
   } catch {
-    stagedGauges.delete(key);
+    stagedGauges.delete(slotKey);
+    stagedGeneration.delete(key);
   } finally {
     gaugeRefreshInflight.delete(key);
   }
 }
 
-function scheduleGaugeRefresh(areaId: string, activity: string, date: string) {
+function scheduleGaugeRefresh(areaId: string, activity: string, date: string, generation: string) {
   const key = letterGaugeKey(areaId, activity, date);
   if (gaugeRefreshInflight.has(key)) return;
   gaugeRefreshInflight.add(key);
   try {
-    after(() => refreshStoredGauge(areaId, activity, date));
+    after(() => refreshStoredGauge(areaId, activity, date, generation));
   } catch {
     gaugeRefreshInflight.delete(key);
   }
@@ -259,8 +274,9 @@ function scheduleGaugeRefresh(areaId: string, activity: string, date: string) {
 
 async function sharedGauge(areaId: string, activity: string, date: string) {
   if (loadDeskBriefing !== getBriefing) return loadDeskBriefing(areaId, activity, date || null);
-  const stored = await readStoredGauge(areaId, activity, date);
-  if (letterGaugeIsStale(stored.storedAt)) scheduleGaugeRefresh(areaId, activity, date);
+  const generation = await readGeneration(areaId, activity, date);
+  const stored = await readGaugeSlot(areaId, activity, date, generation);
+  if (letterGaugeIsStale(stored.storedAt)) scheduleGaugeRefresh(areaId, activity, date, generation);
   return stored.briefing;
 }
 
