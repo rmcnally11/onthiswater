@@ -131,6 +131,7 @@ export async function getMorningSnapshot(
   activityRaw?: string | null,
   dateRaw?: string | null,
   hourRaw?: string | null,
+  opts?: { isolated?: boolean },
 ): Promise<MorningSnapshot> {
   const { area, activity, dateYmd, hourKey, key } = resolveMorningHour(
     areaId,
@@ -138,8 +139,12 @@ export async function getMorningSnapshot(
     dateRaw,
     hourRaw,
   );
-  const pending = inflight.get(key);
-  if (pending) return pending;
+  // A letter refresh must not join a live page read of the same hour. Sharing
+  // this promise made the next /newsletter request wait out the rebuild.
+  if (!opts?.isolated) {
+    const pending = inflight.get(key);
+    if (pending) return pending;
+  }
 
   const at = instantFor(dateYmd, hourKey, area.timezone);
   const retire = snapshotHour(new Date(at.getTime() - 48 * 3600000), area.timezone);
@@ -150,9 +155,9 @@ export async function getMorningSnapshot(
     () => computeSnapshot(area.id, activity, dateYmd, hourKey),
     retireKey,
   ).finally(() => {
-    if (inflight.get(key) === work) inflight.delete(key);
+    if (!opts?.isolated && inflight.get(key) === work) inflight.delete(key);
   });
-  inflight.set(key, work);
+  if (!opts?.isolated) inflight.set(key, work);
   return work;
 }
 
@@ -160,7 +165,8 @@ export async function getBriefing(
   areaId?: string | null,
   activityRaw?: string | null,
   dateRaw?: string | null,
+  opts?: { isolated?: boolean },
 ): Promise<Briefing> {
-  const snap = await getMorningSnapshot(areaId, activityRaw, dateRaw);
+  const snap = await getMorningSnapshot(areaId, activityRaw, dateRaw, null, opts);
   return snap.briefing;
 }

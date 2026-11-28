@@ -1,8 +1,10 @@
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
+import { headers } from "next/headers";
+import { after } from "next/server";
 import type { Briefing, TheaterId } from "@/lib/types";
 import { getBriefing } from "@/lib/briefing";
 import { COAST_DEADLINE_MS, withDeadline } from "@/lib/deadline";
-import { addDaysYmd, clockParts, isYmd, mostRecentSaturday } from "@/lib/time";
+import { addDaysYmd, clockParts, isYmd, mostRecentSaturday, ymdInZone } from "@/lib/time";
 import { SPECIES } from "@/lib/data/species";
 import {
   MONTH_NAMES,
@@ -13,7 +15,7 @@ import {
   theaterLabel,
   type ClosureNote,
 } from "@/lib/data/fundamentals";
-import { AREAS } from "@/lib/data/areas";
+import { AREAS, getArea } from "@/lib/data/areas";
 import { DESKS } from "@/lib/desks";
 import { isAllCoasts } from "@/lib/coasts";
 import { publishLetter } from "@/lib/letter-copy";
@@ -188,21 +190,131 @@ export function setLetterBriefingForTests(loader: typeof getBriefing | null) {
   loadDeskBriefing = loader ?? getBriefing;
 }
 
-/**
- * Letter gauges stay stored. Rebuilding them after the response made the next
- * request wait: production after a 7-minute idle was 0.59s, then 6.68s, then
- * half a second. Hobby cannot cron often enough to refresh ahead of that
- * request. The first fill after a deploy still computes.
- */
-const cachedLetterGauge = unstable_cache(
-  async (areaId: string, activity: string, date: string) => getBriefing(areaId, activity, date || null),
-  ["letter-gauge-v3"],
-  { revalidate: false },
-);
+/** Refresh once a stored gauge is this old. The hard cap is 10 minutes. */
+export const LETTER_GAUGE_REFRESH_MS = 5 * 60 * 1000;
 
-function sharedGauge(areaId: string, activity: string, date: string) {
-  if (loadDeskBriefing !== getBriefing) return loadDeskBriefing(areaId, activity, date || null);
-  return cachedLetterGauge(areaId, activity, date);
+/** Today's letter date in the water's own zone, so the key rolls at local midnight. */
+export function letterGaugeDate(areaId: string, dateRaw?: string | null, now = new Date()) {
+  if (dateRaw) return dateRaw;
+  return ymdInZone(now, getArea(areaId).timezone);
+}
+
+type StoredGauge = { briefing: Briefing; storedAt: number };
+
+function letterGaugeKey(areaId: string, activity: string, date: string) {
+  return `${areaId}:${activity}:${date}`;
+}
+
+function letterGaugePointerTag(areaId: string, activity: string, date: string) {
+  return `letter-gauge-v4-gen:${letterGaugeKey(areaId, activity, date)}`;
+}
+
+const stagedGauges = new Map<string, StoredGauge>();
+const stagedGeneration = new Map<string, string>();
+let refreshKick: Promise<void> | null = null;
+
+function readGeneration(areaId: string, activity: string, date: string) {
+  const key = letterGaugeKey(areaId, activity, date);
+  return unstable_cache(
+    async () => stagedGeneration.get(key) ?? "1",
+    ["letter-gauge-v4-generation", areaId, activity, date],
+    { revalidate: false, tags: [letterGaugePointerTag(areaId, activity, date)] },
+  )();
+}
+
+function readGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
+  const slotKey = `${letterGaugeKey(areaId, activity, date)}:${generation}`;
+  return unstable_cache(
+    async () => {
+      const staged = stagedGauges.get(slotKey);
+      if (staged) {
+        stagedGauges.delete(slotKey);
+        return staged;
+      }
+      const briefing = await getBriefing(areaId, activity, date, { isolated: true });
+      return { briefing, storedAt: Date.now() };
+    },
+    ["letter-gauge-v4", areaId, activity, date, generation],
+    { revalidate: false },
+  )();
+}
+
+async function writeGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
+  const briefing = await getBriefing(areaId, activity, date, { isolated: true });
+  stagedGauges.set(`${letterGaugeKey(areaId, activity, date)}:${generation}`, {
+    briefing,
+    storedAt: Date.now(),
+  });
+  await readGaugeSlot(areaId, activity, date, generation);
+}
+
+async function publishGaugePointer(areaId: string, activity: string, date: string, generation: string) {
+  stagedGeneration.set(letterGaugeKey(areaId, activity, date), generation);
+  revalidateTag(letterGaugePointerTag(areaId, activity, date), { expire: 0 });
+  await readGeneration(areaId, activity, date);
+}
+
+/** Fill the next slot, then move the pointer. The slot a reader is on stays readable. */
+export async function refreshLetterGauges(now = new Date()) {
+  const generation = String(now.getTime());
+  const specs = DESKS.flatMap((desk) => {
+    const today = letterGaugeDate(desk.areaId, null, now);
+    return [
+      { areaId: desk.areaId, date: today },
+      { areaId: desk.areaId, date: addDaysYmd(today, 1) },
+    ];
+  });
+  await Promise.all(specs.map((spec) => writeGaugeSlot(spec.areaId, "all", spec.date, generation)));
+  for (const spec of specs) {
+    await publishGaugePointer(spec.areaId, "all", spec.date, generation);
+  }
+}
+
+async function kickLetterGaugeRefresh() {
+  try {
+    const headerList = await headers();
+    const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+    if (!host) return;
+    const proto = headerList.get("x-forwarded-proto") ?? "https";
+    const secret = process.env.CRON_SECRET?.trim();
+    await fetch(`${proto}://${host}/api/letter-gauge`, {
+      method: "POST",
+      headers: {
+        cookie: headerList.get("cookie") ?? "",
+        ...(secret ? { authorization: `Bearer ${secret}` } : {}),
+      },
+      signal: AbortSignal.timeout(1500),
+    });
+  } catch {
+    // The page already has the stored gauge. A missed kick leaves it in place.
+  } finally {
+    refreshKick = null;
+  }
+}
+
+function scheduleLetterGaugeRefresh() {
+  if (refreshKick) return;
+  refreshKick = Promise.resolve();
+  try {
+    after(() => {
+      refreshKick = kickLetterGaugeRefresh();
+      return refreshKick;
+    });
+  } catch {
+    refreshKick = null;
+  }
+}
+
+async function sharedGauge(areaId: string, activity: string, date: string) {
+  if (loadDeskBriefing !== getBriefing) {
+    return date ? loadDeskBriefing(areaId, activity, date) : loadDeskBriefing(areaId);
+  }
+  const ymd = letterGaugeDate(areaId, date || null);
+  const activityId = activity || "all";
+  const generation = await readGeneration(areaId, activityId, ymd);
+  const stored = await readGaugeSlot(areaId, activityId, ymd, generation);
+  if (Date.now() - stored.storedAt >= LETTER_GAUGE_REFRESH_MS) scheduleLetterGaugeRefresh();
+  return stored.briefing;
 }
 
 type LetterGaugeOptions = {

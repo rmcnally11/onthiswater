@@ -63,9 +63,14 @@ export default async function NewsletterPage({
     );
   }
 
+  const gaugeAt = issue.desks
+    .map((desk) => desk.briefing?.generatedAt)
+    .filter((value): value is string => Boolean(value))
+    .sort()[0];
   return (
     <>
       {jsonLd}
+      {gaugeAt ? <span data-gauge-at={gaugeAt} hidden /> : null}
       <LetterIssue issue={issue} coasts={coasts} tomorrows={tomorrows} />
     </>
   );

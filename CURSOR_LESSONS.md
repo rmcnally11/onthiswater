@@ -121,3 +121,9 @@ The 300-second letter gauge went cold for the next visitor: production measured 
 `after()` keeps the invocation open through `waitUntil` (`node_modules/next/dist/server/after/after-context.js`). The refresh called `getBriefing`, and `getMorningSnapshot` in `lib/briefing.ts` joins any in-flight read of the same hour on that instance. `revalidateTag(..., { expire: 0 })` also makes the next pointer read a miss, and a miss in `readGaugeSlot` calls `getBriefing` again.
 
 Production after #55, 7 minutes idle, five hits: 0.59s, 6.68s, 0.49s, 0.43s, 0.38s. The preview of that same code was 2.06s, 2.92s, then half a second. The slow one is the request that arrives while the refresh is still filling, or the request that misses the slot the refresh just published. `letter-gauge-v3` only reads the stored gauge. It does not schedule a refresh.
+
+## 16. A stored letter gauge still has to move, on its own invocation (2026-11-28)
+
+Leaving `revalidate: false` with no refresh froze the wind. An empty date was the same cache key tomorrow as today, so the letter would not roll at local midnight. A gauge the reader is served must be under 10 minutes old when people are actually loading the page.
+
+The rebuild does not run inside the page invocation, and it does not join `inflight` in `getMorningSnapshot` (`isolated: true`). It writes the next slot first. The pointer moves only after that slot is stored. A pointer miss falls back to slot `1`, which is still a stored gauge, not a new `getBriefing`. The cache key includes the water's local date from `letterGaugeDate`.

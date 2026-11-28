@@ -5,6 +5,8 @@ import { proxy } from "@/proxy";
 import { cookieValue, documentCookie } from "@/lib/cookie-jar";
 import { fetchCacheFields, withFetchRevalidate, withHistoricalFetches, HISTORICAL_REVALIDATE } from "@/lib/external-fetch";
 import {
+  LETTER_GAUGE_REFRESH_MS,
+  letterGaugeDate,
   loadLetterTomorrows,
   setLetterBriefingForTests,
   withCoastWaters,
@@ -116,11 +118,14 @@ assert.match(liveLetter, /withFetchRevalidate\(300/);
 assert.match(liveLetter, /chainTomorrows:\s*true/);
 
 const letterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
-assert.match(letterSource, /letter-gauge-v3/);
+assert.match(letterSource, /letter-gauge-v4/);
 assert.match(letterSource, /revalidate:\s*false/);
-assert.doesNotMatch(letterSource, /revalidate:\s*300/);
-assert.doesNotMatch(letterSource, /after\(/);
-assert.doesNotMatch(letterSource, /revalidateTag/);
+assert.match(letterSource, /isolated:\s*true/);
+assert.match(letterSource, /\/api\/letter-gauge/);
+assert.equal(LETTER_GAUGE_REFRESH_MS <= 10 * 60 * 1000, true);
+assert.equal(letterGaugeDate("galveston", "2026-01-02"), "2026-01-02");
+assert.equal(letterGaugeDate("galveston", null, new Date("2026-11-29T05:30:00Z")), "2026-11-28");
+assert.equal(letterGaugeDate("galveston", null, new Date("2026-11-29T06:30:00Z")), "2026-11-29");
 
 const sharedGauge = await withFetchRevalidate(300, async () => fetchCacheFields("no-store"));
 assert.deepEqual(sharedGauge, { revalidate: 300 });
