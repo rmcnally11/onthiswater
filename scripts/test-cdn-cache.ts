@@ -122,6 +122,8 @@ assert.match(letterSource, /letter-gauge-v6/);
 assert.match(letterSource, /isolated:\s*true/);
 assert.match(letterSource, /LETTER_GAUGE_MAX_AGE_MS = 10 \* 60 \* 1000/);
 assert.doesNotMatch(letterSource, /\/api\/letter-gauge/);
+assert.equal(LETTER_GAUGE_REFRESH_MS / 1000, 300);
+assert.match(letterSource, /revalidate: 300/);
 assert.equal(LETTER_GAUGE_REFRESH_MS <= 10 * 60 * 1000, true);
 assert.equal(letterGaugeDate("galveston", "2026-01-02"), "2026-01-02");
 assert.equal(letterGaugeDate("galveston", null, new Date("2026-11-29T05:30:00Z")), "2026-11-28");

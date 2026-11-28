@@ -252,7 +252,8 @@ const cachedLetterGauge = unstable_cache(
     return fillLetterGauges();
   },
   ["letter-gauge-v6"],
-  { revalidate: LETTER_GAUGE_REFRESH_MS / 1000 },
+  // 300 seconds, the same window as LETTER_GAUGE_REFRESH_MS.
+  { revalidate: 300 },
 );
 
 async function sharedGauge(areaId: string, activity: string, date: string) {
