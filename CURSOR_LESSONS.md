@@ -107,3 +107,5 @@ Dynamic routes must 404 on slugs that aren't real content; never 200 + index on 
 `/newsletter` stays `force-dynamic` because it reads the coasts cookie and the query. That personalization does not have to make every gauge read `cache: "no-store"`. Wrap those briefing fetches in `withFetchRevalidate(300, …)`, the same helper this week's `/newsletter/[week]` path uses, so visitors in a five-minute window share one upstream read. The HTML stays per visitor.
 
 `loadLetterTomorrows` used to wait until every desk's briefing had settled, then start a second round. Start each desk's tomorrow fetch when that desk's briefing resolves so the two rounds overlap. Do not await one independent batch and only then start the next.
+
+On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Blob snapshot read inside `getBriefing`, which that helper does not cover. The live letter stores the gauge itself for 300 seconds (`letter-gauge-v1` in `lib/newsletter.ts`). Dispatch, `/api/letter`, and `/newsletter/[week]` do not use that cache.

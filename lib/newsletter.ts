@@ -188,6 +188,22 @@ export function setLetterBriefingForTests(loader: typeof getBriefing | null) {
   loadDeskBriefing = loader ?? getBriefing;
 }
 
+/**
+ * The letter's live gauges, shared for five minutes. `withFetchRevalidate` covers
+ * the NOAA fetch. It does not cover the Blob snapshot read, which is the wait
+ * between visitors. This cache stores the gauge itself.
+ */
+const cachedLetterGauge = unstable_cache(
+  async (areaId: string, activity: string, date: string) => getBriefing(areaId, activity, date || null),
+  ["letter-gauge-v1"],
+  { revalidate: 300 },
+);
+
+function sharedGauge(areaId: string, activity: string, date: string) {
+  if (loadDeskBriefing !== getBriefing) return loadDeskBriefing(areaId, activity, date || null);
+  return cachedLetterGauge(areaId, activity, date);
+}
+
 type LetterGaugeOptions = {
   /** Start each desk's tomorrow gauge when that desk's briefing resolves. */
   chainTomorrows?: boolean;
@@ -199,21 +215,23 @@ type LetterGaugeOptions = {
  */
 const chainedTomorrows = new WeakMap<NewsletterIssue, Map<string, Promise<Briefing | null>>>();
 
-function readTomorrow(areaId: string, briefing: Briefing) {
+function readTomorrow(areaId: string, briefing: Briefing, share: boolean) {
   const ymd = addDaysYmd(briefing.forDate, 1);
-  return withDeadline(loadDeskBriefing(areaId, "all", ymd), COAST_DEADLINE_MS, areaId).catch(() => null);
+  const pending = share ? sharedGauge(areaId, "all", ymd) : loadDeskBriefing(areaId, "all", ymd);
+  return withDeadline(pending, COAST_DEADLINE_MS, areaId).catch(() => null);
 }
 
 function armTomorrow(
   chain: Map<string, Promise<Briefing | null>> | null,
   areaId: string,
   pending: Promise<Briefing>,
+  share: boolean,
 ) {
   if (chain) {
     chain.set(
       areaId,
       pending.then(
-        (value) => readTomorrow(areaId, value),
+        (value) => readTomorrow(areaId, value, share),
         () => null,
       ),
     );
@@ -232,9 +250,19 @@ export async function hydrateLetterDesks(
 ): Promise<NewsletterIssue> {
   if (issue.frozen) return issue;
   const chain = options?.chainTomorrows ? new Map<string, Promise<Briefing | null>>() : null;
+  const share = chain != null;
   const settled = await Promise.allSettled(
     issue.desks.map((desk) =>
-      armTomorrow(chain, desk.areaId, withDeadline(loadDeskBriefing(desk.areaId), COAST_DEADLINE_MS, desk.areaId)),
+      armTomorrow(
+        chain,
+        desk.areaId,
+        withDeadline(
+          share ? sharedGauge(desk.areaId, "all", "") : loadDeskBriefing(desk.areaId),
+          COAST_DEADLINE_MS,
+          desk.areaId,
+        ),
+        share,
+      ),
     ),
   );
   const desks = issue.desks.map((desk, i) => {
@@ -353,9 +381,19 @@ export async function withCoastWaters(
   const missing = waters.filter((a) => !have.has(a.id));
   const dateRaw = filtered.frozen ? filtered.weekId : null;
   const extra = options?.chainTomorrows ? new Map<string, Promise<Briefing | null>>() : null;
+  const share = extra != null;
   const settled = await Promise.allSettled(
     missing.map((a) =>
-      armTomorrow(extra, a.id, withDeadline(loadDeskBriefing(a.id, "all", dateRaw), COAST_DEADLINE_MS, a.id)),
+      armTomorrow(
+        extra,
+        a.id,
+        withDeadline(
+          share ? sharedGauge(a.id, "all", dateRaw ?? "") : loadDeskBriefing(a.id, "all", dateRaw),
+          COAST_DEADLINE_MS,
+          a.id,
+        ),
+        share,
+      ),
     ),
   );
 

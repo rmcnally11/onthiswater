@@ -115,6 +115,10 @@ assert.doesNotMatch(liveLetter, /generateStaticParams/);
 assert.match(liveLetter, /withFetchRevalidate\(300/);
 assert.match(liveLetter, /chainTomorrows:\s*true/);
 
+const letterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
+assert.match(letterSource, /letter-gauge-v1/);
+assert.match(letterSource, /revalidate:\s*300/);
+
 const sharedGauge = await withFetchRevalidate(300, async () => fetchCacheFields("no-store"));
 assert.deepEqual(sharedGauge, { revalidate: 300 });
 
