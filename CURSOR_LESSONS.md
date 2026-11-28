@@ -101,3 +101,11 @@ The Saturday letter linked each desk to `/?area=<desk>&theater=<coast>`. The hom
 Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
 
 `/newsletter/not-a-week` and `/newsletter/2019-03-05` answered HTTP 200 with `robots: index, follow`. The 2019 date also emitted Article JSON-LD claiming that day was published. Each of those requests ran the letter function for about 8 seconds. `app/(public)/newsletter/[week]/page.tsx` calls `notFound()` from `generateMetadata` and the page unless the slug is a Saturday from the oldest `indexableLetterArchives()` date through today. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
+
+## 13. Personalized dynamic pages still cache upstream fetches; never chain independent awaits (2026-11-28)
+
+`/newsletter` stays `force-dynamic` because it reads the coasts cookie and the query. That personalization does not have to make every gauge read `cache: "no-store"`. Wrap those briefing fetches in `withFetchRevalidate(300, …)`, the same helper this week's `/newsletter/[week]` path uses, so visitors in a five-minute window share one upstream read. The HTML stays per visitor.
+
+`loadLetterTomorrows` used to wait until every desk's briefing had settled, then start a second round. Start each desk's tomorrow fetch when that desk's briefing resolves so the two rounds overlap. Do not await one independent batch and only then start the next.
+
+On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Blob snapshot read inside `getBriefing`, which that helper does not cover. The live letter stores the gauge itself for 300 seconds (`letter-gauge-v1` in `lib/newsletter.ts`). Dispatch, `/api/letter`, and `/newsletter/[week]` do not use that cache.
