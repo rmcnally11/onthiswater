@@ -1,4 +1,5 @@
-import { revalidateTag, unstable_cache } from "next/cache";
+import { unstable_cache } from "next/cache";
+import { get, put } from "@vercel/blob";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import type { Briefing, TheaterId } from "@/lib/types";
@@ -199,69 +200,66 @@ export function letterGaugeDate(areaId: string, dateRaw?: string | null, now = n
   return ymdInZone(now, getArea(areaId).timezone);
 }
 
-type StoredGauge = { briefing: Briefing; storedAt: number };
+const LETTER_GAUGE_BLOB = "letter-gauge/v5.json";
+const LETTER_GAUGE_MAX_AGE_MS = 10 * 60 * 1000;
+
+type GaugeBundle = { storedAt: number; briefings: Record<string, Briefing> };
 
 function letterGaugeKey(areaId: string, activity: string, date: string) {
   return `${areaId}:${activity}:${date}`;
 }
 
-function letterGaugePointerTag(areaId: string, activity: string, date: string) {
-  return `letter-gauge-v4-gen:${letterGaugeKey(areaId, activity, date)}`;
-}
-
-const stagedGauges = new Map<string, StoredGauge>();
-const stagedGeneration = new Map<string, string>();
 const servedAt = new Map<string, number>();
+let bundleRead: { at: number; promise: Promise<GaugeBundle | null> } | null = null;
 let refreshKick: Promise<void> | null = null;
+let filling: Promise<void> | null = null;
 
 export function letterGaugeServedAt(areaId: string, date: string) {
   return servedAt.get(`${areaId}:${date}`);
 }
 
-function readGeneration(areaId: string, activity: string, date: string) {
-  const key = letterGaugeKey(areaId, activity, date);
-  return unstable_cache(
-    async () => stagedGeneration.get(key) ?? "1",
-    ["letter-gauge-v4-generation", areaId, activity, date],
-    { revalidate: false, tags: [letterGaugePointerTag(areaId, activity, date)] },
-  )();
-}
-
-function readGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
-  const slotKey = `${letterGaugeKey(areaId, activity, date)}:${generation}`;
-  return unstable_cache(
-    async () => {
-      const staged = stagedGauges.get(slotKey);
-      if (staged) {
-        stagedGauges.delete(slotKey);
-        return staged;
-      }
-      const briefing = await getBriefing(areaId, activity, date, { isolated: true });
-      return { briefing, storedAt: Date.now() };
-    },
-    ["letter-gauge-v4", areaId, activity, date, generation],
-    { revalidate: false },
-  )();
-}
-
-async function writeGaugeSlot(areaId: string, activity: string, date: string, generation: string) {
-  const briefing = await getBriefing(areaId, activity, date, { isolated: true });
-  stagedGauges.set(`${letterGaugeKey(areaId, activity, date)}:${generation}`, {
-    briefing,
-    storedAt: Date.now(),
+function bundleIsCurrent(bundle: GaugeBundle, now: Date) {
+  return DESKS.every((desk) => {
+    const today = letterGaugeDate(desk.areaId, null, now);
+    return Boolean(bundle.briefings[letterGaugeKey(desk.areaId, "all", today)]);
   });
-  await readGaugeSlot(areaId, activity, date, generation);
 }
 
-async function publishGaugePointer(areaId: string, activity: string, date: string, generation: string) {
-  stagedGeneration.set(letterGaugeKey(areaId, activity, date), generation);
-  revalidateTag(letterGaugePointerTag(areaId, activity, date), { expire: 0 });
-  await readGeneration(areaId, activity, date);
+async function readBundle(): Promise<GaugeBundle | null> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  try {
+    const result = await get(LETTER_GAUGE_BLOB, { access: "private" });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const parsed: unknown = JSON.parse(await new Response(result.stream).text());
+    if (!parsed || typeof parsed !== "object") return null;
+    const bundle = parsed as GaugeBundle;
+    if (typeof bundle.storedAt !== "number" || !bundle.briefings) return null;
+    return bundle;
+  } catch {
+    return null;
+  }
 }
 
-/** Fill the next slot, then move the pointer. The slot a reader is on stays readable. */
+function loadBundle() {
+  if (bundleRead && Date.now() - bundleRead.at < 1500) return bundleRead.promise;
+  const promise = readBundle();
+  bundleRead = { at: Date.now(), promise };
+  return promise;
+}
+
+async function writeBundle(bundle: GaugeBundle) {
+  await put(LETTER_GAUGE_BLOB, JSON.stringify(bundle), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+  });
+  bundleRead = { at: Date.now(), promise: Promise.resolve(bundle) };
+}
+
+/** Rebuild on its own invocation. The page reads the blob and does not join this work. */
 export async function refreshLetterGauges(now = new Date()) {
-  const generation = String(now.getTime());
+  const briefings: Record<string, Briefing> = {};
   const specs = DESKS.flatMap((desk) => {
     const today = letterGaugeDate(desk.areaId, null, now);
     return [
@@ -270,10 +268,14 @@ export async function refreshLetterGauges(now = new Date()) {
     ];
   });
   try {
-    await Promise.all(specs.map((spec) => writeGaugeSlot(spec.areaId, "all", spec.date, generation)));
-    for (const spec of specs) {
-      await publishGaugePointer(spec.areaId, "all", spec.date, generation);
-    }
+    await Promise.all(
+      specs.map(async (spec) => {
+        briefings[letterGaugeKey(spec.areaId, "all", spec.date)] = await getBriefing(spec.areaId, "all", spec.date, {
+          isolated: true,
+        });
+      }),
+    );
+    await writeBundle({ storedAt: now.getTime(), briefings });
   } catch (error) {
     const message = error instanceof Error ? error.message : "refresh failed";
     console.error(`letter gauge refresh failed: ${message}`);
@@ -318,17 +320,34 @@ function scheduleLetterGaugeRefresh() {
   }
 }
 
+async function currentBundle(now = new Date()) {
+  const existing = await loadBundle();
+  const age = existing ? Date.now() - existing.storedAt : Infinity;
+  if (existing && age < LETTER_GAUGE_MAX_AGE_MS && bundleIsCurrent(existing, now)) {
+    if (age >= LETTER_GAUGE_REFRESH_MS) scheduleLetterGaugeRefresh();
+    return existing;
+  }
+  if (!filling) {
+    filling = refreshLetterGauges(now).finally(() => {
+      filling = null;
+    });
+  }
+  await filling;
+  return loadBundle();
+}
+
 async function sharedGauge(areaId: string, activity: string, date: string) {
   if (loadDeskBriefing !== getBriefing) {
     return date ? loadDeskBriefing(areaId, activity, date) : loadDeskBriefing(areaId);
   }
   const ymd = letterGaugeDate(areaId, date || null);
-  const activityId = activity || "all";
-  const generation = await readGeneration(areaId, activityId, ymd);
-  const stored = await readGaugeSlot(areaId, activityId, ymd, generation);
-  servedAt.set(`${areaId}:${ymd}`, stored.storedAt);
-  if (Date.now() - stored.storedAt >= LETTER_GAUGE_REFRESH_MS) scheduleLetterGaugeRefresh();
-  return stored.briefing;
+  const bundle = await currentBundle();
+  const briefing = bundle?.briefings[letterGaugeKey(areaId, activity || "all", ymd)];
+  if (!briefing || !bundle) {
+    return getBriefing(areaId, activity || "all", ymd, { isolated: true });
+  }
+  servedAt.set(`${areaId}:${ymd}`, bundle.storedAt);
+  return briefing;
 }
 
 type LetterGaugeOptions = {

@@ -118,8 +118,7 @@ assert.match(liveLetter, /withFetchRevalidate\(300/);
 assert.match(liveLetter, /chainTomorrows:\s*true/);
 
 const letterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
-assert.match(letterSource, /letter-gauge-v4/);
-assert.match(letterSource, /revalidate:\s*false/);
+assert.match(letterSource, /letter-gauge\/v5/);
 assert.match(letterSource, /isolated:\s*true/);
 assert.match(letterSource, /\/api\/letter-gauge/);
 assert.equal(LETTER_GAUGE_REFRESH_MS <= 10 * 60 * 1000, true);
