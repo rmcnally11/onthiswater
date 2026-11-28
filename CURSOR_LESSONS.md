@@ -109,3 +109,9 @@ Dynamic routes must 404 on slugs that aren't real content; never 200 + index on 
 `loadLetterTomorrows` used to wait until every desk's briefing had settled, then start a second round. Start each desk's tomorrow fetch when that desk's briefing resolves so the two rounds overlap. Do not await one independent batch and only then start the next.
 
 On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Blob snapshot read inside `getBriefing`, which that helper does not cover. The live letter stores the gauge itself for 300 seconds (`letter-gauge-v1` in `lib/newsletter.ts`). Dispatch, `/api/letter`, and `/newsletter/[week]` do not use that cache.
+
+## 14. Hobby cron is once a day, so a short letter cache must not block the next reader (2026-11-28)
+
+Hobby cron jobs run once per day. A schedule that runs more often fails the deploy with `Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.` That includes every 4 minutes. Do not add that expression to `vercel.json`. The dispatch cron stays `0 10 * * *` UTC, which is 4:00am CST and 5:00am CDT.
+
+The 300-second letter gauge went cold for the next visitor: production measured 3.28s, over the 2.5s target, while a warm read was about half a second. `letter-gauge-v2` keeps the last gauge (`revalidate: false`) and, once it is 4 minutes old, refreshes it after the response. The visitor who arrives after a quiet stretch is served the stored gauge. The first fill after a deploy still computes, because nothing on Hobby can run every 4 minutes to do that ahead of them. Write the next copy into its own slot before moving the pointer. Replacing the live slot first makes the following visitor rebuild it.
