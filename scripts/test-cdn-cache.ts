@@ -5,6 +5,8 @@ import { proxy } from "@/proxy";
 import { cookieValue, documentCookie } from "@/lib/cookie-jar";
 import { fetchCacheFields, withFetchRevalidate, withHistoricalFetches, HISTORICAL_REVALIDATE } from "@/lib/external-fetch";
 import {
+  LETTER_GAUGE_REFRESH_MS,
+  letterGaugeIsStale,
   loadLetterTomorrows,
   setLetterBriefingForTests,
   withCoastWaters,
@@ -116,8 +118,12 @@ assert.match(liveLetter, /withFetchRevalidate\(300/);
 assert.match(liveLetter, /chainTomorrows:\s*true/);
 
 const letterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
-assert.match(letterSource, /letter-gauge-v1/);
-assert.match(letterSource, /revalidate:\s*300/);
+assert.match(letterSource, /letter-gauge-v2/);
+assert.match(letterSource, /revalidate:\s*false/);
+assert.doesNotMatch(letterSource, /revalidate:\s*300/);
+assert.equal(LETTER_GAUGE_REFRESH_MS, 4 * 60 * 1000);
+assert.equal(letterGaugeIsStale(1_000, 1_000 + LETTER_GAUGE_REFRESH_MS - 1), false);
+assert.equal(letterGaugeIsStale(1_000, 1_000 + LETTER_GAUGE_REFRESH_MS), true);
 
 const sharedGauge = await withFetchRevalidate(300, async () => fetchCacheFields("no-store"));
 assert.deepEqual(sharedGauge, { revalidate: 300 });
