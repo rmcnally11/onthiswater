@@ -122,8 +122,10 @@ The 300-second letter gauge went cold for the next visitor: production measured 
 
 Production after #55, 7 minutes idle, five hits: 0.59s, 6.68s, 0.49s, 0.43s, 0.38s. The preview of that same code was 2.06s, 2.92s, then half a second. The slow one is the request that arrives while the refresh is still filling, or the request that misses the slot the refresh just published. `letter-gauge-v3` only reads the stored gauge. It does not schedule a refresh.
 
-## 16. A stored letter gauge still has to move, on its own invocation (2026-11-28)
+## 16. A stored letter gauge still has to move, without the reader waiting (2026-11-28)
 
 Leaving `revalidate: false` with no refresh froze the wind. An empty date was the same cache key tomorrow as today, so the letter would not roll at local midnight. A gauge the reader is served must be under 10 minutes old when people are actually loading the page.
 
-The rebuild uses `getBriefing(..., { isolated: true })`, so it does not join `inflight` in `getMorningSnapshot`. It writes the next slot first. The pointer moves only after that slot is stored. A pointer miss falls back to slot `1`, which is still a stored gauge, not a new `getBriefing`. The cache key includes the water's local date from `letterGaugeDate`. A separate HTTP kick wrote a cache entry the page never read, because the refresh has to run through the same `unstable_cache` callback the page uses.
+`letter-gauge-v6` stores each desk with `unstable_cache(..., { revalidate: 300 })`. The cache key is that water's local date from `letterGaugeDate`. A stale entry is what the request returns. Next refills it in the background (`pendingRevalidates` is handed to `waitUntil`) and that refill is the same callback the page reads, so the next request sees the new `storedAt`. The fill calls `getBriefing(..., { isolated: true })` and one in-flight promise per desk, so a live read does not join the rebuild and a second letter request does not start another.
+
+A stored gauge already 10 minutes old is computed on that request instead of being served. Rebuilding on the page when a 7-minute copy was still good took 9.3s, and the hit that landed on the write took 4.5s. Do not do that. Do not `revalidateTag` the entry out from under the next reader.
