@@ -130,6 +130,9 @@ export function MorningMail({
       setName("");
       setEmail("");
       setZip("");
+      if (join) {
+        window.location.replace(`/join/thanks${window.location.search}`);
+      }
     } catch {
       setStatus("err");
       setNote("The list did not answer.");

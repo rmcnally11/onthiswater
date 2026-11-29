@@ -1,13 +1,26 @@
+import type { ReactNode } from "react";
 import { getCalendarSnapshot } from "@/lib/calendar";
 import { getArea } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
 import { calendarSnapshotYolo, type CalendarMonthSnapshot } from "@/lib/snapshot-store";
 import { ymdInZone } from "@/lib/time";
+import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { MonthGrid } from "@/components/month-grid";
 import { YoloBanner } from "@/components/yolo-banner";
 import { HouseCardFrame } from "@/components/house-frame";
 import { Waterline } from "@/components/viz/waterline";
 import type { CalendarDay } from "@/lib/types";
+
+function belowCard(card: ReactNode) {
+  return (
+    <>
+      {card}
+      <div className="box-border w-full max-w-[1200px] px-4 py-8">
+        <AlmanacSubscribe placement="card" className="max-w-3xl" />
+      </div>
+    </>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -87,5 +100,5 @@ export default async function CalendarCardPage({
   const months = snap?.months ?? null;
   const yolo = snap ? calendarSnapshotYolo(snap, ymdInZone(new Date(), area.timezone)) : null;
 
-  return <CalendarCard area={area} months={months} yolo={yolo} />;
+  return belowCard(<CalendarCard area={area} months={months} yolo={yolo} />);
 }

@@ -2,7 +2,15 @@ import { cn } from "@/lib/utils";
 
 const SUBSCRIBE_ORIGIN = "https://thegoodpiratesalmanac.substack.com/subscribe";
 
-export const ALMANAC_PLACEMENTS = ["home", "morning", "field-letter", "for-the-letter"] as const;
+export const ALMANAC_PLACEMENTS = [
+  "home",
+  "morning",
+  "field-letter",
+  "for-the-letter",
+  "join",
+  "join-thanks",
+  "card",
+] as const;
 
 export type AlmanacPlacement = (typeof ALMANAC_PLACEMENTS)[number];
 
