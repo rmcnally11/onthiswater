@@ -4,6 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MorningCard } from "../app/(cards)/card/page.tsx";
 import { CalendarCard } from "../app/(cards)/card/calendar/page.tsx";
+import JoinPage from "../app/(public)/join/page.tsx";
+import JoinThanksPage from "../app/(public)/join/thanks/page.tsx";
+import { almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
 import { AmazingChip, MonthGrid } from "../components/month-grid.tsx";
 import { YoloBanner } from "../components/yolo-banner.tsx";
 import { resolveMorningHour } from "../lib/briefing.ts";
@@ -322,6 +325,53 @@ assert.match(tweetSource, /getMorningSnapshot\(area\.id, undefined, undefined, s
 assert.match(tweetSource, /withHourStamp\(morningCardUrl\(/);
 assert.match(tweetSource, /withHourStamp\(calendarCardUrl\(/);
 assert.match(tweetSource, /briefing\.overall\.toFixed\(1\)/);
+
+assert.doesNotMatch(morningHtml, /substack\.com\/subscribe/);
+assert.doesNotMatch(calendarHtml, /substack\.com\/subscribe/);
+assert.match(cardSource, /<AlmanacSubscribe placement="card"/);
+assert.match(calendarSource, /<AlmanacSubscribe placement="card"/);
+assert.doesNotMatch(cardSource, /opengraph-image|\/api\/og/);
+
+const subscribeOrigin = "https://thegoodpiratesalmanac.substack.com/subscribe";
+for (const placement of ["home", "morning", "field-letter", "for-the-letter", "join", "join-thanks", "card"] as const) {
+  const href = almanacSubscribeHref(placement);
+  assert.equal(href.includes("amp;"), false, href);
+  assert.equal(
+    href,
+    `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=${placement}`,
+  );
+}
+assert.equal(almanacSubscribeHref("join-thanks").endsWith("utm_content=join"), false);
+assert.equal(almanacSubscribeHref("join").endsWith("utm_content=join"), true);
+
+function decodedHrefs(html: string) {
+  return [...html.matchAll(/href="([^"]+)"/g)].map((match) => (match[1] ?? "").replaceAll("&amp;", "&"));
+}
+
+const joinHtml = renderToStaticMarkup(createElement(JoinPage));
+const joinHrefs = decodedHrefs(joinHtml);
+assert.ok(joinHrefs.includes(almanacSubscribeHref("join")), joinHrefs.join("\n"));
+assert.equal(
+  joinHrefs.some((href) => href.endsWith("utm_content=join-thanks")),
+  false,
+);
+
+const thanksHtml = renderToStaticMarkup(createElement(JoinThanksPage));
+const thanksHrefs = decodedHrefs(thanksHtml);
+assert.ok(thanksHrefs.includes(almanacSubscribeHref("join-thanks")), thanksHrefs.join("\n"));
+assert.equal(
+  thanksHrefs.some((href) => href.endsWith("utm_content=join")),
+  false,
+);
+assert.match(thanksHtml, /on the list/);
+assert.match(thanksHtml, /data-placement="join-thanks"/);
+assert.doesNotMatch(thanksHtml, /of 10|affiliate|sponsor/i);
+
+const mailSource = readFileSync(new URL("../components/morning-mail.tsx", import.meta.url), "utf8");
+assert.match(mailSource, /\/join\/thanks\$\{window\.location\.search\}/);
+const joinSource = readFileSync(new URL("../app/(public)/join/page.tsx", import.meta.url), "utf8");
+assert.match(joinSource, /<AlmanacSubscribe placement="join"/);
+assert.equal(joinSource.includes("searchParams"), false);
 
 console.log("ok card");
 console.log(clean);

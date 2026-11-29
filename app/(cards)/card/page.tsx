@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
 import { getMorningSnapshot } from "@/lib/briefing";
 import { getArea } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
 import { morningLine } from "@/lib/morning";
 import { skyCopy } from "@/lib/wx";
+import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { WindCompass } from "@/components/viz/wind-compass";
 import { MoonDisk } from "@/components/viz/moon-disk";
 import { TideCurve } from "@/components/viz/tide-curve";
@@ -12,6 +14,17 @@ import { Waterline } from "@/components/viz/waterline";
 import type { Briefing, CalendarDay } from "@/lib/types";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
+
+function belowCard(card: ReactNode) {
+  return (
+    <>
+      {card}
+      <div className="box-border w-full max-w-[1200px] px-4 py-8">
+        <AlmanacSubscribe placement="card" className="max-w-3xl" />
+      </div>
+    </>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -104,16 +117,16 @@ export default async function MorningCardPage({
   }
 
   if (!briefing) {
-    return (
+    return belowCard(
       <HouseCardFrame className="box-border flex h-[675px] w-[1200px]">
         <div className="flex h-full items-center justify-center">
           <p className="font-heading text-3xl" style={{ color: CHARCOAL }}>
             Gauge quiet · {area.shortName}
           </p>
         </div>
-      </HouseCardFrame>
+      </HouseCardFrame>,
     );
   }
 
-  return <MorningCard area={area} briefing={briefing} yolo={yolo} />;
+  return belowCard(<MorningCard area={area} briefing={briefing} yolo={yolo} />);
 }

@@ -115,3 +115,11 @@ On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Bl
 Hobby cron jobs run once per day. A schedule that runs more often fails the deploy with `Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.` That includes every 4 minutes. Do not add that expression to `vercel.json`. The dispatch cron stays `0 10 * * *` UTC, which is 4:00am CST and 5:00am CDT.
 
 The 300-second letter gauge went cold for the next visitor: production measured 3.28s, over the 2.5s target, while a warm read was about half a second. `letter-gauge-v2` keeps the last gauge (`revalidate: false`) and, once it is 4 minutes old, refreshes it after the response. The visitor who arrives after a quiet stretch is served the stored gauge. The first fill after a deploy still computes, because nothing on Hobby can run every 4 minutes to do that ahead of them. Write the next copy into its own slot before moving the pointer. Replacing the live slot first makes the following visitor rebuild it.
+
+## 15. Join thank-you is a page, and `join` is a prefix of `join-thanks` (2026-11-29)
+
+`scripts/test-join-ref.ts` requires `app/(public)/join/page.tsx` to contain no `searchParams`. Desks and `ref` stay on `window.location.search` inside `JoinMail`, so `/join` is one document. The thank-you after a successful `POST /api/subscribe` is `/join/thanks`. The form reaches it with `location.replace`, keeping the query. That page does not read the query either. Its HTML carries `utm_content=join-thanks`. `/join` carries `utm_content=join`.
+
+`utm_content=join` is a prefix of `utm_content=join-thanks`. A check that searches the HTML for `utm_content=join` matches the thank-you link. Match the end of the href (`utm_content=join` versus `utm_content=join-thanks`).
+
+The share card is the `HouseCardFrame` returned by `MorningCard` and `CalendarCard` (1200×675 in the morning, 1200 wide for the month). The Almanac block is a sibling under that frame. It is not inside the frame. Card metadata still uses the default `/og.jpg`. `/api/og/tide` is untouched. Twitter’s instructions screenshot the `/card` document as rendered, so a full-page capture includes the block under the frame. The frame element itself is unchanged.
