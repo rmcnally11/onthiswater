@@ -131,3 +131,5 @@ The share card is the `HouseCardFrame` returned by `MorningCard` and `CalendarCa
 The default `/newsletter` is cached at the edge. Cookie and query editions stay dynamic and are rewritten off that cache.
 
 `app/(public)/newsletter/page.tsx` exports `revalidate = 300` and does not call `cookies()` or `readCoastsPref()`. The document is the all-coasts letter. `proxy.ts` rewrites `/newsletter` to `/newsletter/me` when `fb_coasts` is set or `coasts` / `desks` is in the query. That route stays `force-dynamic`. Do not put `force-dynamic` back on the default page, and do not add `s-maxage` on the personalized route. Do not add a sub-daily cron to `vercel.json`. A build that cannot read Blob must not fail the deploy; CI leaves `VERCEL` unset and uses the memory snapshot store.
+
+2026-11-30: Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
