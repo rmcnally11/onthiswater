@@ -49,6 +49,45 @@ const pastLetter = proxy(new NextRequest("https://onthiswater.com/newsletter/202
 assert.equal(pastLetter.status, 200);
 assert.equal(cookieHeader(pastLetter), "");
 
+const plainLetter = proxy(new NextRequest("https://onthiswater.com/newsletter"));
+assert.equal(plainLetter.status, 200);
+assert.equal(plainLetter.headers.get("x-middleware-rewrite"), null);
+assert.equal(cookieHeader(plainLetter), "");
+
+const waterOnly = proxy(
+  new NextRequest("https://onthiswater.com/newsletter", {
+    headers: { cookie: "fb_water=galveston|texas|fly" },
+  }),
+);
+assert.equal(waterOnly.headers.get("x-middleware-rewrite"), null);
+
+const emptyCoasts = proxy(
+  new NextRequest("https://onthiswater.com/newsletter", { headers: { cookie: "fb_coasts=" } }),
+);
+assert.equal(emptyCoasts.headers.get("x-middleware-rewrite"), null);
+
+const texasLetter = proxy(new NextRequest("https://onthiswater.com/newsletter?coasts=texas"));
+assert.equal(texasLetter.status, 200);
+assert.match(texasLetter.headers.get("x-middleware-rewrite") ?? "", /\/newsletter\/me\?coasts=texas$/);
+assert.equal(cookieHeader(texasLetter), "");
+
+const deskLetter = proxy(new NextRequest("https://onthiswater.com/newsletter?desks=galveston"));
+assert.match(deskLetter.headers.get("x-middleware-rewrite") ?? "", /\/newsletter\/me\?desks=galveston$/);
+assert.equal(cookieHeader(deskLetter), "");
+
+const cookieLetter = proxy(
+  new NextRequest("https://onthiswater.com/newsletter", { headers: { cookie: "fb_coasts=texas" } }),
+);
+assert.match(cookieLetter.headers.get("x-middleware-rewrite") ?? "", /\/newsletter\/me$/);
+assert.equal(cookieHeader(cookieLetter), "");
+
+const bothLetter = proxy(
+  new NextRequest("https://onthiswater.com/newsletter?coasts=florida", {
+    headers: { cookie: "fb_coasts=texas" },
+  }),
+);
+assert.match(bothLetter.headers.get("x-middleware-rewrite") ?? "", /\/newsletter\/me\?coasts=florida$/);
+
 const join = proxy(new NextRequest("https://onthiswater.com/join"));
 assert.equal(cookieHeader(join), "");
 
@@ -112,10 +151,24 @@ assert.match(liveMorning, /force-dynamic/);
 assert.doesNotMatch(liveMorning, /generateStaticParams/);
 
 const liveLetter = readFileSync(new URL("../app/(public)/newsletter/page.tsx", import.meta.url), "utf8");
-assert.match(liveLetter, /force-dynamic/);
+assert.match(liveLetter, /revalidate = 300/);
+assert.doesNotMatch(liveLetter, /force-dynamic/);
 assert.doesNotMatch(liveLetter, /generateStaticParams/);
-assert.match(liveLetter, /withFetchRevalidate\(300/);
-assert.match(liveLetter, /chainTomorrows:\s*true/);
+assert.doesNotMatch(liveLetter, /readCoastsPref/);
+assert.doesNotMatch(liveLetter, /cookies\(/);
+
+const liveLetterBody = readFileSync(new URL("../app/(public)/newsletter/live-letter.tsx", import.meta.url), "utf8");
+assert.match(liveLetterBody, /withFetchRevalidate\(300/);
+assert.match(liveLetterBody, /chainTomorrows:\s*true/);
+assert.doesNotMatch(liveLetterBody, /readCoastsPref/);
+assert.doesNotMatch(liveLetterBody, /cookies\(/);
+
+const personalLetter = readFileSync(new URL("../app/(public)/newsletter/me/page.tsx", import.meta.url), "utf8");
+assert.match(personalLetter, /force-dynamic/);
+assert.match(personalLetter, /readCoastsPref/);
+assert.match(personalLetter, /LiveLetter/);
+assert.doesNotMatch(personalLetter, /revalidate = 300/);
+assert.doesNotMatch(personalLetter, /fetchCache/);
 
 const letterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
 assert.match(letterSource, /letter-gauge-v2/);
