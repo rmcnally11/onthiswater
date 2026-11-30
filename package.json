@@ -28,7 +28,8 @@
     "test:cache": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-cdn-cache.ts",
     "test:dispatch": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-dispatch.ts",
     "test:wx": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-wx.ts",
-    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts"
+    "test:letter-week": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-letter-week.ts",
+    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
