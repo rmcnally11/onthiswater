@@ -110,6 +110,8 @@ Dynamic routes must 404 on slugs that aren't real content; never 200 + index on 
 
 On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Blob snapshot read inside `getBriefing`, which that helper does not cover. The live letter stores the gauge itself for 300 seconds (`letter-gauge-v1` in `lib/newsletter.ts`). Dispatch, `/api/letter`, and `/newsletter/[week]` do not use that cache.
 
+The default `/newsletter` document no longer reads the cookie. See section 16.
+
 ## 14. Hobby cron is once a day, so a short letter cache must not block the next reader (2026-11-28)
 
 Hobby cron jobs run once per day. A schedule that runs more often fails the deploy with `Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.` That includes every 4 minutes. Do not add that expression to `vercel.json`. The dispatch cron stays `0 10 * * *` UTC, which is 4:00am CST and 5:00am CDT.
@@ -123,3 +125,9 @@ The 300-second letter gauge went cold for the next visitor: production measured 
 `utm_content=join` is a prefix of `utm_content=join-thanks`. A check that searches the HTML for `utm_content=join` matches the thank-you link. Match the end of the href (`utm_content=join` versus `utm_content=join-thanks`).
 
 The share card is the `HouseCardFrame` returned by `MorningCard` and `CalendarCard` (1200×675 in the morning, 1200 wide for the month). The Almanac block is a sibling under that frame. It is not inside the frame. Card metadata still uses the default `/og.jpg`. `/api/og/tide` is untouched. Twitter’s instructions screenshot the `/card` document as rendered, so a full-page capture includes the block under the frame. The frame element itself is unchanged.
+
+## 16. The default letter is cached; the coast edition is not (2026-11-30)
+
+The default `/newsletter` is cached at the edge. Cookie and query editions stay dynamic and are rewritten off that cache.
+
+`app/(public)/newsletter/page.tsx` exports `revalidate = 300` and does not call `cookies()` or `readCoastsPref()`. The document is the all-coasts letter. `proxy.ts` rewrites `/newsletter` to `/newsletter/me` when `fb_coasts` is set or `coasts` / `desks` is in the query. That route stays `force-dynamic`. Do not put `force-dynamic` back on the default page, and do not add `s-maxage` on the personalized route. Do not add a sub-daily cron to `vercel.json`. A build that cannot read Blob must not fail the deploy; CI leaves `VERCEL` unset and uses the memory snapshot store.

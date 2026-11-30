@@ -260,6 +260,8 @@ const surfaces = [
   "app/(public)/for-the-letter/page.tsx",
   "app/(public)/newsletter/layout.tsx",
   "app/(public)/newsletter/page.tsx",
+  "app/(public)/newsletter/live-letter.tsx",
+  "app/(public)/newsletter/me/page.tsx",
   "app/(public)/newsletter/[week]/page.tsx",
   "lib/newsletter.ts",
 ];
