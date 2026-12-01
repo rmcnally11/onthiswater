@@ -5,6 +5,7 @@ import { coastHub, COAST_HUBS } from "@/lib/coast-hubs";
 import { morningLine } from "@/lib/morning";
 import { morningHref } from "@/lib/hrefs";
 import { ogImageForArea, pageMeta, breadcrumbJsonLd } from "@/lib/seo";
+import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { JsonLd } from "@/components/json-ld";
 import { Waterline } from "@/components/viz/waterline";
 import { ScoreRing } from "@/components/viz/score-ring";
@@ -95,6 +96,7 @@ export default async function CoastHubPage({
           </li>
         ))}
       </ul>
+      <AlmanacSubscribe placement="coast" />
     </div>
   );
 }

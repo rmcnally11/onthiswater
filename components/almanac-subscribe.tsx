@@ -10,6 +10,8 @@ export const ALMANAC_PLACEMENTS = [
   "join",
   "join-thanks",
   "card",
+  "coast",
+  "footer",
 ] as const;
 
 export type AlmanacPlacement = (typeof ALMANAC_PLACEMENTS)[number];
