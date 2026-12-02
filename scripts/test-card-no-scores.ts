@@ -7,6 +7,7 @@ import { CalendarCard } from "../app/(cards)/card/calendar/page.tsx";
 import JoinPage from "../app/(public)/join/page.tsx";
 import JoinThanksPage from "../app/(public)/join/thanks/page.tsx";
 import { almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
+import { SiteFooter } from "../components/site-footer.tsx";
 import { AmazingChip, MonthGrid } from "../components/month-grid.tsx";
 import { YoloBanner } from "../components/yolo-banner.tsx";
 import { resolveMorningHour } from "../lib/briefing.ts";
@@ -333,7 +334,17 @@ assert.match(calendarSource, /<AlmanacSubscribe placement="card"/);
 assert.doesNotMatch(cardSource, /opengraph-image|\/api\/og/);
 
 const subscribeOrigin = "https://thegoodpiratesalmanac.substack.com/subscribe";
-for (const placement of ["home", "morning", "field-letter", "for-the-letter", "join", "join-thanks", "card"] as const) {
+for (const placement of [
+  "home",
+  "morning",
+  "field-letter",
+  "for-the-letter",
+  "join",
+  "join-thanks",
+  "card",
+  "coast",
+  "footer",
+] as const) {
   const href = almanacSubscribeHref(placement);
   assert.equal(href.includes("amp;"), false, href);
   assert.equal(
@@ -341,6 +352,30 @@ for (const placement of ["home", "morning", "field-letter", "for-the-letter", "j
     `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=${placement}`,
   );
 }
+const coastHref = almanacSubscribeHref("coast");
+const footerHref = almanacSubscribeHref("footer");
+assert.equal(coastHref.includes("amp;"), false, coastHref);
+assert.equal(
+  coastHref,
+  `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=coast`,
+);
+assert.equal(footerHref.includes("amp;"), false, footerHref);
+assert.equal(
+  footerHref,
+  `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=footer`,
+);
+
+const coastSource = readFileSync(new URL("../app/(public)/[coast]/page.tsx", import.meta.url), "utf8");
+const coastBlock = coastSource.indexOf('<AlmanacSubscribe placement="coast" />');
+assert.ok(coastBlock > coastSource.indexOf("</ul>"), "coast block sits under the waters list");
+
+const footerHtml = renderToStaticMarkup(createElement(SiteFooter));
+const footerLink = footerHtml.match(/<a\b[^>]*data-testid="almanac-footer-link"[^>]*>/);
+assert.ok(footerLink, "SiteFooter renders data-testid=almanac-footer-link");
+const footerLinkHref = (footerLink[0].match(/href="([^"]+)"/)?.[1] ?? "").replaceAll("&amp;", "&");
+assert.equal(footerLinkHref, footerHref);
+assert.match(footerHtml, /Want the Saturday letter\?/);
+console.log(`ok almanac utm_content=coast utm_content=footer ${coastHref} ${footerHref}`);
 assert.equal(almanacSubscribeHref("join-thanks").endsWith("utm_content=join"), false);
 assert.equal(almanacSubscribeHref("join").endsWith("utm_content=join"), true);
 
