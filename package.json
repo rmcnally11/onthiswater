@@ -29,7 +29,8 @@
     "test:dispatch": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-dispatch.ts",
     "test:wx": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-wx.ts",
     "test:letter-week": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-letter-week.ts",
-    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week"
+    "test:desk-titles": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-desk-titles.ts",
+    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week && npm run test:desk-titles"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
