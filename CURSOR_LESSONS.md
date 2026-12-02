@@ -134,4 +134,10 @@ The default `/newsletter` is cached at the edge. Cookie and query editions stay 
 
 2026-11-30: Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
 
+## 17. Coast hubs share one page; the footer link is not the card (2026-12-01)
+
+The 11 indexed coast hubs are one route, `app/(public)/[coast]/page.tsx`: `/texas`, `/louisiana`, `/florida`, `/keys`, `/bahamas`, `/mexico`, `/puerto-rico`, `/seychelles`, `/north-carolina`, `/south-carolina`, `/azores`. `AlmanacSubscribe placement="coast"` sits under the waters list. `dynamic` stays `force-dynamic`. Do not add a page per slug, and do not change `dynamic`, `dynamicParams`, or `generateStaticParams` to place the block.
+
+The footer line is `almanacSubscribeHref("footer")`, one link under "Join the list." It is not `<AlmanacSubscribe>`. Home, morning, the letter, join, and each coast hub already render that card. A second card in `SiteFooter` would show twice on those pages. `utm_content` is `coast` on the hub and `footer` in the footer. In the href, `&` is `&`.
+
 2026-12-02: Page titles name the place and state the way a searcher types it; brand voice lives in the H1.

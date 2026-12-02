@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { almanacSubscribeHref } from "@/components/almanac-subscribe";
 import { BrandMark } from "@/components/house-art";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { dockPostedHomeHref } from "@/lib/dock-posted";
@@ -25,6 +26,17 @@ export function SiteFooter() {
           className="font-medium text-[color:var(--copper)] underline decoration-[color:var(--copper)]/40 underline-offset-2"
         >
           Join the list
+        </a>
+        .
+      </p>
+      <p className="mt-3 text-sm text-[color:var(--cream)]/80">
+        Want the Saturday letter?{" "}
+        <a
+          data-testid="almanac-footer-link"
+          href={almanacSubscribeHref("footer")}
+          className="font-medium text-[color:var(--copper)] underline decoration-[color:var(--copper)]/40 underline-offset-2"
+        >
+          Subscribe free to The Good Pirate’s Almanac
         </a>
         .
       </p>
