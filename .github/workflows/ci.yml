@@ -108,6 +108,7 @@ jobs:
       - name: test:sitemap
         run: npm run test:sitemap
 
+      # Node's type stripper, same as the other scripts. Does not add a package.
       - name: test:desk-titles
         run: node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-desk-titles.ts
 
