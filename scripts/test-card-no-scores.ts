@@ -7,6 +7,7 @@ import { CalendarCard } from "../app/(cards)/card/calendar/page.tsx";
 import JoinPage from "../app/(public)/join/page.tsx";
 import JoinThanksPage from "../app/(public)/join/thanks/page.tsx";
 import { almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
+import { JoinStrip } from "../components/join-strip.tsx";
 import { SiteFooter } from "../components/site-footer.tsx";
 import { AmazingChip, MonthGrid } from "../components/month-grid.tsx";
 import { YoloBanner } from "../components/yolo-banner.tsx";
@@ -341,6 +342,7 @@ for (const placement of [
   "for-the-letter",
   "join",
   "join-thanks",
+  "join-strip",
   "card",
   "coast",
   "footer",
@@ -378,6 +380,12 @@ assert.match(footerHtml, /Want the Saturday letter\?/);
 console.log(`ok almanac utm_content=coast utm_content=footer ${coastHref} ${footerHref}`);
 assert.equal(almanacSubscribeHref("join-thanks").endsWith("utm_content=join"), false);
 assert.equal(almanacSubscribeHref("join").endsWith("utm_content=join"), true);
+assert.equal(almanacSubscribeHref("join-strip").endsWith("utm_content=join"), false);
+const joinStripHref = almanacSubscribeHref("join-strip");
+assert.equal(
+  joinStripHref,
+  `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=join-strip`,
+);
 
 function decodedHrefs(html: string) {
   return [...html.matchAll(/href="([^"]+)"/g)].map((match) => (match[1] ?? "").replaceAll("&amp;", "&"));
@@ -407,6 +415,41 @@ assert.match(mailSource, /\/join\/thanks\$\{window\.location\.search\}/);
 const joinSource = readFileSync(new URL("../app/(public)/join/page.tsx", import.meta.url), "utf8");
 assert.match(joinSource, /<AlmanacSubscribe placement="join"/);
 assert.equal(joinSource.includes("searchParams"), false);
+assert.equal(joinSource.includes("join-strip"), false);
+assert.equal(joinSource.includes("JoinStrip"), false);
+assert.equal(joinHrefs.includes(joinStripHref), false);
+
+const stripSource = readFileSync(new URL("../components/join-strip.tsx", import.meta.url), "utf8");
+assert.match(stripSource, /almanacSubscribeHref\("join-strip"\)/);
+assert.match(stripSource, /Get the Saturday letter free/);
+assert.match(stripSource, /The Good Pirate&apos;s Almanac/);
+assert.match(stripSource, /The Saturday Field Letter, free in your inbox\./);
+assert.match(stripSource, /place\?: string/);
+assert.match(stripSource, /data-testid="join-strip"/);
+assert.match(stripSource, /w-full sm:w-auto/);
+assert.equal(stripSource.includes("joinHref"), false);
+assert.equal(stripSource.includes("JoinLink"), false);
+assert.equal(stripSource.includes('href="/join"'), false);
+assert.equal(stripSource.includes("'/join"), false);
+
+const stripHtml = renderToStaticMarkup(createElement(JoinStrip, { place: "home" }));
+const stripHrefs = decodedHrefs(stripHtml);
+assert.deepEqual(stripHrefs, [joinStripHref]);
+assert.equal(
+  stripHrefs.some((href) => href === "/join" || href.startsWith("/join?") || href.includes("/join")),
+  false,
+);
+assert.match(stripHtml, /data-testid="join-strip"/);
+assert.match(stripHtml, /Get the Saturday letter free/);
+assert.match(stripHtml, /Saturday Field Letter/);
+
+const footerSource = readFileSync(new URL("../components/site-footer.tsx", import.meta.url), "utf8");
+assert.match(footerSource, /joinHref\(joinRefForPath\(pathname\)\)/);
+assert.match(footerSource, /almanacSubscribeHref\("footer"\)/);
+assert.match(footerSource, /Join the list/);
+assert.equal(footerSource.includes("join-strip"), false);
+assert.equal(footerLinkHref === joinStripHref, false);
+console.log(`ok almanac utm_content=join-strip ${joinStripHref}`);
 
 console.log("ok card");
 console.log(clean);

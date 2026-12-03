@@ -9,6 +9,7 @@ export const ALMANAC_PLACEMENTS = [
   "for-the-letter",
   "join",
   "join-thanks",
+  "join-strip",
   "card",
   "coast",
   "footer",

@@ -141,3 +141,11 @@ The 11 indexed coast hubs are one route, `app/(public)/[coast]/page.tsx`: `/texa
 The footer line is `almanacSubscribeHref("footer")`, one link under "Join the list." It is not `<AlmanacSubscribe>`. Home, morning, the letter, join, and each coast hub already render that card. A second card in `SiteFooter` would show twice on those pages. `utm_content` is `coast` on the hub and `footer` in the footer. In the href, `&` is `&`.
 
 2026-12-02: Page titles name the place and state the way a searcher types it; brand voice lives in the H1.
+
+## 18. The mid-page strip is the Almanac, not the 5am list (2026-12-03)
+
+`JoinStrip` is the copper bar in the middle of a desk and on `/newsletter`. Its button is `almanacSubscribeHref("join-strip")`. The label is `Get the Saturday letter free`. The line under the kicker is the Saturday Field Letter, free. It does not promise the 5am morning brief, and it does not link to `/join`.
+
+`utm_content=join` is a prefix of `utm_content=join-strip`, the same way it is a prefix of `utm_content=join-thanks`. Match the end of the href. `/join` still uses `utm_content=join`. The footer still uses `utm_content=footer` under "Want the Saturday letter?" and `Join the list` for the morning list. Do not edit those to change the strip.
+
+In the href, `&` is `&`.
