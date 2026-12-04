@@ -12,6 +12,7 @@ export const ALMANAC_PLACEMENTS = [
   "join-strip",
   "card",
   "coast",
+  "coast-top",
   "footer",
 ] as const;
 

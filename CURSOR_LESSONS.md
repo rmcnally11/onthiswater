@@ -149,3 +149,7 @@ The footer line is `almanacSubscribeHref("footer")`, one link under "Join the li
 `utm_content=join` is a prefix of `utm_content=join-strip`, the same way it is a prefix of `utm_content=join-thanks`. Match the end of the href. `/join` still uses `utm_content=join`. The footer still uses `utm_content=footer` under "Want the Saturday letter?" and `Join the list` for the morning list. Do not edit those to change the strip.
 
 In the href, `&` is `&`.
+
+## 19. The coast-top row sits after the second water (2026-12-04)
+
+`utm_content=coast-top` is the compact Almanac row after the second water card on a coast hub (after the first when the hub has only one); `placement="coast"` stays under the list and the footer stays `footer`.
