@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import type { Area } from "@/lib/types";
 import { getBriefing, parseActivity, parseBriefDate } from "@/lib/briefing";
 import { FilterBar } from "@/components/filters";
 import { BriefingPanel } from "@/components/briefing-panel";
@@ -7,8 +8,9 @@ import { AllWaterLoader, AllWaterSkeleton } from "@/components/all-water-board";
 import { UpcomingLoader, UpcomingSkeleton } from "@/components/upcoming-loader";
 import { isAllWaterQuery, readWaterPref, resolveDeskForTheater } from "@/lib/prefs";
 import { getYoloDay } from "@/lib/calendar";
-import { addDaysYmd, ymdInZone } from "@/lib/time";
+import { addDaysYmd, formatYmdLong, ymdInZone } from "@/lib/time";
 import { AREA_BY_ID } from "@/lib/data/areas";
+import { deskRegionLabel } from "@/lib/desk-title";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { FieldLetterHeader, PrintSheet, RoomSaltWater } from "@/components/house-art";
 import { JsonLd } from "@/components/json-ld";
@@ -24,6 +26,32 @@ import {
 
 export const dynamic = "force-dynamic";
 
+/** Homepage titles that already read right. Galveston and Vieques stay short. */
+const HOME_TITLE_KEEP = new Set(["galveston", "vieques"]);
+
+/**
+ * Keep the short title when `shortName` already contains the region, or the
+ * area is on the keep list. A state code counts only as its own token, so
+ * "Flamingo" does not contain "FL".
+ */
+export function homeQueryKeepsShortTitle(area: Pick<Area, "id" | "shortName" | "theater">) {
+  if (HOME_TITLE_KEEP.has(area.id)) return true;
+  const region = deskRegionLabel(area.theater);
+  if (/^[A-Z]{2,3}$/.test(region)) {
+    return new RegExp(`(?:^|[^A-Za-z])${region}(?:[^A-Za-z]|$)`).test(area.shortName);
+  }
+  return area.shortName.toLowerCase().includes(region.toLowerCase());
+}
+
+/** Place and region from `deskTitle` when the short name hides it. The suffix stays. */
+function homeQueryTitle(area: Area, date: string | null) {
+  const keep = homeQueryKeepsShortTitle(area);
+  const place = keep ? area.shortName : `${area.name}, ${deskRegionLabel(area.theater)}`;
+  if (!date) return `${place} this morning — tide, wind, go or wait`;
+  const when = keep ? date : formatYmdLong(date, area.timezone);
+  return `${place}, ${when} — tide and wind`;
+}
+
 export async function generateMetadata({
   searchParams,
 }: {
@@ -34,7 +62,7 @@ export async function generateMetadata({
   const date = parseBriefDate(q.date);
   if (area && date) {
     return pageMeta({
-      title: `${area.shortName}, ${date} — tide and wind`,
+      title: homeQueryTitle(area, date),
       description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
       path: `/morning/${area.id}/${date}`,
       image: ogImageForArea(area.id),
@@ -43,7 +71,7 @@ export async function generateMetadata({
   }
   if (area) {
     return pageMeta({
-      title: `${area.shortName} this morning — tide, wind, go or wait`,
+      title: homeQueryTitle(area, null),
       description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
       path: `/morning/${area.id}`,
       image: ogImageForArea(area.id),
