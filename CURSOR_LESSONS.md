@@ -149,3 +149,7 @@ The footer line is `almanacSubscribeHref("footer")`, one link under "Join the li
 `utm_content=join` is a prefix of `utm_content=join-strip`, the same way it is a prefix of `utm_content=join-thanks`. Match the end of the href. `/join` still uses `utm_content=join`. The footer still uses `utm_content=footer` under "Want the Saturday letter?" and `Join the list` for the morning list. Do not edit those to change the strip.
 
 In the href, `&` is `&`.
+
+## 19. A homepage area title names a hidden region (2026-12-04)
+
+2026-12-04: A `/?area=` title keeps the short name when that name already contains the region, and for Galveston and Vieques; otherwise it uses the desk place and region, and a dated brief spells the day instead of `YYYY-MM-DD`.
