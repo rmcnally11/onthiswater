@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { AREAS } from "@/lib/data/areas";
 import { DESK_TITLE_SUFFIX, deskRegionLabel, deskTitle } from "@/lib/desk-title";
 import { formatYmdLong } from "@/lib/time";
@@ -60,3 +62,17 @@ for (const area of AREAS) {
 
 assert.ok(maxChars <= 65);
 console.log(`desk titles: 40/40 /morning/[area], 40/40 /morning/[area]/[date]; undated max ${maxChars}`);
+
+const home = spawnSync(
+  process.execPath,
+  [
+    "--experimental-strip-types",
+    "--import",
+    "./scripts/register-alias.mjs",
+    "--import",
+    "./scripts/register-tsx.mjs",
+    "scripts/test-home-titles.ts",
+  ],
+  { stdio: "inherit", cwd: fileURLToPath(new URL("..", import.meta.url)) },
+);
+assert.equal(home.status, 0);
