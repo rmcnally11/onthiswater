@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBriefing } from "@/lib/briefing";
 import { coastHub, COAST_HUBS } from "@/lib/coast-hubs";
-import { morningLine } from "@/lib/morning";
-import { morningHref } from "@/lib/hrefs";
 import { ogImageForArea, pageMeta, breadcrumbJsonLd } from "@/lib/seo";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
+import { CoastHubWaters } from "@/components/coast-hub-waters";
 import { JsonLd } from "@/components/json-ld";
 import { Waterline } from "@/components/viz/waterline";
-import { ScoreRing } from "@/components/viz/score-ring";
 import { DockPostedHandoff } from "@/components/dock-posted-handoff";
 import { CavalierHandoff } from "@/components/cavalier-handoff";
 
@@ -73,29 +71,7 @@ export default async function CoastHubPage({
         <CavalierHandoff theater={hub.theater} />
       </div>
 
-      <ul className="space-y-3">
-        {rows.map(({ area, briefing }) => (
-          <li key={area.id}>
-            <a
-              href={morningHref({ areaId: area.id, theater: area.theater })}
-              className="flex items-start justify-between gap-4 rounded-2xl border border-[color:var(--line)] bg-[color:var(--panel)] px-4 py-4"
-            >
-              <div>
-                <p className="text-xs uppercase tracking-[0.14em] text-[color:var(--copper)]">
-                  {area.shortName}
-                </p>
-                <p className="mt-1 font-heading text-xl text-[color:var(--cream)]">{area.name}</p>
-                <p className="mt-2 text-sm text-[color:var(--cream)]/75">
-                  {briefing ? morningLine(briefing) : `${area.shortName} is quiet. The gauge did not answer.`}
-                </p>
-              </div>
-              {briefing ? (
-                <ScoreRing score={briefing.overall} size={72} label="Today" />
-              ) : null}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <CoastHubWaters rows={rows} />
       <AlmanacSubscribe placement="coast" />
     </div>
   );

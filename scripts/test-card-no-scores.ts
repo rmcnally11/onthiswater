@@ -6,13 +6,16 @@ import { MorningCard } from "../app/(cards)/card/page.tsx";
 import { CalendarCard } from "../app/(cards)/card/calendar/page.tsx";
 import JoinPage from "../app/(public)/join/page.tsx";
 import JoinThanksPage from "../app/(public)/join/thanks/page.tsx";
-import { almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
+import { ALMANAC_PLACEMENTS, almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
+import { CoastHubWaters, coastTopAfter } from "../components/coast-hub-waters.tsx";
 import { JoinStrip } from "../components/join-strip.tsx";
 import { SiteFooter } from "../components/site-footer.tsx";
 import { AmazingChip, MonthGrid } from "../components/month-grid.tsx";
 import { YoloBanner } from "../components/yolo-banner.tsx";
 import { resolveMorningHour } from "../lib/briefing.ts";
+import { coastHub } from "../lib/coast-hubs.ts";
 import { getArea } from "../lib/data/areas.ts";
+import { morningHref } from "../lib/hrefs.ts";
 import { letterHasScore } from "../lib/letter-copy.ts";
 import { morningLine } from "../lib/morning.ts";
 import { snapshotKey } from "../lib/snapshot-store.ts";
@@ -345,6 +348,7 @@ for (const placement of [
   "join-strip",
   "card",
   "coast",
+  "coast-top",
   "footer",
 ] as const) {
   const href = almanacSubscribeHref(placement);
@@ -369,7 +373,71 @@ assert.equal(
 
 const coastSource = readFileSync(new URL("../app/(public)/[coast]/page.tsx", import.meta.url), "utf8");
 const coastBlock = coastSource.indexOf('<AlmanacSubscribe placement="coast" />');
-assert.ok(coastBlock > coastSource.indexOf("</ul>"), "coast block sits under the waters list");
+const coastWaters = coastSource.indexOf("<CoastHubWaters");
+assert.ok(coastWaters > 0 && coastBlock > coastWaters, "coast block sits under the waters list");
+
+assert.equal(ALMANAC_PLACEMENTS.includes("coast-top"), true);
+const coastTopHref = almanacSubscribeHref("coast-top");
+assert.equal(coastTopHref.includes("amp;"), false, coastTopHref);
+assert.equal(coastTopHref.endsWith("utm_content=coast-top"), true);
+assert.equal(coastTopHref.endsWith("utm_content=coast"), false);
+assert.equal(almanacSubscribeHref("coast").endsWith("utm_content=coast-top"), false);
+assert.equal(coastTopAfter(0), 0);
+assert.equal(coastTopAfter(1), 1);
+assert.equal(coastTopAfter(2), 2);
+assert.equal(coastTopAfter(8), 2);
+
+const watersSource = readFileSync(new URL("../components/coast-hub-waters.tsx", import.meta.url), "utf8");
+assert.match(watersSource, /almanacSubscribeHref\("coast-top"\)/);
+assert.match(watersSource, /min-h-11/);
+assert.match(watersSource, /Get the Saturday letter free/);
+assert.match(watersSource, /The Saturday Field Letter, free in your inbox\./);
+assert.match(watersSource, /The Good Pirate&apos;s Almanac/);
+assert.match(watersSource, /border-\[color:var\(--copper\)\]/);
+assert.equal(watersSource.includes('placement="coast"'), false);
+
+function hrefsIn(html: string) {
+  return [...html.matchAll(/href="([^"]+)"/g)].map((match) => (match[1] ?? "").replaceAll("&amp;", "&"));
+}
+
+const texas = coastHub("texas");
+assert.ok(texas && texas.waters.length >= 3, "texas hub has a third water card");
+const texasRows = texas.waters.slice(0, 3).map((area) => ({ area, briefing: null }));
+const texasHtml = renderToStaticMarkup(createElement(CoastHubWaters, { rows: texasRows }));
+const texasHrefs = hrefsIn(texasHtml);
+const thirdCard = morningHref({ areaId: texasRows[2].area.id, theater: texasRows[2].area.theater });
+const secondCard = morningHref({ areaId: texasRows[1].area.id, theater: texasRows[1].area.theater });
+const secondAt = texasHrefs.indexOf(secondCard);
+const topAt = texasHrefs.indexOf(coastTopHref);
+const thirdAt = texasHrefs.indexOf(thirdCard);
+assert.ok(secondAt >= 0 && topAt >= 0 && thirdAt >= 0, texasHrefs.join("\n"));
+assert.ok(topAt > secondAt, texasHrefs.join("\n"));
+assert.ok(topAt < thirdAt, "coast page renders coast-top before the third card");
+assert.equal(texasHrefs.includes(almanacSubscribeHref("coast")), false);
+assert.equal(texasHrefs.includes(almanacSubscribeHref("footer")), false);
+const coastTopAside = texasHtml.slice(
+  texasHtml.indexOf('data-testid="almanac-coast-top"'),
+  texasHtml.indexOf("</aside>") + "</aside>".length,
+);
+assert.match(coastTopAside, /data-placement="coast-top"/);
+assert.match(coastTopAside, /min-h-11/);
+assert.doesNotMatch(coastTopAside, /of 10|honey hole|Scores are/i);
+assert.equal(coastTopAside.includes("--panel"), false);
+
+const oneHtml = renderToStaticMarkup(
+  createElement(CoastHubWaters, { rows: texasRows.slice(0, 1) }),
+);
+const oneHrefs = hrefsIn(oneHtml);
+const onlyCard = morningHref({ areaId: texasRows[0].area.id, theater: texasRows[0].area.theater });
+assert.ok(oneHrefs.indexOf(onlyCard) < oneHrefs.indexOf(coastTopHref), oneHrefs.join("\n"));
+assert.equal(oneHrefs.includes(thirdCard), false);
+assert.equal(oneHrefs.filter((href) => href === coastTopHref).length, 1);
+const twoHrefs = hrefsIn(
+  renderToStaticMarkup(createElement(CoastHubWaters, { rows: texasRows.slice(0, 2) })),
+);
+assert.equal(twoHrefs.indexOf(thirdCard), -1);
+assert.ok(twoHrefs.indexOf(secondCard) < twoHrefs.indexOf(coastTopHref));
+console.log(`ok almanac utm_content=coast-top before third card ${coastTopHref}`);
 
 const footerHtml = renderToStaticMarkup(createElement(SiteFooter));
 const footerLink = footerHtml.match(/<a\b[^>]*data-testid="almanac-footer-link"[^>]*>/);

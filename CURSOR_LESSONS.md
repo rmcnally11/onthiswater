@@ -153,3 +153,7 @@ In the href, `&` is `&`.
 ## 19. A homepage area title names a hidden region (2026-12-04)
 
 2026-12-04: A `/?area=` title keeps the short name when that name already contains the region, and for Galveston and Vieques; otherwise it uses the desk place and region, and a dated brief spells the day instead of `YYYY-MM-DD`.
+
+## 20. The coast-top row sits after the second water (2026-12-04)
+
+`utm_content=coast-top` is the compact Almanac row after the second water card on a coast hub (after the first when the hub has only one); `placement="coast"` stays under the list and the footer stays `footer`.
