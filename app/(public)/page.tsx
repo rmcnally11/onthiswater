@@ -29,6 +29,11 @@ export const dynamic = "force-dynamic";
 /** Homepage titles that already read right. Galveston and Vieques stay short. */
 const HOME_TITLE_KEEP = new Set(["galveston", "vieques"]);
 
+/** Homepage place only. Desk titles still use `area.name`. */
+const HOME_PLACE: Partial<Record<string, string>> = {
+  aransas: "Rockport / Aransas / Copano, TX",
+};
+
 /**
  * Keep the short title when `shortName` already contains the region, or the
  * area is on the keep list. A state code counts only as its own token, so
@@ -46,7 +51,9 @@ export function homeQueryKeepsShortTitle(area: Pick<Area, "id" | "shortName" | "
 /** Place and region from `deskTitle` when the short name hides it. The suffix stays. */
 function homeQueryTitle(area: Area, date: string | null) {
   const keep = homeQueryKeepsShortTitle(area);
-  const place = keep ? area.shortName : `${area.name}, ${deskRegionLabel(area.theater)}`;
+  const place =
+    HOME_PLACE[area.id] ??
+    (keep ? area.shortName : `${area.name}, ${deskRegionLabel(area.theater)}`);
   if (!date) return `${place} this morning — tide, wind, go or wait`;
   const when = keep ? date : formatYmdLong(date, area.timezone);
   return `${place}, ${when} — tide and wind`;

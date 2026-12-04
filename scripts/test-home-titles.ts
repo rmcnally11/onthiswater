@@ -133,8 +133,13 @@ for (const area of AREAS) {
   const dated = textTitle(datedMeta);
   const keep = homeQueryKeepsShortTitle(area);
   const region = deskRegionLabel(area.theater);
-  const place = `${area.name}, ${region}`;
+  const place =
+    area.id === "aransas" ? "Rockport / Aransas / Copano, TX" : `${area.name}, ${region}`;
   const when = formatYmdLong(YMD, area.timezone);
+  if (area.id === "aransas") {
+    assert.equal(undated.startsWith("Rockport"), true);
+    assert.equal(dated.startsWith("Rockport"), true);
+  }
 
   if (keep) {
     assert.equal(undated, oldUndated(area), area.id);
