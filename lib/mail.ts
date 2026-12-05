@@ -16,8 +16,8 @@ import { pressureLine } from "@/lib/pressure";
 import { deskWords, forLetter, LETTER_LEGEND, letterImageAlt } from "@/lib/letter-copy";
 import {
   MONTH_NAMES,
-  MONTH_THEATER,
   closuresForCoasts,
+  monthLine,
   peaksThisMonth,
   theaterLabel as coastLabel,
 } from "@/lib/data/fundamentals";
@@ -694,7 +694,7 @@ export function buildSeasonIssue(coasts: TheaterId[], at = new Date()): SeasonIs
     month,
     monthName: MONTH_NAMES[month - 1],
     coasts: chosen,
-    letter: chosen.map((t) => MONTH_THEATER[month][t]).filter(Boolean).join(" "),
+    letter: chosen.map((t) => monthLine(month, t)).filter(Boolean).join(" "),
     peaks: peaksThisMonth(month)
       .filter((s) => s.theaters.some((t) => chosen.includes(t)))
       .map((s) => ({

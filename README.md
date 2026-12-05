@@ -1,6 +1,6 @@
 # On This Water
 
-Cloud agents: read [CURSOR_LESSONS.md](./CURSOR_LESSONS.md) before changing this repo.
+Cloud agents: read [CURSOR_LESSONS.md](./CURSOR_LESSONS.md) before changing this repo. Before UI work, read [DESIGN.md](./DESIGN.md).
 
 Inshore and offshore conditions for the **Texas coast**, **Louisiana**, **Florida** (Keys, Boca Grande, Jupiter), the **Bahamas**, **Mexico** (Yucatan flats + Baja), **Puerto Rico**, the **Seychelles**, **North Carolina**, **South Carolina**, and the **Azores**. The brief tells you **where**, **when**, and **why** fish should be on a given piece of water — and which species are actually in play.
 

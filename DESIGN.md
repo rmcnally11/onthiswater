@@ -3,23 +3,25 @@ version: alpha
 name: On This Water
 description: A white conditions board with navy type, a red pill for the Saturday letter, and a pastel pencil skiff on the share card.
 colors:
-  primary: "#0b1f33"
-  on-primary: "#ffffff"
-  accent: "#e23b3b"
-  on-accent: "#ffffff"
-  ink: "#ffffff"
-  cream: "#0b1f33"
-  copper: "#e23b3b"
-  coral: "#ff6b4a"
-  gold: "#e3b01c"
-  sea: "#1d7ec4"
-  teal: "#1ea7a0"
-  line: "rgba(11, 31, 51, 0.12)"
-  panel: "#f4f8fc"
-  wordmark: "#4A4742"
-  background: "#ffffff"
-  foreground: "#0b1f33"
+  # Role names. CSS --cream is the navy and --ink is the white. app/globals.css :root.
+  primary: "#0b1f33" # --foreground and --cream. Body color is var(--cream). Also lib/viz.ts cream.
+  on-primary: "#ffffff" # --ink and --background. Also lib/viz.ts ink.
+  accent: "#e23b3b" # --copper. The filled action. Also lib/viz.ts copper.
+  on-accent: "#ffffff" # text-white on the copper pill. components/site-footer.tsx. Not a custom property.
+  ink: "#ffffff" # --ink. Legacy name for the white.
+  cream: "#0b1f33" # --cream. Legacy name for the navy. Not a paper.
+  copper: "#e23b3b" # --copper
+  coral: "#ff6b4a" # --coral. Also lib/viz.ts coral.
+  gold: "#e3b01c" # --gold. Also lib/viz.ts gold. Not the score gold.
+  sea: "#1d7ec4" # --sea. Also lib/viz.ts sea and water.
+  teal: "#1ea7a0" # lib/viz.ts teal, unused export. Same hex on wreck pins, components/coast-map.tsx.
+  line: "rgba(11, 31, 51, 0.12)" # --line. Also lib/mail-ui.ts LINE.
+  panel: "#f4f8fc" # --panel. Also lib/mail-ui.ts PANEL.
+  wordmark: "#4a4742" # .wordmark, app/globals.css. Header also writes #4A4742. lib/house.ts CHARCOAL is #4A4742.
+  background: "#ffffff" # --background
+  foreground: "#0b1f33" # --foreground
   house:
+    # lib/house.ts, except panel and line which are the HouseCardFrame rebind. components/house-frame.tsx.
     sky-pink: "#EECBCD"
     peach: "#EED2C5"
     sun: "#F3E095"
@@ -28,10 +30,11 @@ colors:
     hull: "#99825E"
     green: "#9A9D56"
     charcoal: "#4A4742"
-    paper: "#F4EBD8"
+    paper: "#F4EBD8" # also themeColor PAPER, app/layout.tsx
     panel: "#F8F3E8"
     line: "rgba(74, 71, 66, 0.16)"
   score:
+    # lib/viz.ts scoreHex / scoreInk
     gte-8: "#2dd4bf"
     gte-6-5: "#5eead4"
     gte-5: "#f0c14b"
@@ -41,12 +44,15 @@ colors:
     ink-gte-5: "#3a2a00"
     ink-below: "#140404"
   map:
-    structure: "#2f8fd6"
-    wreck: "#1ea7a0"
-    manual: "#e23b3b"
+    # components/coast-map.tsx SOURCE_COLOR and KIND_COLOR
+    structure: "#2f8fd6" # public-structure and gnis
+    wreck: "#1ea7a0" # enc-wreck
+    manual: "#e23b3b" # field-manual and fknms-zone
     access: "#ff6b4a"
-    pin: "#f0c14b"
+    pin: "#f0c14b" # saved-map and pins
+    leaflet: "#e8f2f8" # .leaflet-container, app/globals.css
   shadcn:
+    # :root in app/globals.css. Not the page primary or the copper accent.
     primary: "oklch(0.205 0 0)"
     primary-foreground: "oklch(0.985 0 0)"
     secondary: "oklch(0.97 0 0)"
@@ -65,110 +71,120 @@ colors:
     popover-foreground: "oklch(0.145 0 0)"
 typography:
   display:
-    fontFamily: "var(--font-newsreader), Georgia, serif"
+    fontFamily: "var(--font-newsreader), Georgia, serif" # .home-line, app/globals.css. Newsreader, app/layout.tsx
     fontSize: 48px
     fontWeight: 400
     lineHeight: 1.05
-    letterSpacing: 0em
+    letterSpacing: 0 # letter-spacing: 0 in the rule, not 0em
+    fontStyle: italic
   display-md:
     fontFamily: "var(--font-newsreader), Georgia, serif"
-    fontSize: 72px
+    fontSize: 72px # .home-line at min-width 768px
     fontWeight: 400
     lineHeight: 1.05
-    letterSpacing: 0em
+    letterSpacing: 0
+    fontStyle: italic
   title:
-    fontFamily: "var(--font-newsreader), Georgia, serif"
+    fontFamily: "var(--font-newsreader), Georgia, serif" # .page-title
     fontSize: 32px
     fontWeight: 400
     lineHeight: 1.1
-    letterSpacing: 0em
+    letterSpacing: 0
   title-md:
     fontFamily: "var(--font-newsreader), Georgia, serif"
-    fontSize: 40px
+    fontSize: 40px # .page-title at min-width 768px
     fontWeight: 400
     lineHeight: 1.1
-    letterSpacing: 0em
+    letterSpacing: 0
   wordmark:
-    fontFamily: "var(--font-newsreader), Georgia, serif"
+    fontFamily: "var(--font-newsreader), Georgia, serif" # .wordmark
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1
     letterSpacing: -0.01em
   kicker:
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif" # .kicker
     fontSize: 11px
     fontWeight: 600
     lineHeight: 1
     letterSpacing: 0.2em
   geo:
+    # .geo-lockup sets no family. It inherits Geist from html.
     fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
     fontSize: 10px
     fontWeight: 500
     lineHeight: 1
     letterSpacing: 0.22em
   nav:
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif" # .nav-link
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: 0em
+    letterSpacing: 0
   body:
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
-    fontSize: 16px
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif" # --font-sans on html. app/globals.css
     fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0em
+    lineHeight: 1.5 # Tailwind preflight on html. Not set in app/globals.css.
+    # fontSize: gap. No rule sets it. PR #79 wrote 16px, the browser default. Not adopted.
   ui:
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
-    fontSize: 14px
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif" # Tailwind text-sm
+    fontSize: 14px # 0.875rem
     fontWeight: 400
     lineHeight: 1.25rem
-    letterSpacing: 0em
+    letterSpacing: 0
   button:
-    fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    fontFamily: "var(--font-geist-sans), system-ui, sans-serif" # text-sm font-medium tracking-wide on the copper pills
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.25rem
-    letterSpacing: 0em
+    letterSpacing: 0.025em # tracking-wide. Almanac card button and the join submit omit it.
   data:
-    fontFamily: "var(--font-geist-mono), ui-monospace, monospace"
-    fontSize: 14px
-    fontWeight: 600
+    fontFamily: "var(--font-geist-mono), ui-monospace, monospace" # score pip, components/score-pip.tsx
+    fontSize: 14px # text-sm
+    fontWeight: 600 # font-semibold
     lineHeight: 1
-    letterSpacing: 0em
+    letterSpacing: 0
+  score:
+    fontFamily: "var(--font-geist-mono), ui-monospace, monospace" # components/viz/score-ring.tsx. .score-fig is weight 500 and is unused.
+    fontSize: 28px
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: 0
   mail-heading:
-    fontFamily: "Georgia, 'Times New Roman', serif"
+    fontFamily: "Georgia, 'Times New Roman', serif" # lib/mail-ui.ts heading()
     fontSize: 32px
     fontWeight: 400
     lineHeight: 1.18
-    letterSpacing: 0em
+    letterSpacing: 0
   mail-dek:
-    fontFamily: "Georgia, 'Times New Roman', serif"
+    fontFamily: "Georgia, 'Times New Roman', serif" # lib/mail-ui.ts dek()
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: 0em
+    letterSpacing: 0
   mail-kicker:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" # lib/mail-ui.ts kicker()
     fontSize: 11px
     fontWeight: 400
     lineHeight: 1
     letterSpacing: 0.2em
   mail-button:
-    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif"
+    fontFamily: "ui-sans-serif, system-ui, -apple-system, sans-serif" # lib/mail-ui.ts btn()
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.2
-    letterSpacing: 0em
+    letterSpacing: 0
 rounded:
-  sm: 0.375rem
-  md: 0.5rem
-  lg: 0.625rem
-  xl: 0.875rem
-  2xl: 1.125rem
-  3xl: 1.375rem
-  4xl: 1.625rem
+  # app/globals.css @theme. --radius is 0.625rem. The products at a 16px root are noted in Shapes.
+  sm: "calc(var(--radius) * 0.6)"
+  md: "calc(var(--radius) * 0.8)"
+  lg: 0.625rem # --radius and --radius-lg
+  xl: "calc(var(--radius) * 1.4)"
+  2xl: "calc(var(--radius) * 1.8)"
+  3xl: "calc(var(--radius) * 2.2)"
+  4xl: "calc(var(--radius) * 2.6)"
 spacing:
+  # Gap: @theme defines no spacing tokens. These are Tailwind's default scale (0.25rem per step, 4px at a 16px root).
   "1": 4px
   "1.5": 6px
   "2": 8px
@@ -179,64 +195,72 @@ spacing:
   "6": 24px
   "8": 32px
   "10": 40px
-  "14": 56px
+  "14": 56px # h-14, components/site-header.tsx
 motion:
+  # No motion tokens in @theme. Durations below are the utilities and keyframes that ship.
   hover:
-    duration: 150ms
+    duration: 150ms # Tailwind --default-transition-duration. The class is `transition` with no duration of its own.
     delay: 0ms
-    timingFunction: "cubic-bezier(0.4, 0, 0.2, 1)"
+    timingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" # Tailwind --default-transition-timing-function
   sheet:
-    duration: 200ms
+    duration: 200ms # duration-200, components/ui/sheet.tsx
     delay: 0ms
     timingFunction: "ease-in-out"
   scrim:
-    duration: 150ms
+    duration: 150ms # duration-150 on the sheet overlay, components/ui/sheet.tsx
     delay: 0ms
-    timingFunction: "ease"
+    timingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" # transition-opacity sets no easing. Tailwind's default applies. The keyword ease is a different curve.
   menu:
-    duration: 100ms
+    duration: 100ms # duration-100, components/ui/select.tsx
     delay: 0ms
-    timingFunction: "ease"
+    timingFunction: "cubic-bezier(0.4, 0, 0.2, 1)" # no easing class on that node. Tailwind's default applies.
   nav-busy:
-    duration: 1050ms
+    duration: 1.05s # nav-busy-slide, app/globals.css
     delay: 0ms
     timingFunction: "ease-in-out"
   waterline-a:
-    duration: 14000ms
+    duration: 14s # waterline-drift, app/globals.css
     delay: 0ms
     timingFunction: "linear"
   waterline-b:
-    duration: 22000ms
+    duration: 22s # waterline-drift, reverse, app/globals.css
     delay: 0ms
     timingFunction: "linear"
 components:
   button-copper:
     backgroundColor: "{colors.copper}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-accent}" # text-white
     typography: "{typography.button}"
-    padding: 8px 16px
+    rounded: rounded-full # no length token. components/site-footer.tsx
+    padding: 8px 16px # py-2 px-4. Compact header, strip, and coast hub are px-3.5 py-1.5.
+    shadow: "0 1px 0 rgba(11,31,51,0.12)"
   button-join:
     backgroundColor: "{colors.copper}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-accent}"
     typography: "{typography.button}"
-    rounded: "{rounded.lg}"
-    padding: 0px 20px
+    rounded: "{rounded.lg}" # shadcn Button rounded-lg, then h-11 px-5 in components/morning-mail.tsx
+    padding: "44px tall, 20px inline" # h-11 px-5. Not 0px 20px.
   button-mail:
     backgroundColor: "{colors.sea}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.on-accent}" # PAGE is ink, #ffffff, lib/mail-ui.ts
     typography: "{typography.mail-button}"
-    rounded: "{rounded.lg}"
+    rounded: 10px # border-radius: 10px in lib/mail-ui.ts btn(). Equals --radius at a 16px root.
     padding: 13px 20px
   panel:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.cream}"
     rounded: "{rounded.3xl}"
-    padding: 20px
+    padding: 20px # p-5. sm:p-6 is 24px on some panels.
   input:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.cream}"
     rounded: "{rounded.lg}"
-    padding: 4px 10px
+    padding: 4px 10px # py-1 px-2.5 on the shadcn input. Join fields are h-10.
+  score-ring:
+    track: "rgba(11,31,51,0.12)" # components/viz/score-ring.tsx
+    strokeWidth: 8
+    figure: "{colors.primary}"
+    radius: 42 # SVG viewBox units
 ---
 
 # On This Water
@@ -247,7 +271,7 @@ Tokens above are the values that ship. Prose says which surface they paint. Path
 
 On This Water is the morning board for someone who keeps a skiff and wants the tide, the wind, and a go-or-wait read before the truck moves. The page is a light instrument: navy type on white, gauges in a cool panel, one red pill when the action is the Saturday letter. The Saturday letter is the same board set as a short newspaper, with a centered masthead. The share card and the drawings are a second object: a pastel pencil dawn, a wooden skiff, a small flag, on warm paper.
 
-The line on the product is “This morning on your water.” (`@lib/brand.ts`). Read it the way you would a conditions board at the ramp. The drawings are the pamphlet. The page is the board.
+The line on the product is “This morning on your water.” (`@lib/brand.ts`). It is a condition read, not a bite forecast, read on a phone at the ramp at dawn. The drawings are the pamphlet. The page is the board.
 
 ## Colors
 
@@ -261,7 +285,7 @@ Custom properties in `@app/globals.css` (`:root`):
 - **Coral** `{colors.coral}` — `--coral`. It tints the top-right wash on `body` at 7% opacity, colors the low-mid score, and colors map access pins.
 - **Gold** `{colors.gold}` — `--gold`. On the calendar, an amazing day that is not the best dry day uses it as a 1px ring. The best dry day uses copper for that ring (`@components/month-grid.tsx`). Mail uses gold as a partial-brief border (`@lib/mail.ts`).
 - **Sea** `{colors.sea}` — `--sea`. Focus rings in `@app/globals.css` are `2px solid var(--sea)` with a 3px offset. Species and spot links in `@components/briefing-panel.tsx` underline with sea. `water` in `@lib/viz.ts` is this same hex.
-- **Teal** `{colors.teal}` — a JS constant in `@lib/viz.ts`, not a custom property. Wreck pins in `@components/coast-map.tsx` use it.
+- **Teal** `{colors.teal}` — not a custom property. Wreck pins in `@components/coast-map.tsx` hard-code this hex. `@lib/viz.ts` exports `teal` with the same hex, and nothing imports that export.
 - **Line** `{colors.line}` — `--line`, the hairline on panels, the header rule, and the footer rule. It is navy at 12% opacity.
 - **Panel** `{colors.panel}` — `--panel`, the cool fill behind a gauge, a form, and the Almanac card.
 - **Wordmark** `{colors.wordmark}` — `.wordmark` in `@app/globals.css`, and the same hex on the header span in `@components/site-header.tsx`. `CHARCOAL` in `@lib/house.ts` is this hex.
@@ -400,7 +424,7 @@ The sticky header is white at 80% opacity with `backdrop-blur-md`. The sheet scr
 
 ## Shapes
 
-`--radius` is `0.625rem` in `@app/globals.css`. The scale is that value times 0.6, 0.8, 1, 1.4, 1.8, 2.2, and 2.6, exposed as `--radius-sm` through `--radius-4xl`. The rem values in the tokens are those products. Tailwind `rounded-sm` through `rounded-4xl` follow them.
+`--radius` is `0.625rem` in `@app/globals.css`. The scale is that value times 0.6, 0.8, 1, 1.4, 1.8, 2.2, and 2.6, exposed as `--radius-sm` through `--radius-4xl`. The tokens quote those `calc()` expressions. At a 16px root they equal 0.375rem, 0.5rem, 0.625rem, 0.875rem, 1.125rem, 1.375rem, and 1.625rem. Tailwind `rounded-sm` through `rounded-4xl` follow them.
 
 - **Panels, briefing, Almanac card, drawings** — `rounded-3xl` (`{rounded.3xl}`), 1px line, panel fill. Drawings also sit on house paper (`@components/house-art.tsx`).
 - **Inner cards, join strip, error boxes** — `rounded-2xl` (`{rounded.2xl}`).
@@ -416,8 +440,8 @@ Score discs and the dry-day disc are circles. The waterline is an open stroke, n
 Motion that is authored, from `@app/globals.css` and the utilities on the components:
 
 - **Hover** `{motion.hover}` — the `transition` class on pills and nav links. Tailwind’s default duration and easing. Copper pills change to 90% opacity. Nav links pick up a 6% navy wash. The hit target does not move, except the shadcn button’s `active:translate-y-px` in `@components/ui/button.tsx`.
-- **Sheet** `{motion.sheet}` — `duration-200 ease-in-out` on `@components/ui/sheet.tsx`. Scrim `{motion.scrim}` is `duration-150`.
-- **Menu** `{motion.menu}` — select popup `duration-100` in `@components/ui/select.tsx`, with the enter/exit zoom classes from `tw-animate-css`.
+- **Sheet** `{motion.sheet}` — `duration-200 ease-in-out` on `@components/ui/sheet.tsx`. Scrim `{motion.scrim}` is `duration-150` on `transition-opacity`, with no easing class, so the curve is Tailwind’s default and not the keyword `ease`.
+- **Menu** `{motion.menu}` — select popup `duration-100` in `@components/ui/select.tsx`, with the enter/exit zoom classes from `tw-animate-css`. No easing class, so the same default applies.
 - **Nav busy** `{motion.nav-busy}` — a 3px copper bar across the top while a same-site link loads (`@components/nav-busy.tsx`, keyframes `nav-busy-slide`). The track is copper at 15% opacity.
 - **Waterline** `{motion.waterline-a}` and `{motion.waterline-b}` — two strokes drift 80px, the second in reverse (`@components/viz/waterline.tsx`).
 - **Waiting** — `animate-pulse` on skeletons (`@components/all-water-board.tsx`, `@components/upcoming-loader.tsx`).
@@ -439,6 +463,18 @@ Register: a person on the dock at first light. `@COPY_BIBLE.md` calls it “talk
 - Nav labels: This morning, Calendar, Compare, Map, Morning line, Species, How we score, Saturday letter, Season, Logbook (`@components/site-header.tsx`).
 
 Claims about tide name the source: NOAA on the Gulf and Atlantic gauges, a modeled tide where the brief says so (`@lib/seo.ts`). Scores are 1–10. They are a go-or-wait read. A blank stays a blank. `@COPY_BIBLE.md` forbids invented numbers, a promised bite, emoji, and “we’re so excited.”
+
+Doctrine already in the letter rules and the essays. A new line has to pass all of them.
+
+- A condition read is not a bite. Scores are a go-or-wait read, not a bite forecast. The footer sentence is that (`@components/site-footer.tsx`). Mail and the morning line say “Scores are 1–10, not a bite.”
+- Every number comes from the instrument. NOAA CO-OPS and NWS are the feeds already in the code (`@lib/noaa.ts`, `@lib/nws.ts`). Where a coast has no NOAA gauge, the page says the tide is a model. Do not type a number the feed did not return.
+- No honey holes, and no named secret spots (`@app/(public)/for-the-letter/page.tsx`).
+- Jacks never headline.
+- Roosterfish only for Mexico, never the Gulf. The letter page says “Roosterfish never on Gulf water.” The offshore essay says “Roosterfish is Baja.”
+- GT only for Seychelles. The letter page says “GT is Seychelles only.”
+- Islamorada does not own Key Largo or Flamingo. The letter page says Islamorada does not own the whole Keys. The Florida essay keeps those three as different water.
+- No Rollover Pass. The letter page and the Texas essay: it was filled in 2019.
+- `/water/<id>` does not print a score (`@scripts/test-water-pages.ts`).
 
 `@COPY_BIBLE.md` also tells writers to avoid the words Desk, Theater, YOLO, Instrument, and Users. The header, the footer, and the dry-day banner follow that. `README.md` and code identifiers still say desk, theater, instrument, and YOLO. UI copy follows the chrome and the bible. Internal names can stay.
 
@@ -533,4 +569,6 @@ Drawings in `@components/house-art.tsx`, matted on `{colors.house.paper}` with `
 - **Don't** paint the working page with house paper, and don't treat `--ink` as type or `--cream` as a beige fill. Paper is the card mat and the `themeColor` meta. The page canvas is `{colors.background}`.
 - **Don't** use shadcn `bg-primary` or `bg-accent` as the brand action. Those variables are the neutral oklch pair. The action fill is `--copper`.
 - **Don't** introduce a new blue or a new gold for chrome. Sea, the map structure blue, the temp-bar blue, gold, score gold, and house sun already disagree; new UI uses the token for the surface it joins.
-- **Don't** invent a tide, a score, a pump price, or a bite.
+- **Don't** invent a tide, a score, a pump price, or a bite. A score on the page is a go-or-wait read, not a bite forecast.
+- **Don't** headline jacks. Don't put roosterfish on Gulf water. Don't put a GT anywhere but Seychelles. Don't let Islamorada stand in for Key Largo or Flamingo. Don't write Rollover Pass. Don't write a honey hole or a secret spot.
+- **Don't** print a score on `/water/<id>`.

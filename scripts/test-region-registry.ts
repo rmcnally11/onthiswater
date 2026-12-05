@@ -29,7 +29,7 @@ import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
 import { DESKS } from "@/lib/desks";
 import { desksDue } from "@/lib/dispatch";
 import { calendarDigestText, morningDigestHtml, morningDigestText } from "@/lib/mail";
-import { regsStamp } from "@/lib/regs";
+import { daysUntilRollover, regsStamp } from "@/lib/regs";
 import { salinityCoast } from "@/lib/salinity";
 import { timezoneForTheater } from "@/lib/time";
 import { WATER_PAGES } from "@/lib/water-pages";
@@ -151,6 +151,7 @@ for (const theater of THEATER_IDS) {
     assert.ok(MONTH_THEATER[month][theater], `${theater} month ${month}`);
   }
   const stamp = regsStamp(theater);
+  assert.ok(stamp, theater);
   assert.ok(stamp.book && stamp.url && stamp.note, theater);
   for (const areaId of row.areas) {
     assert.equal(AREA_BY_ID[areaId]?.theater, theater, areaId);
@@ -384,7 +385,14 @@ assert.equal(salinityCoast("louisiana"), true);
 assert.deepEqual(theatersInSet("gulf-louisiana"), ["louisiana"]);
 assert.equal(Object.prototype.hasOwnProperty.call(REGION_ESSAYS, "alabama"), false);
 assert.equal(Object.prototype.hasOwnProperty.call(MONTH_THEATER[1], "alabama"), false);
-assert.throws(() => regsStamp("alabama"), /No public regs stamp for alabama/);
+const publicCoastIds = [...THEATER_IDS].sort();
+assert.deepEqual(Object.keys(REGION_ESSAYS).sort(), publicCoastIds);
+for (let month = 1; month <= 12; month++) {
+  assert.deepEqual(Object.keys(MONTH_THEATER[month]).sort(), publicCoastIds, `month ${month}`);
+}
+assert.doesNotThrow(() => regsStamp("alabama"));
+assert.equal(regsStamp("alabama"), null);
+assert.equal(daysUntilRollover("alabama"), null);
 
 for (const row of hidden) {
   assert.equal(THEATER_IDS.includes(row.id), false, row.id);
