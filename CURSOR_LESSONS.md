@@ -2,6 +2,8 @@
 
 Read this before changing the repo. The notes below come from `git log` and PRs #18–#23. Follow them.
 
+Before any UI, layout, or visual change, read [DESIGN.md](./DESIGN.md). It records the colors, type, and components that already ship. Do not invent a token to fill a gap it marks.
+
 ## 1. The Nov 3 digest never read the list (PR #23)
 
 On 2026-11-03 the cron fired at 10:00 UTC, which was 4:00am CST. The Airtable subscriber read timed out at 8 seconds (`AIRTABLE_TIMEOUT_MS` in `lib/airtable-list.ts`, error `upstream timed out after 8000ms`). That run read 0 subscribers and sent 0 mail.
@@ -175,3 +177,13 @@ In the href, `&` is `&`.
 ## 24. A coast is a registry row (2026-12-05)
 
 2026-12-05: Coasts, hub slugs, area ids, letter desks, and `/water` ids live in `lib/data/theaters.ts`. Timezone, the desk-title region, NOAA versus modeled tide, and NWS coverage are read from that row. Do not add a coast by extending a switch in `lib/time.ts`, `lib/desk-title.ts`, `lib/conditions.ts`, or `usesModeledOcean`.
+
+## 25. Public records do not claim a hidden coast (2026-12-05)
+
+`REGION_ESSAYS` and `MONTH_THEATER` are keyed by `PublicCoastId`, which is the registry's `PublicTheaterId`. The old `as unknown as Record<TheaterId, …>` said `alabama` had an essay and a month line. It does not. Do not put that cast back.
+
+`regsStamp` returns `null` when the coast has no stamp. It must not throw. `daysUntilRollover` returns `null` with it. `RegsStamp` renders nothing in that case, so a public coast's stamp paragraph stays the one it already had.
+
+`scripts/test-region-registry.ts` locks both facts: `regsStamp("alabama")` is `null`, and the essay keys and each month's keys equal `THEATER_IDS`.
+
+`DESIGN.md` is the brand on the site now. A gap in that file stays a gap. `TYPE_SCALE.md` still lists cream `#FBF8F3` and diesel `#2F8FD6`. Those hexes are not in `app/globals.css`.
