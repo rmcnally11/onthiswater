@@ -117,5 +117,8 @@ jobs:
       - name: test:regions
         run: npm run test:regions
 
+      - name: test:species-sets
+        run: npm run test:species-sets
+
       - name: Build
         run: npm run build
