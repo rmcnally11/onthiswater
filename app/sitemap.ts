@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { AREAS } from "@/lib/data/areas";
 import { COAST_HUBS } from "@/lib/coast-hubs";
+import { WATER_PAGES } from "@/lib/water-pages";
 import { SITE_URL } from "@/lib/brand";
 import {
   contentLastMod,
@@ -37,6 +38,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: hub.slug === "texas" || hub.slug === "keys" ? 0.9 : 0.8,
   }));
 
+  const landings: MetadataRoute.Sitemap = WATER_PAGES.map((page) => ({
+    url: `${origin}${page.path}`,
+    changeFrequency: "hourly" as const,
+    priority: 0.8,
+  }));
+
   const waterHubs: MetadataRoute.Sitemap = AREAS.map((area) => ({
     url: `${origin}/morning/${area.id}`,
     changeFrequency: "hourly" as const,
@@ -57,5 +64,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: i === 0 ? 0.7 : 0.4,
   }));
 
-  return [...staticPages, ...coasts, ...waterHubs, ...dated, ...letters];
+  return [...staticPages, ...coasts, ...landings, ...waterHubs, ...dated, ...letters];
 }

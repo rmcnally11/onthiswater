@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -87,6 +87,9 @@ jobs:
       - name: test:signup-attribution
         run: npm run test:signup-attribution
 
+      - name: test:header-cta
+        run: npm run test:header-cta
+
       - name: test:og-tide
         run: npm run test:og-tide
 
@@ -107,6 +110,9 @@ jobs:
 
       - name: test:sitemap
         run: npm run test:sitemap
+
+      - name: test:water-pages
+        run: npm run test:water-pages
 
       - name: Build
         run: npm run build

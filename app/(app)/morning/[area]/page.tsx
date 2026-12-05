@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { MorningDesk } from "@/components/morning-desk";
 import { getBriefing } from "@/lib/briefing";
 import { AREA_BY_ID } from "@/lib/data/areas";
+import { deskTitle } from "@/lib/desk-title";
 import { morningLine } from "@/lib/morning";
 import { ogImageForArea, pageMeta } from "@/lib/seo";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({
   const area = AREA_BY_ID[areaId];
   if (!area) return pageMeta({ title: "This morning", description: "Gauge quiet.", path: "/morning" });
   const path = `/morning/${area.id}`;
-  const title = `${area.shortName} this morning — tide, wind, go or wait`;
+  const title = deskTitle(area);
   try {
     const briefing = await getBriefing(area.id);
     return pageMeta({
@@ -25,7 +26,7 @@ export async function generateMetadata({
       description: morningLine(briefing).slice(0, 160),
       path,
       image: ogImageForArea(area.id),
-      imageAlt: `${area.shortName} tide`,
+      imageAlt: `${area.name} tide`,
     });
   } catch {
     return pageMeta({
@@ -33,7 +34,7 @@ export async function generateMetadata({
       description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
       path,
       image: ogImageForArea(area.id),
-      imageAlt: `${area.shortName} tide`,
+      imageAlt: `${area.name} tide`,
     });
   }
 }

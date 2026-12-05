@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { almanacSubscribeHref } from "@/components/almanac-subscribe";
 import { BrandMark } from "@/components/house-art";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { dockPostedHomeHref } from "@/lib/dock-posted";
@@ -11,14 +12,22 @@ export function SiteFooter() {
   const pathname = usePathname() ?? "";
   const legend =
     letterChromeLegend(pathname) ??
-    "Scores are 1–10. They are not a bite. Not a chart you steer by.";
+    "Morning reads are go or wait, not a score.";
   return (
     <footer className="border-t border-[color:var(--line)] px-4 py-8 pb-[max(1.75rem,env(safe-area-inset-bottom))] text-center">
       <a href="/" className="mb-4 inline-flex items-center justify-center gap-2">
         <BrandMark pixels={32} />
         <span className="wordmark text-[#4A4742]">{PRODUCT_NAME}</span>
       </a>
-      <p className="text-sm text-[color:var(--cream)]/80">
+      <p className="text-sm text-[color:var(--cream)]/80">Want the Saturday letter?</p>
+      <a
+        data-testid="almanac-footer-link"
+        href={almanacSubscribeHref("footer")}
+        className="mt-3 inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--copper)] px-4 py-2 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90"
+      >
+        Get the Saturday letter free
+      </a>
+      <p className="mt-3 text-xs text-[color:var(--cream)]/80">
         Want this morning in the inbox?{" "}
         <a
           href={joinHref(joinRefForPath(pathname))}
@@ -39,7 +48,7 @@ export function SiteFooter() {
         . Tide and wind live here.
       </p>
       <p className="mt-3 text-xs text-[color:var(--cream)]/75">
-        {legend}
+        {legend}{" "}
         Verify TPWD, FWC, Bahamas, FKNMS, and NPS rules before you fish. Your book is yours, on this
         phone.
       </p>
