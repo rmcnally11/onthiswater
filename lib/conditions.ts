@@ -13,6 +13,7 @@ import { cardinalFromDeg, degreesFromCardinal, parseUtcStamp, ymdInZone } from "
 import { coerceSky, skyFromWmo, skyPhraseFromWmo } from "@/lib/wx";
 import { tideGauge } from "@/lib/data/tide-gauges";
 import { usesModeledOcean } from "@/lib/data/areas";
+import { theaterUsesNws } from "@/lib/data/theaters";
 
 function blankWeather(source: WeatherNow["source"]): WeatherNow {
   return {
@@ -261,14 +262,7 @@ function attachPressure(
 }
 
 function nwsCovers(area: Area) {
-  return (
-    area.theater === "texas" ||
-    area.theater === "louisiana" ||
-    area.theater === "florida" ||
-    area.theater === "puerto-rico" ||
-    area.theater === "north-carolina" ||
-    area.theater === "south-carolina"
-  );
+  return theaterUsesNws(area.theater);
 }
 
 export async function loadConditions(area: Area, at = new Date()): Promise<Conditions> {

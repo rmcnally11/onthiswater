@@ -1,14 +1,6 @@
-export type TheaterId =
-  | "texas"
-  | "louisiana"
-  | "florida"
-  | "bahamas"
-  | "mexico"
-  | "puerto-rico"
-  | "seychelles"
-  | "north-carolina"
-  | "south-carolina"
-  | "azores";
+import type { TheaterId } from "@/lib/data/theaters";
+
+export type { TheaterId };
 
 export type ActivityId = "wade" | "skiff" | "kayak" | "fly" | "spin" | "structure" | "offshore";
 

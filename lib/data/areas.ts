@@ -1,5 +1,6 @@
 import type { ActivityId, Area, SpeciesId } from "@/lib/types";
 import { SPECIES } from "@/lib/data/species";
+import { theaterUsesModeledTide } from "@/lib/data/theaters";
 
 export const AREAS: Area[] = [
   {
@@ -710,10 +711,5 @@ export function leadsFor(area: Area, activity: ActivityId | "all"): SpeciesId[] 
 }
 
 export function usesModeledOcean(area: Area) {
-  return (
-    area.theater === "bahamas" ||
-    area.theater === "mexico" ||
-    area.theater === "seychelles" ||
-    area.theater === "azores"
-  );
+  return theaterUsesModeledTide(area.theater);
 }

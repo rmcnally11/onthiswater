@@ -171,3 +171,7 @@ In the href, `&` is `&`.
 ## 23. The footer fallback is not a score (2026-12-05)
 
 2026-12-05: The footer fallback names scores as a go-or-wait read, not a bite forecast, because scores stay on the site.
+
+## 24. A coast is a registry row (2026-12-05)
+
+2026-12-05: Coasts, hub slugs, area ids, letter desks, and `/water` ids live in `lib/data/theaters.ts`. Timezone, the desk-title region, NOAA versus modeled tide, and NWS coverage are read from that row. Do not add a coast by extending a switch in `lib/time.ts`, `lib/desk-title.ts`, `lib/conditions.ts`, or `usesModeledOcean`.
