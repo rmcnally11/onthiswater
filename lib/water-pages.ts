@@ -19,7 +19,7 @@ type WaterCopy = Omit<WaterPage, "id" | "path">;
 const WATER_COPY: Record<DeskId, WaterCopy> = {
   galveston: {
     waterName: "Galveston Bay",
-    title: "Galveston Bay, Texas — tide, wind, go or wait",
+    title: "Galveston Bay — tide, wind, go or wait",
     description:
       "Live tide and wind on Galveston Bay. The wind often moves more water than the tide table. Go or wait is the morning read.",
     h1: "This morning on Galveston Bay.",
@@ -29,7 +29,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   venice: {
     waterName: "Venice",
-    title: "Venice / Birdfoot, Louisiana — tide, wind, go or wait",
+    title: "Venice — tide, wind, go or wait",
     description:
       "Live tide and wind on the Venice birdfoot. Wind and the river move more water than the printed tide. Go or wait is the morning read.",
     h1: "This morning on the Venice birdfoot.",
@@ -39,17 +39,17 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   islamorada: {
     waterName: "Islamorada",
-    title: "Islamorada / Matecumbe, Florida — tide, wind, go or wait",
+    title: "Islamorada — tide, wind, go or wait",
     description:
-      "Live tide and wind on Islamorada, on Matecumbe. This page reads the short tide and the wind. Go or wait is the morning read.",
+      "Live tide and wind on Islamorada, on Matecumbe. This page reads the short windows and the wind. Go or wait is the morning read.",
     h1: "This morning on Islamorada.",
-    kicker: "A short tide",
+    kicker: "Short windows",
     explainer:
-      "Islamorada, on Matecumbe, has a short tide. This page reads that tide and the wind on this water. Go or wait stays here.",
+      "Islamorada, on Matecumbe, has short windows. This page reads that tide and the wind on this water. Go or wait stays here.",
   },
   andros: {
     waterName: "Andros",
-    title: "Andros, Bahamas — tide, wind, go or wait",
+    title: "Andros — tide, wind, go or wait",
     description:
       "Live tide and wind on Andros. There is no NOAA gauge, so the tide is a modeled clock. Go or wait is the morning read.",
     h1: "This morning on Andros.",
@@ -59,7 +59,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   ascension: {
     waterName: "Ascension Bay",
-    title: "Ascension Bay / Sian Ka'an, Mexico — tide, wind, go or wait",
+    title: "Ascension Bay — tide, wind, go or wait",
     description:
       "Live tide and wind on Ascension Bay. The tide is a modeled Caribbean clock, with no NOAA gauge. Go or wait is the morning read.",
     h1: "This morning on Ascension Bay.",
@@ -69,7 +69,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "san-juan": {
     waterName: "San Juan",
-    title: "San Juan / Condado, Puerto Rico — tide, wind, go or wait",
+    title: "San Juan — tide, wind, go or wait",
     description:
       "Live tide and wind on San Juan and Condado. This page reads the NOAA tide through the harbor. Go or wait is the morning read.",
     h1: "This morning on San Juan.",
@@ -79,7 +79,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   alphonse: {
     waterName: "Alphonse",
-    title: "Alphonse / St François, Seychelles — tide, wind, go or wait",
+    title: "Alphonse — tide, wind, go or wait",
     description:
       "Live tide and wind on Alphonse and St François. There is no NOAA gauge, so the tide is a modeled Indian Ocean clock. Go or wait is the morning read.",
     h1: "This morning on Alphonse.",
@@ -89,7 +89,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   hatteras: {
     waterName: "Hatteras",
-    title: "Hatteras / Oregon Inlet, North Carolina — tide, wind, go or wait",
+    title: "Hatteras — tide, wind, go or wait",
     description:
       "Live tide and wind on Hatteras and Oregon Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Hatteras.",
@@ -99,7 +99,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "morehead-city": {
     waterName: "Morehead City",
-    title: "Morehead City / Beaufort Inlet, North Carolina — tide, wind, go or wait",
+    title: "Morehead City — tide, wind, go or wait",
     description:
       "Live tide and wind at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Morehead City.",
@@ -109,7 +109,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   wilmington: {
     waterName: "Wilmington",
-    title: "Wilmington / Wrightsville, North Carolina — tide, wind, go or wait",
+    title: "Wilmington — tide, wind, go or wait",
     description:
       "Live tide and wind at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Wilmington.",
@@ -119,7 +119,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   charleston: {
     waterName: "Charleston",
-    title: "Charleston / Lowcountry, South Carolina — tide, wind, go or wait",
+    title: "Charleston — tide, wind, go or wait",
     description:
       "Live tide and wind on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
     h1: "This morning on Charleston.",
@@ -129,7 +129,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "hilton-head": {
     waterName: "Hilton Head",
-    title: "Hilton Head / Port Royal, South Carolina — tide, wind, go or wait",
+    title: "Hilton Head — tide, wind, go or wait",
     description:
       "Live tide and wind on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Hilton Head.",
@@ -139,7 +139,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "myrtle-beach": {
     waterName: "Myrtle Beach",
-    title: "Myrtle Beach / Grand Strand, South Carolina — tide, wind, go or wait",
+    title: "Myrtle Beach — tide, wind, go or wait",
     description:
       "Live tide and wind on Myrtle Beach and the Grand Strand. Inlet and river tide meet the beach wind. Go or wait is the morning read.",
     h1: "This morning on Myrtle Beach.",
@@ -149,7 +149,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   horta: {
     waterName: "Horta",
-    title: "Horta / Faial, Azores — tide, wind, go or wait",
+    title: "Horta — tide, wind, go or wait",
     description:
       "Live tide and wind on Horta, Faial. There is no NOAA gauge, so the tide is a modeled Atlantic clock. Go or wait is the morning read.",
     h1: "This morning on Horta.",
@@ -159,7 +159,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "sao-miguel": {
     waterName: "São Miguel",
-    title: "São Miguel / Ponta Delgada, Azores — tide, wind, go or wait",
+    title: "São Miguel — tide, wind, go or wait",
     description:
       "Live tide and wind on São Miguel, at Ponta Delgada. The tide is modeled. Go or wait is this island's morning read.",
     h1: "This morning on São Miguel.",

@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sitemap from "@/app/sitemap";
 import { AlmanacSubscribe, almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
 import { AREA_BY_ID } from "@/lib/data/areas";
+import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
 import { DESKS } from "@/lib/desks";
-import { theaterLabel } from "@/lib/data/theaters";
 import { WATER_PAGES, type WaterPage } from "@/lib/water-pages";
 
 const root = new URL("../", import.meta.url);
@@ -58,8 +58,11 @@ assert.deepEqual(
   DESKS.map((desk) => desk.areaId),
 );
 
-const titles = WATER_PAGES.map((page) => `${page.title} — On This Water`);
+const titles = WATER_PAGES.map((page) => `${page.title}${DESK_TITLE_SUFFIX}`);
 assert.equal(new Set(titles).size, titles.length, "titles are unique");
+for (const title of titles) {
+  assert.ok(title.length <= 60, `${title.length} ${title}`);
+}
 
 const paths = sitemap().map((row) => new URL(row.url).pathname);
 
@@ -68,11 +71,11 @@ for (const page of WATER_PAGES) {
   assert.ok(area, page.id);
   assert.equal(page.path, `/water/${page.id}`);
   assert.equal(paths.includes(page.path), true, page.path);
-  assert.equal(page.title.startsWith(`${area.name}, `), true, page.title);
-  assert.equal(page.title.includes(theaterLabel(area.theater)), true, page.title);
-  assert.match(page.title, / — tide, wind, go or wait$/);
+  assert.match(page.title, /^.+ — tide, wind, go or wait$/);
   assert.equal(page.title.includes("On This Water"), false, page.title);
   assert.equal(page.title.includes(page.id), false, page.id);
+  assert.notEqual(page.title, deskTitle(area), page.id);
+  assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
 
   const copy = visible(page);
   assert.doesNotMatch(copy, scoreDigits, page.id);
@@ -85,8 +88,13 @@ for (const page of WATER_PAGES) {
   assert.doesNotMatch(copy, /-?\d{1,3}\.\d{2,}/, page.id);
   if (/\bGT\b|trevally/i.test(copy)) assert.equal(page.id, "alphonse");
   if (page.id === "islamorada") {
+    assert.equal(page.kicker, "Short windows");
+    assert.match(page.description, /short windows/);
+    assert.match(page.explainer, /short windows/);
+    assert.doesNotMatch(copy, /short tide/i);
     assert.doesNotMatch(copy, /key largo/i);
     assert.doesNotMatch(copy, /flamingo/i);
+    assert.match(copy, /Matecumbe/);
   }
   for (const field of [page.waterName, page.description, page.h1, page.kicker, page.explainer]) {
     assert.equal(field.includes(page.id), false, `${page.id} ${field}`);
