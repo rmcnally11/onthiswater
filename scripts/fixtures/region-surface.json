@@ -1,0 +1,1535 @@
+{
+  "deskTitles": [
+    {
+      "id": "sabine",
+      "title": "Sabine Lake, TX tide & wind forecast"
+    },
+    {
+      "id": "galveston",
+      "title": "Galveston Bay, TX tide & wind forecast"
+    },
+    {
+      "id": "matagorda",
+      "title": "Matagorda Bay, TX tide & wind forecast"
+    },
+    {
+      "id": "aransas",
+      "title": "Aransas / Copano / Redfish, TX tide & wind"
+    },
+    {
+      "id": "corpus",
+      "title": "Corpus Christi Bay, TX tide & wind forecast"
+    },
+    {
+      "id": "baffin",
+      "title": "Upper Laguna / Baffin, TX tide & wind forecast"
+    },
+    {
+      "id": "lower-laguna",
+      "title": "Lower Laguna Madre, TX tide & wind forecast"
+    },
+    {
+      "id": "venice",
+      "title": "Venice / Birdfoot, LA tide & wind forecast"
+    },
+    {
+      "id": "grand-isle",
+      "title": "Grand Isle / Barataria, LA tide & wind forecast"
+    },
+    {
+      "id": "calcasieu",
+      "title": "Calcasieu / Cameron, LA tide & wind forecast"
+    },
+    {
+      "id": "biscayne",
+      "title": "Miami / Biscayne Bay, FL tide & wind forecast"
+    },
+    {
+      "id": "key-largo",
+      "title": "Key Largo / Pennekamp, FL tide & wind forecast"
+    },
+    {
+      "id": "islamorada",
+      "title": "Islamorada / Matecumbe, FL tide & wind forecast"
+    },
+    {
+      "id": "florida-bay",
+      "title": "Florida Bay / Flamingo, FL tide & wind forecast"
+    },
+    {
+      "id": "marathon",
+      "title": "Middle Keys / Marathon, FL tide & wind forecast"
+    },
+    {
+      "id": "key-west",
+      "title": "Lower Keys / Key West, FL tide & wind forecast"
+    },
+    {
+      "id": "boca-grande",
+      "title": "Boca Grande / Charlotte Harbor, FL tide & wind"
+    },
+    {
+      "id": "jupiter",
+      "title": "Jupiter / Loxahatchee, FL tide & wind forecast"
+    },
+    {
+      "id": "andros",
+      "title": "Andros, Bahamas tide & wind forecast"
+    },
+    {
+      "id": "abaco",
+      "title": "Abaco, Bahamas tide & wind forecast"
+    },
+    {
+      "id": "grand-bahama",
+      "title": "Grand Bahama, Bahamas tide & wind forecast"
+    },
+    {
+      "id": "eleuthera",
+      "title": "Eleuthera / Exuma edge, Bahamas tide & wind"
+    },
+    {
+      "id": "ascension",
+      "title": "Ascension Bay / Sian Ka'an, Mexico tide & wind"
+    },
+    {
+      "id": "isla-mujeres",
+      "title": "Isla Mujeres / Cancún bank, Mexico tide & wind"
+    },
+    {
+      "id": "east-cape",
+      "title": "East Cape / Los Barriles, Mexico tide & wind"
+    },
+    {
+      "id": "la-paz",
+      "title": "La Paz / Espíritu Santo, Mexico tide & wind"
+    },
+    {
+      "id": "san-juan",
+      "title": "San Juan / Condado, Puerto Rico tide & wind"
+    },
+    {
+      "id": "vieques",
+      "title": "Vieques / Culebra, Puerto Rico tide & wind"
+    },
+    {
+      "id": "parguera",
+      "title": "La Parguera / southwest, Puerto Rico tide & wind"
+    },
+    {
+      "id": "alphonse",
+      "title": "Alphonse / St François, Seychelles tide & wind"
+    },
+    {
+      "id": "farquhar",
+      "title": "Farquhar Atoll, Seychelles tide & wind forecast"
+    },
+    {
+      "id": "mahe",
+      "title": "Inner islands / Mahé, Seychelles tide & wind"
+    },
+    {
+      "id": "hatteras",
+      "title": "Hatteras / Oregon Inlet, NC tide & wind forecast"
+    },
+    {
+      "id": "morehead-city",
+      "title": "Morehead City / Beaufort Inlet, NC tide & wind"
+    },
+    {
+      "id": "wilmington",
+      "title": "Wilmington / Wrightsville, NC tide & wind"
+    },
+    {
+      "id": "charleston",
+      "title": "Charleston / Lowcountry, SC tide & wind forecast"
+    },
+    {
+      "id": "hilton-head",
+      "title": "Hilton Head / Port Royal, SC tide & wind forecast"
+    },
+    {
+      "id": "myrtle-beach",
+      "title": "Myrtle Beach / Grand Strand, SC tide & wind"
+    },
+    {
+      "id": "horta",
+      "title": "Horta / Faial, Azores tide & wind forecast"
+    },
+    {
+      "id": "sao-miguel",
+      "title": "São Miguel / Ponta Delgada, Azores tide & wind"
+    }
+  ],
+  "hubs": [
+    {
+      "slug": "texas",
+      "theater": "texas",
+      "title": "Texas this morning — tide, wind, go or wait",
+      "h1": "This morning on the Texas coast",
+      "kicker": "Wind is the tide",
+      "intro": "Sabine through Lower Laguna. Live NOAA gauges. The wind often moves more water than the printed table. Scores are 1–10, not a bite.",
+      "waters": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ]
+    },
+    {
+      "slug": "louisiana",
+      "theater": "louisiana",
+      "title": "Louisiana this morning — tide, wind, go or wait",
+      "h1": "This morning on the Louisiana coast",
+      "kicker": "River is the tide",
+      "intro": "Venice, Grand Isle, Calcasieu. River stage and wind move more water than the printed tide. Live NOAA gauges. Scores are 1–10, not a bite.",
+      "waters": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ]
+    },
+    {
+      "slug": "florida",
+      "theater": "florida",
+      "title": "Florida this morning — tide, wind, go or wait",
+      "h1": "This morning on Florida",
+      "kicker": "Educated fish, short windows",
+      "intro": "The Keys, Boca Grande, Jupiter, Biscayne. Live NOAA gauges. Not a magazine. Scores are 1–10, not a bite.",
+      "waters": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter"
+      ]
+    },
+    {
+      "slug": "keys",
+      "theater": "florida",
+      "title": "Florida Keys this morning — tide, wind, go or wait",
+      "h1": "This morning on the Keys",
+      "kicker": "Bones, permit, tarpon",
+      "intro": "Key Largo through Key West, plus Florida Bay. Live NOAA gauges. Adjacent FKNMS water is the law. Scores are 1–10, not a bite.",
+      "waters": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west"
+      ]
+    },
+    {
+      "slug": "bahamas",
+      "theater": "bahamas",
+      "title": "Bahamas this morning — tide, wind, go or wait",
+      "h1": "This morning in the Bahamas",
+      "kicker": "Bonefish country",
+      "intro": "Andros, Abaco, Grand Bahama, Eleuthera. Tide is a modeled lunar clock — there is no NOAA gauge on these flats. Scores are 1–10, not a bite.",
+      "waters": [
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera"
+      ]
+    },
+    {
+      "slug": "mexico",
+      "theater": "mexico",
+      "title": "Mexico this morning — tide, wind, go or wait",
+      "h1": "This morning on Mexican water",
+      "kicker": "Two oceans",
+      "intro": "Yucatan flats and Baja. Modeled tide, Open-Meteo wind. CONAPESCA rules, not FWC. Scores are 1–10, not a bite.",
+      "waters": [
+        "ascension",
+        "isla-mujeres",
+        "east-cape",
+        "la-paz"
+      ]
+    },
+    {
+      "slug": "puerto-rico",
+      "theater": "puerto-rico",
+      "title": "Puerto Rico this morning — tide, wind, go or wait",
+      "h1": "This morning on Puerto Rico",
+      "kicker": "Urban tarpon, then the drop",
+      "intro": "San Juan, Vieques, La Parguera. Live NOAA gauges. DNER rules, not FWC. Scores are 1–10, not a bite.",
+      "waters": [
+        "san-juan",
+        "vieques",
+        "parguera"
+      ]
+    },
+    {
+      "slug": "seychelles",
+      "theater": "seychelles",
+      "title": "Seychelles this morning — tide, wind, go or wait",
+      "h1": "This morning in the Seychelles",
+      "kicker": "GT country",
+      "intro": "Alphonse, Farquhar, the inner islands. Modeled tide. Scores are 1–10, not a bite.",
+      "waters": [
+        "alphonse",
+        "farquhar",
+        "mahe"
+      ]
+    },
+    {
+      "slug": "north-carolina",
+      "theater": "north-carolina",
+      "title": "North Carolina this morning — tide, wind, go or wait",
+      "h1": "This morning on North Carolina",
+      "kicker": "The Stream or the wind",
+      "intro": "Hatteras, Morehead City, Wilmington. Live NOAA gauges. The Stream is a short run from the Outer Banks. Scores are 1–10, not a bite.",
+      "waters": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ]
+    },
+    {
+      "slug": "south-carolina",
+      "theater": "south-carolina",
+      "title": "South Carolina this morning — tide, wind, go or wait",
+      "h1": "This morning on South Carolina",
+      "kicker": "Marsh reds, harbor bulls",
+      "intro": "Charleston, Hilton Head, Myrtle Beach. Live NOAA gauges. Lowcountry marsh and the Grand Strand. Scores are 1–10, not a bite.",
+      "waters": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ]
+    },
+    {
+      "slug": "azores",
+      "theater": "azores",
+      "title": "Azores this morning — tide, wind, go or wait",
+      "h1": "This morning in the Azores",
+      "kicker": "Blue-marlin country",
+      "intro": "Horta and São Miguel. Tide is a modeled Atlantic clock — there is no NOAA gauge. Scores are 1–10, not a bite.",
+      "waters": [
+        "horta",
+        "sao-miguel"
+      ]
+    }
+  ],
+  "waters": [
+    {
+      "id": "galveston",
+      "path": "/water/galveston",
+      "waterName": "Galveston Bay",
+      "title": "Galveston Bay — tide, wind, go or wait",
+      "description": "Live tide and wind on Galveston Bay. The wind often moves more water than the tide table. Go or wait is the morning read.",
+      "h1": "This morning on Galveston Bay.",
+      "kicker": "Wind is the tide",
+      "explainer": "Galveston Bay is a broad estuary. The wind often moves more water than the tide table. This page reads the live tide and that wind, and the morning is go or wait."
+    },
+    {
+      "id": "venice",
+      "path": "/water/venice",
+      "waterName": "Venice",
+      "title": "Venice — tide, wind, go or wait",
+      "description": "Live tide and wind on the Venice birdfoot. Wind and the river move more water than the printed tide. Go or wait is the morning read.",
+      "h1": "This morning on the Venice birdfoot.",
+      "kicker": "River is the tide",
+      "explainer": "Venice sits on the Mississippi birdfoot. Wind and the river move more water than the printed tide. This page reads that tide and the wind, and the morning is go or wait."
+    },
+    {
+      "id": "islamorada",
+      "path": "/water/islamorada",
+      "waterName": "Islamorada",
+      "title": "Islamorada — tide, wind, go or wait",
+      "description": "Live tide and wind on Islamorada, on Matecumbe, where the windows are short. This page reads the tide and the wind. Go or wait is the morning read.",
+      "h1": "This morning on Islamorada.",
+      "kicker": "Short windows",
+      "explainer": "Islamorada, on Matecumbe, has short windows. This page reads the tide and the wind on this water. Go or wait stays here."
+    },
+    {
+      "id": "andros",
+      "path": "/water/andros",
+      "waterName": "Andros",
+      "title": "Andros — tide, wind, go or wait",
+      "description": "Live tide and wind on Andros. There is no NOAA gauge, so the tide is a modeled clock. Go or wait is the morning read.",
+      "h1": "This morning on Andros.",
+      "kicker": "A modeled tide",
+      "explainer": "Andros has no NOAA gauge, so the tide on this page is a modeled clock. Wind is the other half of the read. Go or wait comes from those two."
+    },
+    {
+      "id": "ascension",
+      "path": "/water/ascension",
+      "waterName": "Ascension Bay",
+      "title": "Ascension Bay — tide, wind, go or wait",
+      "description": "Live tide and wind on Ascension Bay. The tide is a modeled Caribbean clock, with no NOAA gauge. Go or wait is the morning read.",
+      "h1": "This morning on Ascension Bay.",
+      "kicker": "A modeled tide",
+      "explainer": "Ascension Bay has no NOAA gauge. The tide is a modeled Caribbean clock, and the wind is the rest of the read. Go or wait comes from those two."
+    },
+    {
+      "id": "san-juan",
+      "path": "/water/san-juan",
+      "waterName": "San Juan",
+      "title": "San Juan — tide, wind, go or wait",
+      "description": "Live tide and wind on San Juan and Condado. This page reads the NOAA tide through the harbor. Go or wait is the morning read.",
+      "h1": "This morning on San Juan.",
+      "kicker": "Harbor tide",
+      "explainer": "The tide at San Juan runs through the harbor and Condado. This page reads the NOAA tide and the wind. Go or wait is that read."
+    },
+    {
+      "id": "alphonse",
+      "path": "/water/alphonse",
+      "waterName": "Alphonse",
+      "title": "Alphonse — tide, wind, go or wait",
+      "description": "Live tide and wind on Alphonse and St François. There is no NOAA gauge, so the tide is a modeled Indian Ocean clock. Go or wait is the morning read.",
+      "h1": "This morning on Alphonse.",
+      "kicker": "A modeled tide",
+      "explainer": "Alphonse and St François have no NOAA gauge. The tide is a modeled Indian Ocean clock, and the wind on the atoll is the rest of the read. Go or wait comes from those two."
+    },
+    {
+      "id": "hatteras",
+      "path": "/water/hatteras",
+      "waterName": "Hatteras",
+      "title": "Hatteras — tide, wind, go or wait",
+      "description": "Live tide and wind on Hatteras and Oregon Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "h1": "This morning on Hatteras.",
+      "kicker": "Inlet and wind",
+      "explainer": "At Hatteras and Oregon Inlet, the wind moves more water than a marsh table. This page reads the NOAA tide and that wind. Go or wait follows the pair."
+    },
+    {
+      "id": "morehead-city",
+      "path": "/water/morehead-city",
+      "waterName": "Morehead City",
+      "title": "Morehead City — tide, wind, go or wait",
+      "description": "Live tide and wind at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "h1": "This morning on Morehead City.",
+      "kicker": "Inlet and wind",
+      "explainer": "Morehead City watches the tide through Beaufort Inlet and the wind outside. This page reads both. Go or wait is the morning on this water."
+    },
+    {
+      "id": "wilmington",
+      "path": "/water/wilmington",
+      "waterName": "Wilmington",
+      "title": "Wilmington — tide, wind, go or wait",
+      "description": "Live tide and wind at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "h1": "This morning on Wilmington.",
+      "kicker": "Cape Fear tide",
+      "explainer": "Wilmington and Wrightsville sit on the Cape Fear. This page reads the NOAA tide and the wind over that water. Go or wait is the pair."
+    },
+    {
+      "id": "charleston",
+      "path": "/water/charleston",
+      "waterName": "Charleston",
+      "title": "Charleston — tide, wind, go or wait",
+      "description": "Live tide and wind on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
+      "h1": "This morning on Charleston.",
+      "kicker": "A moving tide",
+      "explainer": "Charleston has a harbor tide, and the creeks want it moving. This page reads the NOAA tide and the wind. Go or wait is about that water."
+    },
+    {
+      "id": "hilton-head",
+      "path": "/water/hilton-head",
+      "waterName": "Hilton Head",
+      "title": "Hilton Head — tide, wind, go or wait",
+      "description": "Live tide and wind on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
+      "h1": "This morning on Hilton Head.",
+      "kicker": "A large tide",
+      "explainer": "Hilton Head looks over Port Royal Sound, where the tide range is large. This page reads that tide and the wind. The morning is go or wait."
+    },
+    {
+      "id": "myrtle-beach",
+      "path": "/water/myrtle-beach",
+      "waterName": "Myrtle Beach",
+      "title": "Myrtle Beach — tide, wind, go or wait",
+      "description": "Live tide and wind on Myrtle Beach and the Grand Strand. Inlet and river tide meet the beach wind. Go or wait is the morning read.",
+      "h1": "This morning on Myrtle Beach.",
+      "kicker": "Inlet and wind",
+      "explainer": "Myrtle Beach and the Grand Strand mix a beach wind with inlet and river tide. This page reads both. Go or wait stays on this water."
+    },
+    {
+      "id": "horta",
+      "path": "/water/horta",
+      "waterName": "Horta",
+      "title": "Horta — tide, wind, go or wait",
+      "description": "Live tide and wind on Horta, Faial. There is no NOAA gauge, so the tide is a modeled Atlantic clock. Go or wait is the morning read.",
+      "h1": "This morning on Horta.",
+      "kicker": "A modeled tide",
+      "explainer": "Horta, on Faial, has no NOAA gauge. The tide is a modeled Atlantic clock, and the wind is the open-water read. Go or wait comes from those two."
+    },
+    {
+      "id": "sao-miguel",
+      "path": "/water/sao-miguel",
+      "waterName": "São Miguel",
+      "title": "São Miguel — tide, wind, go or wait",
+      "description": "Live tide and wind on São Miguel, at Ponta Delgada. The tide is modeled. Go or wait is this island's morning read.",
+      "h1": "This morning on São Miguel.",
+      "kicker": "A modeled tide",
+      "explainer": "São Miguel, at Ponta Delgada, has no NOAA gauge. The tide is modeled, and the wind on this island is its own read. Go or wait stays here."
+    }
+  ],
+  "species": [
+    {
+      "id": "redfish",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "speckled-trout",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "flounder",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "black-drum",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "sheepshead",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "snook",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "texas",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "tarpon",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "bonefish",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "seychelles"
+      ]
+    },
+    {
+      "id": "permit",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "seychelles"
+      ]
+    },
+    {
+      "id": "jacks",
+      "role": "incidental",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "mahi",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "seychelles",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "sailfish",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "seychelles",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "tuna",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "seychelles",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "hogfish",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "yellowtail-snapper",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "mangrove-snapper",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "mutton-snapper",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "red-snapper",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "lane-snapper",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "florida",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "gag-grouper",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "texas",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "red-grouper",
+      "role": "primary",
+      "theaters": [
+        "florida"
+      ]
+    },
+    {
+      "id": "black-grouper",
+      "role": "primary",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico"
+      ]
+    },
+    {
+      "id": "cobia",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "mexico",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "pompano",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "tripletail",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "king-mackerel",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "mexico",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "spanish-mackerel",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "amberjack",
+      "role": "primary",
+      "theaters": [
+        "texas",
+        "louisiana",
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina"
+      ]
+    },
+    {
+      "id": "wahoo",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "seychelles",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "blue-marlin",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "seychelles",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "white-marlin",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "texas",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "striped-marlin",
+      "role": "pacific",
+      "theaters": [
+        "mexico"
+      ]
+    },
+    {
+      "id": "swordfish",
+      "role": "bluewater",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "texas",
+        "mexico",
+        "puerto-rico",
+        "north-carolina",
+        "south-carolina",
+        "azores"
+      ]
+    },
+    {
+      "id": "barracuda",
+      "role": "incidental",
+      "theaters": [
+        "florida",
+        "bahamas",
+        "mexico",
+        "puerto-rico",
+        "seychelles"
+      ]
+    },
+    {
+      "id": "roosterfish",
+      "role": "pacific",
+      "theaters": [
+        "mexico"
+      ]
+    },
+    {
+      "id": "gt",
+      "role": "primary",
+      "theaters": [
+        "seychelles"
+      ]
+    }
+  ],
+  "structure": {
+    "marsh": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "venice",
+        "grand-isle",
+        "florida-bay",
+        "parguera",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle"
+      ],
+      "florida": [
+        "florida-bay"
+      ],
+      "bahamas": [],
+      "mexico": [],
+      "puerto-rico": [
+        "parguera"
+      ],
+      "seychelles": [],
+      "north-carolina": [
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    },
+    "skinny": {
+      "all": [
+        "baffin",
+        "lower-laguna",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "key-west",
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "ascension",
+        "vieques",
+        "alphonse",
+        "farquhar"
+      ],
+      "texas": [
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "key-west"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "grand-bahama"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "vieques"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar"
+      ],
+      "north-carolina": [],
+      "south-carolina": [],
+      "azores": []
+    },
+    "sight": {
+      "all": [
+        "baffin",
+        "lower-laguna",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "key-west",
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "ascension",
+        "vieques",
+        "alphonse",
+        "farquhar"
+      ],
+      "texas": [
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "key-west"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "grand-bahama"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "vieques"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar"
+      ],
+      "north-carolina": [],
+      "south-carolina": [],
+      "azores": []
+    },
+    "offshore": {
+      "all": [
+        "galveston",
+        "corpus",
+        "venice",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "marathon",
+        "key-west",
+        "jupiter",
+        "andros",
+        "eleuthera",
+        "ascension",
+        "isla-mujeres",
+        "east-cape",
+        "la-paz",
+        "san-juan",
+        "vieques",
+        "parguera",
+        "alphonse",
+        "farquhar",
+        "mahe",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach",
+        "horta",
+        "sao-miguel"
+      ],
+      "texas": [
+        "galveston",
+        "corpus"
+      ],
+      "louisiana": [
+        "venice"
+      ],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "marathon",
+        "key-west",
+        "jupiter"
+      ],
+      "bahamas": [
+        "andros",
+        "eleuthera"
+      ],
+      "mexico": [
+        "ascension",
+        "isla-mujeres",
+        "east-cape",
+        "la-paz"
+      ],
+      "puerto-rico": [
+        "san-juan",
+        "vieques",
+        "parguera"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar",
+        "mahe"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": [
+        "horta",
+        "sao-miguel"
+      ]
+    },
+    "structure": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna",
+        "venice",
+        "grand-isle",
+        "calcasieu",
+        "marathon",
+        "boca-grande",
+        "jupiter",
+        "eleuthera",
+        "east-cape",
+        "la-paz",
+        "san-juan",
+        "mahe",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ],
+      "florida": [
+        "marathon",
+        "boca-grande",
+        "jupiter"
+      ],
+      "bahamas": [
+        "eleuthera"
+      ],
+      "mexico": [
+        "east-cape",
+        "la-paz"
+      ],
+      "puerto-rico": [
+        "san-juan"
+      ],
+      "seychelles": [
+        "mahe"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    },
+    "fly": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna",
+        "venice",
+        "grand-isle",
+        "calcasieu",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter",
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera",
+        "ascension",
+        "san-juan",
+        "vieques",
+        "parguera",
+        "alphonse",
+        "farquhar",
+        "mahe",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "san-juan",
+        "vieques",
+        "parguera"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar",
+        "mahe"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    },
+    "spin": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna",
+        "venice",
+        "grand-isle",
+        "calcasieu",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter",
+        "andros",
+        "abaco",
+        "eleuthera",
+        "ascension",
+        "san-juan",
+        "vieques",
+        "parguera",
+        "alphonse",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "eleuthera"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "san-juan",
+        "vieques",
+        "parguera"
+      ],
+      "seychelles": [
+        "alphonse"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    },
+    "wade": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna",
+        "venice",
+        "grand-isle",
+        "calcasieu",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera",
+        "ascension",
+        "vieques",
+        "alphonse",
+        "farquhar",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "vieques"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    },
+    "skiff": {
+      "all": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna",
+        "venice",
+        "grand-isle",
+        "calcasieu",
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter",
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera",
+        "ascension",
+        "san-juan",
+        "vieques",
+        "parguera",
+        "alphonse",
+        "farquhar",
+        "hatteras",
+        "morehead-city",
+        "wilmington",
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "texas": [
+        "sabine",
+        "galveston",
+        "matagorda",
+        "aransas",
+        "corpus",
+        "baffin",
+        "lower-laguna"
+      ],
+      "louisiana": [
+        "venice",
+        "grand-isle",
+        "calcasieu"
+      ],
+      "florida": [
+        "biscayne",
+        "key-largo",
+        "islamorada",
+        "florida-bay",
+        "marathon",
+        "key-west",
+        "boca-grande",
+        "jupiter"
+      ],
+      "bahamas": [
+        "andros",
+        "abaco",
+        "grand-bahama",
+        "eleuthera"
+      ],
+      "mexico": [
+        "ascension"
+      ],
+      "puerto-rico": [
+        "san-juan",
+        "vieques",
+        "parguera"
+      ],
+      "seychelles": [
+        "alphonse",
+        "farquhar"
+      ],
+      "north-carolina": [
+        "hatteras",
+        "morehead-city",
+        "wilmington"
+      ],
+      "south-carolina": [
+        "charleston",
+        "hilton-head",
+        "myrtle-beach"
+      ],
+      "azores": []
+    }
+  },
+  "morningText": "Texas · Galveston Bay\nTexas water. Wind is the tide.\nGalveston this morning.\n7.4 / 10 · high confidence · Saturday, October 17\nGalveston 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.\n\nTHE WATER\nWind: 12 mph SE · gust 16 (OPEN-METEO)\nSky: Partly cloudy\nWater: 78.4°F (NOAA)\nTide: incoming (1.20 ft MLLW)\nWind vs table: +0.40 ft (Wind is moving more water than the printout)\nGlass: 30.00 inHg · 1016 mb · steady (Open-Meteo modeled)\nMoon: Waxing gibbous (72% lit · mid)\n\nWATCH\n• The score is not a safety brief.\n\nWHY\n• Tide is incoming.\n\nLive brief: https://onthiswater.com/?area=galveston&theater=texas\nCalendar: https://onthiswater.com/calendar?area=galveston&theater=texas\nMap: https://onthiswater.com/map?area=galveston&theater=texas\nPosted fuel on that coast: https://www.dockposted.com/?corridor=galveston-bay&utm_source=onthiswater&utm_medium=handoff#board\n\nScores are 1–10, not a bite. This is not a chart for navigation. The gauges stay live on the page — this mail is a snapshot.\n\n———\n\nFlorida · Islamorada / Matecumbe\nFlorida water. Educated fish, short windows.\nIslamorada this morning.\n7.4 / 10 · high confidence · Saturday, October 17\nIslamorada 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.\n\nTHE WATER\nWind: 12 mph SE · gust 16 (OPEN-METEO)\nSky: Partly cloudy\nWater: 78.4°F (NOAA)\nTide: incoming (1.20 ft MLLW)\nWind vs table: +0.40 ft (Wind is moving more water than the printout)\nGlass: 30.00 inHg · 1016 mb · steady (Open-Meteo modeled)\nMoon: Waxing gibbous (72% lit · mid)\n\nWATCH\n• The score is not a safety brief.\n\nWHY\n• Tide is incoming.\n\nLive brief: https://onthiswater.com/?area=islamorada&theater=florida\nCalendar: https://onthiswater.com/calendar?area=islamorada&theater=florida\nMap: https://onthiswater.com/map?area=islamorada&theater=florida\nPosted fuel on that coast: https://www.dockposted.com/?region=keys&utm_source=onthiswater&utm_medium=handoff#board\n\nScores are 1–10, not a bite. This is not a chart for navigation. The gauges stay live on the page — this mail is a snapshot.\n\n———\n\nSeychelles · Alphonse / St François\nSeychelles water. GT country.\nAlphonse this morning.\n7.4 / 10 · high confidence · Saturday, October 17\nAlphonse 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.\n\nTHE WATER\nWind: 12 mph SE · gust 16 (OPEN-METEO)\nSky: Partly cloudy\nWater: 78.4°F (NOAA)\nTide: incoming (1.20 ft modeled)\nWind vs table: +0.40 ft (Wind is moving more water than the printout)\nGlass: 30.00 inHg · 1016 mb · steady (Open-Meteo modeled)\nMoon: Waxing gibbous (72% lit · mid)\n\nWATCH\n• The score is not a safety brief.\n\nWHY\n• Tide is incoming.\n\nLive brief: https://onthiswater.com/?area=alphonse&theater=seychelles\nCalendar: https://onthiswater.com/calendar?area=alphonse&theater=seychelles\nMap: https://onthiswater.com/map?area=alphonse&theater=seychelles\nPosted fuel on that coast: https://www.dockposted.com/?utm_source=onthiswater&utm_medium=handoff#board\n\nScores are 1–10, not a bite. This is not a chart for navigation. The gauges stay live on the page — this mail is a snapshot.\n\n———\n\nNorth Carolina · Hatteras / Oregon Inlet\nNorth Carolina water. The Stream or the wind.\nHatteras this morning.\n7.4 / 10 · high confidence · Saturday, October 17\nHatteras 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.\n\nTHE WATER\nWind: 12 mph SE · gust 16 (OPEN-METEO)\nSky: Partly cloudy\nWater: 78.4°F (NOAA)\nTide: incoming (1.20 ft MLLW)\nWind vs table: +0.40 ft (Wind is moving more water than the printout)\nGlass: 30.00 inHg · 1016 mb · steady (Open-Meteo modeled)\nMoon: Waxing gibbous (72% lit · mid)\n\nWATCH\n• The score is not a safety brief.\n\nWHY\n• Tide is incoming.\n\nLive brief: https://onthiswater.com/?area=hatteras&theater=north-carolina\nCalendar: https://onthiswater.com/calendar?area=hatteras&theater=north-carolina\nMap: https://onthiswater.com/map?area=hatteras&theater=north-carolina\nPosted fuel on that coast: https://www.dockposted.com/?utm_source=onthiswater&utm_medium=handoff#board\n\nScores are 1–10, not a bite. This is not a chart for navigation. The gauges stay live on the page — this mail is a snapshot.\n\n———\n\nMexico · Ascension Bay / Sian Ka'an\nMexico water. Two oceans.\nAscension this morning.\n7.4 / 10 · high confidence · Saturday, October 17\nAscension 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.\n\nTHE WATER\nWind: 12 mph SE · gust 16 (OPEN-METEO)\nSky: Partly cloudy\nWater: 78.4°F (NOAA)\nTide: incoming (1.20 ft modeled)\nWind vs table: +0.40 ft (Wind is moving more water than the printout)\nGlass: 30.00 inHg · 1016 mb · steady (Open-Meteo modeled)\nMoon: Waxing gibbous (72% lit · mid)\n\nWATCH\n• The score is not a safety brief.\n\nWHY\n• Tide is incoming.\n\nLive brief: https://onthiswater.com/?area=ascension&theater=mexico\nCalendar: https://onthiswater.com/calendar?area=ascension&theater=mexico\nMap: https://onthiswater.com/map?area=ascension&theater=mexico\nPosted fuel on that coast: https://www.dockposted.com/?utm_source=onthiswater&utm_medium=handoff#board\n\nScores are 1–10, not a bite. This is not a chart for navigation. The gauges stay live on the page — this mail is a snapshot.",
+  "morningHtml": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"format-detection\" content=\"telephone=no,address=no,email=no,date=no\">\n<title>On This Water</title>\n<style>\n  html,body{margin:0!important;padding:0!important;width:100%!important}\n  body{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;background:#f4f8fc;color:#0b1f33}\n  table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}\n  img{border:0;height:auto;line-height:100%;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic}\n  a{text-decoration:none}\n  @media only screen and (max-width:620px){\n    .fb-wrap{width:100%!important;max-width:100%!important}\n    .fb-pad{padding:18px 14px 28px!important}\n    .fb-h1{font-size:26px!important;line-height:1.22!important}\n    .fb-btn{display:block!important;width:100%!important;box-sizing:border-box!important;text-align:center!important}\n    .fb-tide{display:block!important;padding:3px 0!important}\n    .fb-cal td{font-size:11px!important;padding:4px 1px!important;line-height:1.15!important}\n    .fb-label{width:34%!important}\n  }\n</style>\n</head>\n<body style=\"margin:0;padding:0;background:#f4f8fc;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">\n<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">Galveston · Islamorada · Alphonse · Hatteras · Ascension</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f4f8fc;width:100%\">\n  <tr>\n    <td align=\"center\" style=\"padding:0\">\n      <table role=\"presentation\" class=\"fb-wrap\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:600px;max-width:600px\">\n        \n        <tr>\n          <td class=\"fb-pad\" style=\"padding:18px 18px 40px;background:#ffffff\">\n            \n            \n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 18px;background:#ffffff;border:1px solid rgba(11,31,51,0.12);border-radius:18px\">\n    <tr><td style=\"padding:0;font-size:0;line-height:0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 14px\">\n    <tr>\n      <td style=\"padding:0;font-size:0;line-height:0;background:#f4f8fc\">\n        <a href=\"https://www.onthiswater.com/?area=galveston&theater=texas\" style=\"display:block\">\n          <img src=\"https://www.onthiswater.com/api/og/tide?area=galveston&amp;d=2026-10-17\" width=\"600\" alt=\"Galveston tide · incoming · 1.20 ft\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;border-radius:14px\" />\n        </a>\n      </td>\n    </tr>\n  </table></td></tr>\n    <tr>\n      <td style=\"padding:12px 16px 16px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%\">\n          <tr>\n            <td valign=\"top\">\n              <p style=\"margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Texas · Galveston · Texas water</p>\n              <p style=\"margin:8px 0 0;font-size:22px;line-height:1.25;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">Galveston this morning.</p>\n              <p style=\"margin:8px 0 0;font-size:15px;line-height:1.45;color:rgba(11,31,51,0.55)\">Galveston 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.</p>\n              <p style=\"margin:8px 0 0;font-size:12px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">high · Saturday, October 17 · breeze · 12 mph</p>\n              <p style=\"margin:6px 0 0;font-size:11px;line-height:1.4;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Tide · NOAA 8771450 · NDBC 42035 quiet · Salinity probe quiet or stale · Trinity River gauge quiet · Red-tide check failed — not all-clear · Sargassum check failed — not all-clear · Glass · modeled · Water temp · gauge</p>\n            </td>\n            <td valign=\"top\" align=\"right\" width=\"100\" style=\"width:100px;padding-left:10px\"><table role=\"presentation\" width=\"92\" height=\"92\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:92px;height:92px;border-collapse:separate\">\n    <tr>\n      <td align=\"center\" valign=\"middle\" style=\"width:92px;height:92px;background:#5eead4;border-radius:46px;color:#042f2e\">\n        <div style=\"font-size:26px;line-height:1;font-weight:700;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">7.4</div>\n        <div style=\"font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-top:4px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Today</div>\n      </td>\n    </tr>\n  </table></td>\n          </tr>\n        </table>\n        <p style=\"margin:10px 0 0;font-size:13px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">⚠ The score is not a safety brief.</p>\n    <p style=\"margin:10px 0 0;font-size:13px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Posted fuel on that coast — <a href=\"https://www.dockposted.com/?corridor=galveston-bay&amp;utm_source=onthiswater&amp;utm_medium=handoff#board\" style=\"color:#e23b3b\">Galveston posted fuel</a></p>\n      </td>\n    </tr>\n  </table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 18px;background:#ffffff;border:1px solid rgba(11,31,51,0.12);border-radius:18px\">\n    <tr><td style=\"padding:0;font-size:0;line-height:0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 14px\">\n    <tr>\n      <td style=\"padding:0;font-size:0;line-height:0;background:#f4f8fc\">\n        <a href=\"https://www.onthiswater.com/?area=islamorada&theater=florida\" style=\"display:block\">\n          <img src=\"https://www.onthiswater.com/api/og/tide?area=islamorada&amp;d=2026-10-17\" width=\"600\" alt=\"Islamorada tide · incoming · 1.20 ft\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;border-radius:14px\" />\n        </a>\n      </td>\n    </tr>\n  </table></td></tr>\n    <tr>\n      <td style=\"padding:12px 16px 16px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%\">\n          <tr>\n            <td valign=\"top\">\n              <p style=\"margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Florida · Islamorada · Florida water</p>\n              <p style=\"margin:8px 0 0;font-size:22px;line-height:1.25;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">Islamorada this morning.</p>\n              <p style=\"margin:8px 0 0;font-size:15px;line-height:1.45;color:rgba(11,31,51,0.55)\">Islamorada 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.</p>\n              <p style=\"margin:8px 0 0;font-size:12px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">high · Saturday, October 17 · breeze · 12 mph</p>\n              <p style=\"margin:6px 0 0;font-size:11px;line-height:1.4;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Tide · NOAA 8723970 · NDBC LONF1 quiet · Red-tide check failed — not all-clear · Sargassum check failed — not all-clear · Glass · modeled · Water temp · gauge</p>\n            </td>\n            <td valign=\"top\" align=\"right\" width=\"100\" style=\"width:100px;padding-left:10px\"><table role=\"presentation\" width=\"92\" height=\"92\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:92px;height:92px;border-collapse:separate\">\n    <tr>\n      <td align=\"center\" valign=\"middle\" style=\"width:92px;height:92px;background:#5eead4;border-radius:46px;color:#042f2e\">\n        <div style=\"font-size:26px;line-height:1;font-weight:700;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">7.4</div>\n        <div style=\"font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-top:4px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Today</div>\n      </td>\n    </tr>\n  </table></td>\n          </tr>\n        </table>\n        <p style=\"margin:10px 0 0;font-size:13px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">⚠ The score is not a safety brief.</p>\n    <p style=\"margin:10px 0 0;font-size:13px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Posted fuel on that coast — <a href=\"https://www.dockposted.com/?region=keys&amp;utm_source=onthiswater&amp;utm_medium=handoff#board\" style=\"color:#e23b3b\">Keys posted fuel</a></p>\n      </td>\n    </tr>\n  </table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 18px;background:#ffffff;border:1px solid rgba(11,31,51,0.12);border-radius:18px\">\n    <tr><td style=\"padding:0;font-size:0;line-height:0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 14px\">\n    <tr>\n      <td style=\"padding:0;font-size:0;line-height:0;background:#f4f8fc\">\n        <a href=\"https://www.onthiswater.com/?area=alphonse&theater=seychelles\" style=\"display:block\">\n          <img src=\"https://www.onthiswater.com/api/og/tide?area=alphonse&amp;d=2026-10-17\" width=\"600\" alt=\"Alphonse tide · incoming · 1.20 ft\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;border-radius:14px\" />\n        </a>\n      </td>\n    </tr>\n  </table></td></tr>\n    <tr>\n      <td style=\"padding:12px 16px 16px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%\">\n          <tr>\n            <td valign=\"top\">\n              <p style=\"margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Seychelles · Alphonse · Seychelles water</p>\n              <p style=\"margin:8px 0 0;font-size:22px;line-height:1.25;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">Alphonse this morning.</p>\n              <p style=\"margin:8px 0 0;font-size:15px;line-height:1.45;color:rgba(11,31,51,0.55)\">Alphonse 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.</p>\n              <p style=\"margin:8px 0 0;font-size:12px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">high · Saturday, October 17 · breeze · 12 mph</p>\n              <p style=\"margin:6px 0 0;font-size:11px;line-height:1.4;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Tide · modeled — no NOAA gauge · No NDBC on this desk · Glass · modeled · Water temp · gauge</p>\n            </td>\n            <td valign=\"top\" align=\"right\" width=\"100\" style=\"width:100px;padding-left:10px\"><table role=\"presentation\" width=\"92\" height=\"92\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:92px;height:92px;border-collapse:separate\">\n    <tr>\n      <td align=\"center\" valign=\"middle\" style=\"width:92px;height:92px;background:#5eead4;border-radius:46px;color:#042f2e\">\n        <div style=\"font-size:26px;line-height:1;font-weight:700;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">7.4</div>\n        <div style=\"font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-top:4px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Today</div>\n      </td>\n    </tr>\n  </table></td>\n          </tr>\n        </table>\n        <p style=\"margin:10px 0 0;font-size:13px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">⚠ The score is not a safety brief.</p>\n    <p style=\"margin:10px 0 0;font-size:13px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Posted fuel on that coast — <a href=\"https://www.dockposted.com/?utm_source=onthiswater&amp;utm_medium=handoff#board\" style=\"color:#e23b3b\">US posted fuel</a></p>\n      </td>\n    </tr>\n  </table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 18px;background:#ffffff;border:1px solid rgba(11,31,51,0.12);border-radius:18px\">\n    <tr><td style=\"padding:0;font-size:0;line-height:0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 14px\">\n    <tr>\n      <td style=\"padding:0;font-size:0;line-height:0;background:#f4f8fc\">\n        <a href=\"https://www.onthiswater.com/?area=hatteras&theater=north-carolina\" style=\"display:block\">\n          <img src=\"https://www.onthiswater.com/api/og/tide?area=hatteras&amp;d=2026-10-17\" width=\"600\" alt=\"Hatteras tide · incoming · 1.20 ft\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;border-radius:14px\" />\n        </a>\n      </td>\n    </tr>\n  </table></td></tr>\n    <tr>\n      <td style=\"padding:12px 16px 16px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%\">\n          <tr>\n            <td valign=\"top\">\n              <p style=\"margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">North Carolina · Hatteras · North Carolina water</p>\n              <p style=\"margin:8px 0 0;font-size:22px;line-height:1.25;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">Hatteras this morning.</p>\n              <p style=\"margin:8px 0 0;font-size:15px;line-height:1.45;color:rgba(11,31,51,0.55)\">Hatteras 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.</p>\n              <p style=\"margin:8px 0 0;font-size:12px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">high · Saturday, October 17 · breeze · 12 mph</p>\n              <p style=\"margin:6px 0 0;font-size:11px;line-height:1.4;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Tide · NOAA 8654467 · NDBC 41025 quiet · Sargassum check failed — not all-clear · Glass · modeled · Water temp · gauge</p>\n            </td>\n            <td valign=\"top\" align=\"right\" width=\"100\" style=\"width:100px;padding-left:10px\"><table role=\"presentation\" width=\"92\" height=\"92\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:92px;height:92px;border-collapse:separate\">\n    <tr>\n      <td align=\"center\" valign=\"middle\" style=\"width:92px;height:92px;background:#5eead4;border-radius:46px;color:#042f2e\">\n        <div style=\"font-size:26px;line-height:1;font-weight:700;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">7.4</div>\n        <div style=\"font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-top:4px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Today</div>\n      </td>\n    </tr>\n  </table></td>\n          </tr>\n        </table>\n        <p style=\"margin:10px 0 0;font-size:13px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">⚠ The score is not a safety brief.</p>\n    <p style=\"margin:10px 0 0;font-size:13px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Posted fuel on that coast — <a href=\"https://www.dockposted.com/?utm_source=onthiswater&amp;utm_medium=handoff#board\" style=\"color:#e23b3b\">US posted fuel</a></p>\n      </td>\n    </tr>\n  </table><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 18px;background:#ffffff;border:1px solid rgba(11,31,51,0.12);border-radius:18px\">\n    <tr><td style=\"padding:0;font-size:0;line-height:0\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:0 0 14px\">\n    <tr>\n      <td style=\"padding:0;font-size:0;line-height:0;background:#f4f8fc\">\n        <a href=\"https://www.onthiswater.com/?area=ascension&theater=mexico\" style=\"display:block\">\n          <img src=\"https://www.onthiswater.com/api/og/tide?area=ascension&amp;d=2026-10-17\" width=\"600\" alt=\"Ascension tide · incoming · 1.20 ft\" style=\"display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;border-radius:14px\" />\n        </a>\n      </td>\n    </tr>\n  </table></td></tr>\n    <tr>\n      <td style=\"padding:12px 16px 16px\">\n        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%\">\n          <tr>\n            <td valign=\"top\">\n              <p style=\"margin:0;letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Mexico · Ascension · Mexico water</p>\n              <p style=\"margin:8px 0 0;font-size:22px;line-height:1.25;color:#0b1f33;font-family:Georgia,'Times New Roman',serif\">Ascension this morning.</p>\n              <p style=\"margin:8px 0 0;font-size:15px;line-height:1.45;color:rgba(11,31,51,0.55)\">Ascension 7.4 this morning. 12 mph SE. Partly cloudy. Wind versus the table: +0.4 ft. Scores are 1–10, not a bite.</p>\n              <p style=\"margin:8px 0 0;font-size:12px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">high · Saturday, October 17 · breeze · 12 mph</p>\n              <p style=\"margin:6px 0 0;font-size:11px;line-height:1.4;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Tide · modeled — no NOAA gauge · No NDBC on this desk · Sargassum check failed — not all-clear · Glass · modeled · Water temp · gauge</p>\n            </td>\n            <td valign=\"top\" align=\"right\" width=\"100\" style=\"width:100px;padding-left:10px\"><table role=\"presentation\" width=\"92\" height=\"92\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:92px;height:92px;border-collapse:separate\">\n    <tr>\n      <td align=\"center\" valign=\"middle\" style=\"width:92px;height:92px;background:#5eead4;border-radius:46px;color:#042f2e\">\n        <div style=\"font-size:26px;line-height:1;font-weight:700;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">7.4</div>\n        <div style=\"font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-top:4px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Today</div>\n      </td>\n    </tr>\n  </table></td>\n          </tr>\n        </table>\n        <p style=\"margin:10px 0 0;font-size:13px;color:#e23b3b;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">⚠ The score is not a safety brief.</p>\n    <p style=\"margin:10px 0 0;font-size:13px;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Posted fuel on that coast — <a href=\"https://www.dockposted.com/?utm_source=onthiswater&amp;utm_medium=handoff#board\" style=\"color:#e23b3b\">US posted fuel</a></p>\n      </td>\n    </tr>\n  </table>\n    <p style=\"margin:8px 0 0\"><a href=\"https://www.onthiswater.com/\" class=\"fb-btn\" style=\"display:inline-block;background:#1d7ec4;color:#ffffff;text-decoration:none;padding:13px 20px;border-radius:10px;font-size:15px;line-height:1.2;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">Open the live brief</a></p>\n    <p style=\"margin:18px 0 0;font-size:13px;line-height:1.5;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">\n      Scores are 1–10, not a bite. This mail is a snapshot. The gauges stay live on the page.\n    </p>\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"width:100%;margin:16px 0 20px\">\n    <tr>\n      <td style=\"height:3px;background:#1d7ec4;width:42%;font-size:0;line-height:0\">&nbsp;</td>\n      <td style=\"height:3px;background:#e3b01c;width:22%;font-size:0;line-height:0\">&nbsp;</td>\n      <td style=\"height:3px;background:#e23b3b;width:36%;font-size:0;line-height:0\">&nbsp;</td>\n    </tr>\n  </table>\n            <p style=\"margin:0;font-size:12px;line-height:1.5;color:rgba(11,31,51,0.55);font-family:ui-sans-serif,system-ui,-apple-system,sans-serif\">\n              Scores are 1–10. They are not a bite. Not a chart you steer by.\n              <a href=\"https://onthiswater.com\" style=\"color:#1d7ec4\">Open the live brief</a>\n            </p>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n</table>\n</body>\n</html>",
+  "calendarText": "On This Water calendar · Texas · Galveston Bay\nOctober 2026\nBest dry day: 2026-10-17 · 7.4\n\n2026-10-17  7.4 dry  Incoming tide\n\nLive calendar: https://onthiswater.com/calendar?area=galveston&theater=texas\nGraphic card: https://onthiswater.com/card/calendar?area=galveston&theater=texas\n\nScores are 1–10, not a bite. Rain and thunderstorms cannot own the best dry day.\n\n———\n\nOn This Water calendar · Florida · Islamorada / Matecumbe\nOctober 2026\nBest dry day: 2026-10-17 · 7.4\n\n2026-10-17  7.4 dry  Incoming tide\n\nLive calendar: https://onthiswater.com/calendar?area=islamorada&theater=florida\nGraphic card: https://onthiswater.com/card/calendar?area=islamorada&theater=florida\n\nScores are 1–10, not a bite. Rain and thunderstorms cannot own the best dry day.\n\n———\n\nOn This Water calendar · Seychelles · Alphonse / St François\nOctober 2026\nBest dry day: 2026-10-17 · 7.4\n\n2026-10-17  7.4 dry  Incoming tide\n\nLive calendar: https://onthiswater.com/calendar?area=alphonse&theater=seychelles\nGraphic card: https://onthiswater.com/card/calendar?area=alphonse&theater=seychelles\n\nScores are 1–10, not a bite. Rain and thunderstorms cannot own the best dry day.\n\n———\n\nOn This Water calendar · North Carolina · Hatteras / Oregon Inlet\nOctober 2026\nBest dry day: 2026-10-17 · 7.4\n\n2026-10-17  7.4 dry  Incoming tide\n\nLive calendar: https://onthiswater.com/calendar?area=hatteras&theater=north-carolina\nGraphic card: https://onthiswater.com/card/calendar?area=hatteras&theater=north-carolina\n\nScores are 1–10, not a bite. Rain and thunderstorms cannot own the best dry day.\n\n———\n\nOn This Water calendar · Mexico · Ascension Bay / Sian Ka'an\nOctober 2026\nBest dry day: 2026-10-17 · 7.4\n\n2026-10-17  7.4 dry  Incoming tide\n\nLive calendar: https://onthiswater.com/calendar?area=ascension&theater=mexico\nGraphic card: https://onthiswater.com/card/calendar?area=ascension&theater=mexico\n\nScores are 1–10, not a bite. Rain and thunderstorms cannot own the best dry day."
+}

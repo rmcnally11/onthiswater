@@ -3,10 +3,11 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { AREAS } from "@/lib/data/areas";
+import { REGISTERED_AREA_IDS } from "@/lib/data/theaters";
 import { DESK_TITLE_SUFFIX, deskRegionLabel, deskTitle } from "@/lib/desk-title";
 import { formatYmdLong } from "@/lib/time";
 
-assert.equal(AREAS.length, 40);
+assert.equal(AREAS.length, REGISTERED_AREA_IDS.length);
 assert.equal(DESK_TITLE_SUFFIX, " — On This Water");
 
 const root = new URL("../", import.meta.url);
@@ -61,7 +62,9 @@ for (const area of AREAS) {
 }
 
 assert.ok(maxChars <= 65);
-console.log(`desk titles: 40/40 /morning/[area], 40/40 /morning/[area]/[date]; undated max ${maxChars}`);
+console.log(
+  `desk titles: ${AREAS.length}/${AREAS.length} /morning/[area], ${AREAS.length}/${AREAS.length} /morning/[area]/[date]; undated max ${maxChars}`,
+);
 
 const home = spawnSync(
   process.execPath,

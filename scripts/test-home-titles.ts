@@ -175,5 +175,5 @@ for (const area of AREAS) {
 assert.deepEqual(isoDated, ["galveston", "vieques"]);
 
 console.log(
-  `home titles: 40 areas, ${kept.length} kept short, ${AREAS.length - kept.length} name the region; rewritten dated titles have no ISO date`,
+  `home titles: ${AREAS.length} areas, ${kept.length} kept short, ${AREAS.length - kept.length} name the region; rewritten dated titles have no ISO date`,
 );

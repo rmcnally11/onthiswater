@@ -114,5 +114,8 @@ jobs:
       - name: test:water-pages
         run: npm run test:water-pages
 
+      - name: test:regions
+        run: npm run test:regions
+
       - name: Build
         run: npm run build

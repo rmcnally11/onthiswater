@@ -6,6 +6,7 @@ import sitemap from "@/app/sitemap";
 import { AlmanacSubscribe, almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
+import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
 import { WATER_PAGES, type WaterPage } from "@/lib/water-pages";
 
@@ -52,7 +53,7 @@ function visible(page: WaterPage) {
 }
 
 assert.equal(WATER_PAGES.length, DESKS.length);
-assert.equal(WATER_PAGES.length, 15);
+assert.equal(WATER_PAGES.length, LETTER_DESK_IDS.length);
 assert.deepEqual(
   WATER_PAGES.map((page) => page.id),
   DESKS.map((desk) => desk.areaId),
