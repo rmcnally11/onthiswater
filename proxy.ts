@@ -54,6 +54,21 @@ function remember(request: NextRequest, res: NextResponse) {
   return rememberCoasts(request, rememberWater(request, res));
 }
 
+/**
+ * `/newsletter` with no election is the cached all-coasts letter.
+ * `fb_coasts`, or a `coasts` / `desks` query, is this visitor's edition.
+ */
+function personalizedNewsletter(request: NextRequest) {
+  if (request.nextUrl.pathname !== "/newsletter") return null;
+  const { searchParams } = request.nextUrl;
+  const query = searchParams.has("coasts") || searchParams.has("desks");
+  const cookie = request.cookies.get(COASTS_COOKIE)?.value;
+  if (!query && !cookie) return null;
+  const dest = request.nextUrl.clone();
+  dest.pathname = "/newsletter/me";
+  return NextResponse.rewrite(dest);
+}
+
 /** Today's dated morning URL is time-sensitive. Send it to the undated desk, which stays dynamic. */
 function todayMorningRedirect(request: NextRequest) {
   const morning = request.nextUrl.pathname.match(/^\/morning\/([^/]+)\/(\d{4}-\d{2}-\d{2})$/);
@@ -109,6 +124,11 @@ export function proxy(request: NextRequest) {
     dest.pathname = "/newsletter";
     return NextResponse.redirect(dest, 307);
   }
+
+  // The default /newsletter document is cached and must not vary on the cookie.
+  // A coast election is a different page, rewritten before that cache is read.
+  const edition = personalizedNewsletter(request);
+  if (edition) return edition;
 
   // Document responses stay free of Set-Cookie so the CDN can cache frozen pages.
   // RememberVisit writes fb_water and fb_coasts in the browser instead.

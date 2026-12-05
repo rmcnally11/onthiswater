@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { JoinMail } from "@/components/join-mail";
 import { Waterline } from "@/components/viz/waterline";
 import { JsonLd } from "@/components/json-ld";
@@ -29,6 +30,7 @@ export default function JoinPage() {
         <Waterline className="mt-4" />
       </header>
       <JoinMail />
+      <AlmanacSubscribe placement="join" />
     </div>
   );
 }

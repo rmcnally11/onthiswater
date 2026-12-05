@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import sitemap from "@/app/sitemap";
 import { COAST_HUBS } from "@/lib/coast-hubs";
 import { AREAS, AREA_IDS } from "@/lib/data/areas";
+import { WATER_PAGES } from "@/lib/water-pages";
 import { contentLastMod } from "@/lib/archive-paths";
 import { addDaysYmd, isPastYmd, mostRecentSaturday, ymdInZone } from "@/lib/time";
 
@@ -27,6 +28,7 @@ const expected = new Set<string>([
   "/map",
   ...COAST_HUBS.map((hub) => `/${hub.slug}`),
   ...AREA_IDS.map((areaId) => `/morning/${areaId}`),
+  ...WATER_PAGES.map((page) => page.path),
 ]);
 
 for (let i = 1; i <= 14; i++) {

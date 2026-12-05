@@ -1,65 +1,20 @@
-import { getNewsletter, letterWeekId, loadLetterTomorrows, withCoastWaters } from "@/lib/newsletter";
-import { FieldLetterHeader, PrintSheet, RoomSaltWater } from "@/components/house-art";
-import { JsonLd } from "@/components/json-ld";
-import { LetterIssue } from "@/components/letter-issue";
-import { resolveElectedCoasts } from "@/lib/coasts";
-import { LETTER_SEO } from "@/lib/letter-copy";
-import { readCoastsPref } from "@/lib/prefs";
-import { letterArticleJsonLd, letterPageTitle } from "@/lib/seo";
+import { LiveLetter } from "./live-letter";
 
-export const dynamic = "force-dynamic";
+// Five minutes, the same window as the stored gauge. This document is the
+// all-coasts letter only. It does not read cookies or the query, so the CDN
+// can store it. `fb_coasts` and a `coasts` / `desks` query are rewritten to
+// /newsletter/me before this page runs.
+//
+// `dynamic = "error"` keeps a stray request API from turning the response
+// into `private, no-store`. A build with no Blob token does not throw here:
+// CI leaves VERCEL unset, so the snapshot store stays in memory, and a Vercel
+// build that cannot read Blob records quiet desks instead of failing the
+// deploy. That quiet prerender is not the preview path when the Blob token
+// is present; the fill is a stored-gauge read (`letter-gauge-v2`).
+export const revalidate = 300;
+export const fetchCache = "force-cache";
+export const dynamic = "error";
 
-export default async function NewsletterPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ coasts?: string; desks?: string }>;
-}) {
-  const q = await searchParams;
-  const cookie = await readCoastsPref();
-  const coasts = resolveElectedCoasts({
-    coastsQuery: q.coasts,
-    desksQuery: q.desks,
-    cookie: cookie?.join(",") ?? null,
-  });
-  const jsonLd = (
-    <JsonLd
-      data={letterArticleJsonLd({
-        headline: letterPageTitle(LETTER_SEO.title),
-        description: LETTER_SEO.description,
-        path: "/newsletter",
-        datePublished: letterWeekId(),
-      })}
-    />
-  );
-
-  let issue;
-  let error: string | null = null;
-  try {
-    issue = await withCoastWaters(await getNewsletter(), coasts);
-  } catch (e) {
-    error = e instanceof Error ? e.message : "The letter did not set.";
-  }
-
-  if (error || !issue) {
-    return (
-      <div className="space-y-6">
-        {jsonLd}
-        <PrintSheet />
-        <FieldLetterHeader priority />
-        <div className="rounded-2xl border border-rose-400/40 bg-rose-50 p-6 text-rose-900">
-          <p className="font-heading text-xl">The letter did not set.</p>
-          <p className="mt-2 text-sm opacity-80">{error}</p>
-        </div>
-        <RoomSaltWater />
-      </div>
-    );
-  }
-
-  const tomorrows = await loadLetterTomorrows(issue);
-  return (
-    <>
-      {jsonLd}
-      <LetterIssue issue={issue} coasts={coasts} tomorrows={tomorrows} />
-    </>
-  );
+export default function NewsletterPage() {
+  return <LiveLetter coasts={null} />;
 }

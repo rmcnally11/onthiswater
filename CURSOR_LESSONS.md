@@ -89,3 +89,85 @@ The scripts run on Node 22 with `node --experimental-strip-types`. `test:upstrea
 `test:hrefs` still required `/card?area=galveston&theater=texas` after PR #30 took the Twitter block off `/for-the-letter`. The check now locks the desk links that page prints (`/?area=<id>&theater=<theater>` from `lib/desks.ts`) plus `/for-the-letter`, `/api/letter`, and `/newsletter`. It still rejects `amp;` inside an href. In a React href, `&` is just `&`.
 
 `npm run lint` already exits 1 on main. The plugin files in `@next/eslint-plugin-next` 16.4.3 and 16.4.6 match, so the 16.4.6 pin did not add those errors. They are `react-hooks/error-boundaries`, `react-hooks/set-state-in-effect`, and `@next/next/no-html-link-for-pages`. CI keeps those three as warnings. Any other ESLint error still fails the job. Do not rewrite `/book`, the letter page, or the header just to silence them.
+
+## 11. Internal links use the canonical URL (2026-11-28)
+
+Internal links must point at the canonical URL, not a URL that canonicalizes elsewhere.
+
+The Saturday letter linked each desk to `/?area=<desk>&theater=<coast>`. The home page canonical for that query is `/morning/<desk>`, so Google was shown the query string. The link is `/morning/<desk>`. Keep a query only when that page already reads it: `/morning/<desk>` reads `activity`. It does not read `theater` or `date`. A dated morning is the path `/morning/<desk>/<yyyy-mm-dd>`.
+
+## 12. A newsletter week that is not an issue is a 404 (2026-11-28)
+
+Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
+
+`/newsletter/not-a-week` and `/newsletter/2019-03-05` answered HTTP 200 with `robots: index, follow`. The 2019 date also emitted Article JSON-LD claiming that day was published. Each of those requests ran the letter function for about 8 seconds. `app/(public)/newsletter/[week]/page.tsx` calls `notFound()` from `generateMetadata` and the page unless the slug is a Saturday from the oldest `indexableLetterArchives()` date through today. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
+
+## 13. Personalized dynamic pages still cache upstream fetches; never chain independent awaits (2026-11-28)
+
+`/newsletter` stays `force-dynamic` because it reads the coasts cookie and the query. That personalization does not have to make every gauge read `cache: "no-store"`. Wrap those briefing fetches in `withFetchRevalidate(300, …)`, the same helper this week's `/newsletter/[week]` path uses, so visitors in a five-minute window share one upstream read. The HTML stays per visitor.
+
+`loadLetterTomorrows` used to wait until every desk's briefing had settled, then start a second round. Start each desk's tomorrow fetch when that desk's briefing resolves so the two rounds overlap. Do not await one independent batch and only then start the next.
+
+On 2026-11-28 the wait that remained after `withFetchRevalidate(300)` was the Blob snapshot read inside `getBriefing`, which that helper does not cover. The live letter stores the gauge itself for 300 seconds (`letter-gauge-v1` in `lib/newsletter.ts`). Dispatch, `/api/letter`, and `/newsletter/[week]` do not use that cache.
+
+The default `/newsletter` document no longer reads the cookie. See section 16.
+
+## 14. Hobby cron is once a day, so a short letter cache must not block the next reader (2026-11-28)
+
+Hobby cron jobs run once per day. A schedule that runs more often fails the deploy with `Hobby accounts are limited to daily cron jobs. This cron expression would run more than once per day.` That includes every 4 minutes. Do not add that expression to `vercel.json`. The dispatch cron stays `0 10 * * *` UTC, which is 4:00am CST and 5:00am CDT.
+
+The 300-second letter gauge went cold for the next visitor: production measured 3.28s, over the 2.5s target, while a warm read was about half a second. `letter-gauge-v2` keeps the last gauge (`revalidate: false`) and, once it is 4 minutes old, refreshes it after the response. The visitor who arrives after a quiet stretch is served the stored gauge. The first fill after a deploy still computes, because nothing on Hobby can run every 4 minutes to do that ahead of them. Write the next copy into its own slot before moving the pointer. Replacing the live slot first makes the following visitor rebuild it.
+
+## 15. Join thank-you is a page, and `join` is a prefix of `join-thanks` (2026-11-29)
+
+`scripts/test-join-ref.ts` requires `app/(public)/join/page.tsx` to contain no `searchParams`. Desks and `ref` stay on `window.location.search` inside `JoinMail`, so `/join` is one document. The thank-you after a successful `POST /api/subscribe` is `/join/thanks`. The form reaches it with `location.replace`, keeping the query. That page does not read the query either. Its HTML carries `utm_content=join-thanks`. `/join` carries `utm_content=join`.
+
+`utm_content=join` is a prefix of `utm_content=join-thanks`. A check that searches the HTML for `utm_content=join` matches the thank-you link. Match the end of the href (`utm_content=join` versus `utm_content=join-thanks`).
+
+The share card is the `HouseCardFrame` returned by `MorningCard` and `CalendarCard` (1200×675 in the morning, 1200 wide for the month). The Almanac block is a sibling under that frame. It is not inside the frame. Card metadata still uses the default `/og.jpg`. `/api/og/tide` is untouched. Twitter’s instructions screenshot the `/card` document as rendered, so a full-page capture includes the block under the frame. The frame element itself is unchanged.
+
+## 16. The default letter is cached; the coast edition is not (2026-11-30)
+
+The default `/newsletter` is cached at the edge. Cookie and query editions stay dynamic and are rewritten off that cache.
+
+`app/(public)/newsletter/page.tsx` exports `revalidate = 300` and does not call `cookies()` or `readCoastsPref()`. The document is the all-coasts letter. `proxy.ts` rewrites `/newsletter` to `/newsletter/me` when `fb_coasts` is set or `coasts` / `desks` is in the query. That route stays `force-dynamic`. Do not put `force-dynamic` back on the default page, and do not add `s-maxage` on the personalized route. Do not add a sub-daily cron to `vercel.json`. A build that cannot read Blob must not fail the deploy; CI leaves `VERCEL` unset and uses the memory snapshot store.
+
+2026-11-30: Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
+
+## 17. Coast hubs share one page; the footer link is not the card (2026-12-01)
+
+The 11 indexed coast hubs are one route, `app/(public)/[coast]/page.tsx`: `/texas`, `/louisiana`, `/florida`, `/keys`, `/bahamas`, `/mexico`, `/puerto-rico`, `/seychelles`, `/north-carolina`, `/south-carolina`, `/azores`. `AlmanacSubscribe placement="coast"` sits under the waters list. `dynamic` stays `force-dynamic`. Do not add a page per slug, and do not change `dynamic`, `dynamicParams`, or `generateStaticParams` to place the block.
+
+The footer line is `almanacSubscribeHref("footer")`, the copper button above the 5am text link. It is not `<AlmanacSubscribe>`. Home, morning, the letter, join, and each coast hub already render that card. A second card in `SiteFooter` would show twice on those pages. `utm_content` is `coast` on the hub and `footer` in the footer. In the href, `&` is `&`.
+
+2026-12-05: The footer's primary control goes to the list we score. The 5am list stays a text link under it. Do not put the AlmanacSubscribe card in the footer.
+
+2026-12-02: Page titles name the place and state the way a searcher types it; brand voice lives in the H1.
+
+## 18. The mid-page strip is the Almanac, not the 5am list (2026-12-03)
+
+`JoinStrip` is the copper bar in the middle of a desk and on `/newsletter`. Its button is `almanacSubscribeHref("join-strip")`. The label is `Get the Saturday letter free`. The line under the kicker is the Saturday Field Letter, free. It does not promise the 5am morning brief, and it does not link to `/join`.
+
+`utm_content=join` is a prefix of `utm_content=join-strip`, the same way it is a prefix of `utm_content=join-thanks`. Match the end of the href. `/join` still uses `utm_content=join`. The footer still uses `utm_content=footer` under "Want the Saturday letter?" and `Join the list` for the morning list. Do not edit those to change the strip.
+
+In the href, `&` is `&`.
+
+## 19. A homepage area title names a hidden region (2026-12-04)
+
+2026-12-04: A `/?area=` title keeps the short name when that name already contains the region, and for Galveston and Vieques; otherwise it uses the desk place and region, and a dated brief spells the day instead of `YYYY-MM-DD`.
+
+## 20. The coast-top row sits after the second water (2026-12-04)
+
+`utm_content=coast-top` is the compact Almanac row after the second water card on a coast hub (after the first when the hub has only one); `placement="coast"` stays under the list and the footer stays `footer`.
+
+## 21. The header button is the Almanac (2026-12-05)
+
+2026-12-05: The header's one button goes to the list we score. Other lists keep a text link.
+
+## 22. A water landing is the share card (2026-12-05)
+
+2026-12-05: The 15 letter waters live at `/water/<id>`, rendered `force-dynamic` like `/card`, with `MorningCard` and `getMorningSnapshot`. `/morning/<id>` stays the brief. Seychelles on the letter list is Alphonse (`alphonse`). Mahé (`mahe`) is a different area. The Almanac placement is `water-page`. Leave `header` and `site-header.tsx` alone. Do not print a score on the landing.
+
+## 23. The footer fallback is not a score (2026-12-05)
+
+2026-12-05: Off the letter, `letterChromeLegend` is null, so the footer fallback is the line the site prints. That line is go or wait. It does not say "Scores are" or 1–10.
