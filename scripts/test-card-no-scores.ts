@@ -139,7 +139,8 @@ const dry = formatYmdLong(yoloDate, area.timezone);
 
 const scored = morningLine(today, yolo);
 assert.match(scored, /Galveston 7\.9 this morning/);
-assert.match(scored, /Scores are 1–10, not a bite/);
+assert.match(scored, /The morning read is go or wait, not a bite/);
+assert.doesNotMatch(scored, /Scores are|1–10|1-10/);
 assert.match(scored, /Wind versus the table: \+0\.8 ft/);
 assert.equal(letterHasScore(scored), true);
 
@@ -266,6 +267,13 @@ const quietCalendar = renderToStaticMarkup(
 );
 assertNoPrintedScore("quiet calendar", quietCalendar, ["7.9", "8.6", "9.0"]);
 assert.match(quietCalendar, /Calendar did not set/);
+
+const methodSource = readFileSync(new URL("../app/(app)/method/page.tsx", import.meta.url), "utf8");
+assert.doesNotMatch(methodSource, /Scores are/);
+assert.doesNotMatch(methodSource, /1–10/);
+assert.doesNotMatch(methodSource, /1-10/);
+assert.match(methodSource, /The morning read is go or wait\. It is not a bite guarantee\./);
+assert.match(methodSource, /A go in August heat still means go\s+early/);
 
 const cardSource = readFileSync(new URL("../app/(cards)/card/page.tsx", import.meta.url), "utf8");
 assert.doesNotMatch(cardSource, /ScoreRing|of 10|OF 10|Scores are 1/);

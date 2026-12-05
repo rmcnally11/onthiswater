@@ -22,7 +22,7 @@ export async function generateMetadata({
   const name = area?.shortName ?? "this water";
   return pageMeta({
     title: `Best dry days on ${name}`,
-    description: `Two months of 1–10 scores for ${area?.name ?? "your water"}. Rain and thunderstorms tax the score. A soaker cannot win the ribbon.`,
+    description: `Two months of go-or-wait days for ${area?.name ?? "your water"}. Rain and thunderstorms tax the day. A soaker cannot win the ribbon.`,
     path: area ? `/calendar?area=${area.id}&theater=${area.theater}` : "/calendar",
     image: ogImageForArea(area?.id ?? "galveston"),
     imageAlt: `${name} calendar`,
@@ -66,9 +66,9 @@ export default async function CalendarPage({
         </p>
         <h1 className="page-title mt-3 text-[color:var(--cream)]">Best dry day left this month</h1>
         <p className="mt-2 max-w-2xl text-sm text-[color:var(--cream)]/65">
-          Two months for this water. Each cell is a moon, tide range, sky, and a 1–10 — the
-          month recipe, not this morning’s ring. The outline is the best dry day left. Rain and
-          thunderstorms tax the score — a soaker cannot win that ribbon. Wind and sky are only
+          Two months for this water. Each cell is a moon, tide range, sky, and a go or a wait — the
+          month recipe, not this morning’s read. The outline is the best dry day left. Rain and
+          thunderstorms tax the day — a soaker cannot win that ribbon. Wind and sky are only
           inside the forecast; farther out is tide + moon + season.{" "}
           {gauge
             ? `Tide is NOAA ${gauge.id} ${gauge.name} — a gauge on the bank, not a weather buoy.`

@@ -31,7 +31,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Texas this morning — tide, wind, go or wait",
     "This morning on the Texas coast",
     "Wind is the tide",
-    "Sabine through Lower Laguna. Live NOAA gauges. The wind often moves more water than the printed table. Scores are 1–10, not a bite.",
+    "Sabine through Lower Laguna. Live NOAA gauges. The wind often moves more water than the printed table. The morning read is go or wait, not a bite.",
     areasInTheater("texas"),
   ),
   hub(
@@ -40,7 +40,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Louisiana this morning — tide, wind, go or wait",
     "This morning on the Louisiana coast",
     "River is the tide",
-    "Venice, Grand Isle, Calcasieu. River stage and wind move more water than the printed tide. Live NOAA gauges. Scores are 1–10, not a bite.",
+    "Venice, Grand Isle, Calcasieu. River stage and wind move more water than the printed tide. Live NOAA gauges. The morning read is go or wait, not a bite.",
     areasInTheater("louisiana"),
   ),
   hub(
@@ -49,7 +49,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Florida this morning — tide, wind, go or wait",
     "This morning on Florida",
     "Educated fish, short windows",
-    "The Keys, Boca Grande, Jupiter, Biscayne. Live NOAA gauges. Not a magazine. Scores are 1–10, not a bite.",
+    "The Keys, Boca Grande, Jupiter, Biscayne. Live NOAA gauges. Not a magazine. The morning read is go or wait, not a bite.",
     areasInTheater("florida"),
   ),
   hub(
@@ -58,7 +58,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Florida Keys this morning — tide, wind, go or wait",
     "This morning on the Keys",
     "Bones, permit, tarpon",
-    "Key Largo through Key West, plus Florida Bay. Live NOAA gauges. Adjacent FKNMS water is the law. Scores are 1–10, not a bite.",
+    "Key Largo through Key West, plus Florida Bay. Live NOAA gauges. Adjacent FKNMS water is the law. The morning read is go or wait, not a bite.",
     AREAS.filter((a) => isKeysFlorida(a.id)),
   ),
   hub(
@@ -67,7 +67,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Bahamas this morning — tide, wind, go or wait",
     "This morning in the Bahamas",
     "Bonefish country",
-    "Andros, Abaco, Grand Bahama, Eleuthera. Tide is a modeled lunar clock — there is no NOAA gauge on these flats. Scores are 1–10, not a bite.",
+    "Andros, Abaco, Grand Bahama, Eleuthera. Tide is a modeled lunar clock — there is no NOAA gauge on these flats. The morning read is go or wait, not a bite.",
     areasInTheater("bahamas"),
   ),
   hub(
@@ -76,7 +76,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Mexico this morning — tide, wind, go or wait",
     "This morning on Mexican water",
     "Two oceans",
-    "Yucatan flats and Baja. Modeled tide, Open-Meteo wind. CONAPESCA rules, not FWC. Scores are 1–10, not a bite.",
+    "Yucatan flats and Baja. Modeled tide, Open-Meteo wind. CONAPESCA rules, not FWC. The morning read is go or wait, not a bite.",
     areasInTheater("mexico"),
   ),
   hub(
@@ -85,7 +85,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Puerto Rico this morning — tide, wind, go or wait",
     "This morning on Puerto Rico",
     "Urban tarpon, then the drop",
-    "San Juan, Vieques, La Parguera. Live NOAA gauges. DNER rules, not FWC. Scores are 1–10, not a bite.",
+    "San Juan, Vieques, La Parguera. Live NOAA gauges. DNER rules, not FWC. The morning read is go or wait, not a bite.",
     areasInTheater("puerto-rico"),
   ),
   hub(
@@ -94,7 +94,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Seychelles this morning — tide, wind, go or wait",
     "This morning in the Seychelles",
     "GT country",
-    "Alphonse, Farquhar, the inner islands. Modeled tide. Scores are 1–10, not a bite.",
+    "Alphonse, Farquhar, the inner islands. Modeled tide. The morning read is go or wait, not a bite.",
     areasInTheater("seychelles"),
   ),
   hub(
@@ -103,7 +103,7 @@ export const COAST_HUBS: CoastHub[] = [
     "North Carolina this morning — tide, wind, go or wait",
     "This morning on North Carolina",
     "The Stream or the wind",
-    "Hatteras, Morehead City, Wilmington. Live NOAA gauges. The Stream is a short run from the Outer Banks. Scores are 1–10, not a bite.",
+    "Hatteras, Morehead City, Wilmington. Live NOAA gauges. The Stream is a short run from the Outer Banks. The morning read is go or wait, not a bite.",
     areasInTheater("north-carolina"),
   ),
   hub(
@@ -112,7 +112,7 @@ export const COAST_HUBS: CoastHub[] = [
     "South Carolina this morning — tide, wind, go or wait",
     "This morning on South Carolina",
     "Marsh reds, harbor bulls",
-    "Charleston, Hilton Head, Myrtle Beach. Live NOAA gauges. Lowcountry marsh and the Grand Strand. Scores are 1–10, not a bite.",
+    "Charleston, Hilton Head, Myrtle Beach. Live NOAA gauges. Lowcountry marsh and the Grand Strand. The morning read is go or wait, not a bite.",
     areasInTheater("south-carolina"),
   ),
   hub(
@@ -121,7 +121,7 @@ export const COAST_HUBS: CoastHub[] = [
     "Azores this morning — tide, wind, go or wait",
     "This morning in the Azores",
     "Blue-marlin country",
-    "Horta and São Miguel. Tide is a modeled Atlantic clock — there is no NOAA gauge. Scores are 1–10, not a bite.",
+    "Horta and São Miguel. Tide is a modeled Atlantic clock — there is no NOAA gauge. The morning read is go or wait, not a bite.",
     areasInTheater("azores"),
   ),
 ];

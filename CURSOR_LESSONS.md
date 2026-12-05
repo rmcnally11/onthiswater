@@ -171,3 +171,7 @@ In the href, `&` is `&`.
 ## 23. The footer fallback is not a score (2026-12-05)
 
 2026-12-05: Off the letter, `letterChromeLegend` is null, so the footer fallback is the line the site prints. That line is go or wait. It does not say "Scores are" or 1–10.
+
+## 24. The method page is go or wait (2026-12-05)
+
+2026-12-05: `/method` says the morning read is go or wait. It is not a bite guarantee. A go in August heat still means go early. A wait after a norther still holds fish if you already know the water. The page source must not contain "Scores are" or 1–10. `scripts/test-card-no-scores.ts` reads `app/(app)/method/page.tsx` and fails if either string returns. Do not rename the engine, and do not strip a ring that still paints a number. That render is a decision. Leave `site-header.tsx`, `site-footer.tsx`, `almanac-subscribe.tsx`, `/water`, the sitemap, and `vercel.json` alone.

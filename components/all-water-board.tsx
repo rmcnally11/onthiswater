@@ -102,7 +102,7 @@ export function AllWaterBoard({
         </p>
         <h1 className="home-line mt-3 text-[color:var(--cream)]">This morning on your water.</h1>
         <p className="mt-2 max-w-2xl text-sm text-[color:var(--cream)]/65">
-          Texas through the Seychelles. Same 1–10. Not a bite. Pick a water. This page is the whole morning.
+          Texas through the Seychelles. The morning read is go or wait. Not a bite. Pick a water. This page is the whole morning.
         </p>
         <Waterline className="mt-3" />
         <PrintSheet className="mt-4" />

@@ -5,7 +5,7 @@ import { DEFAULT_OG_ALT, DEFAULT_OG_IMAGE } from "@/lib/house";
 export const HOME_TITLE =
   "On This Water — tide and wind this morning, Texas to the Azores";
 export const HOME_DESCRIPTION =
-  "This morning on your water. Live NOAA tides, wind, and whether to leave. Texas through the Carolinas, the islands, and the Azores. Not On The Water magazine. Scores are 1–10, not a bite.";
+  "This morning on your water. Live NOAA tides, wind, and whether to leave. Texas through the Carolinas, the islands, and the Azores. Not On The Water magazine. The morning read is go or wait, not a bite.";
 
 export const FLEET_SAME_AS = [
   "https://www.dockposted.com",
@@ -88,7 +88,7 @@ export const HOME_FAQ = [
   {
     question: "Is this a bite forecast?",
     answer:
-      "No. Scores are 1–10. They are not a bite. Not a chart you steer by.",
+      "No. The morning read is go or wait. It is not a bite. Not a chart you steer by.",
   },
   {
     question: "Where does the tide come from?",

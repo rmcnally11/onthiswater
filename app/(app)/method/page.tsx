@@ -4,7 +4,7 @@ import { ScoreRing } from "@/components/viz/score-ring";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "How the score is built",
+  title: "How the morning read is built",
   description:
     "Where, when, and why on this water — tied to a NOAA gauge, not a vibe. Observed, inferred, and the method tax.",
   path: "/method",
@@ -46,7 +46,7 @@ export default function MethodPage() {
     <div className="space-y-8 text-[color:var(--cream)]/80">
       <div>
         <p className="kicker text-[color:var(--copper)]">Transparency</p>
-        <h1 className="page-title mt-3 text-[color:var(--cream)]">How the score is built</h1>
+        <h1 className="page-title mt-3 text-[color:var(--cream)]">How the morning read is built</h1>
         <p className="mt-3 max-w-2xl text-sm">
           The brief answers three questions: <em>where</em> on this water, <em>when</em> the tide is
           moving, and <em>why</em> — tied to a gauge, not a vibe. The calendar is the same engine
@@ -98,8 +98,8 @@ export default function MethodPage() {
           </li>
         </ul>
         <p className="mt-4">
-          Scores are 1–10. They are not bite guarantees. A 9 in August heat still means go early. A 3
-          after a norther still holds fish in the gut if you already know the water.
+          The morning read is go or wait. It is not a bite guarantee. A go in August heat still means go
+          early. A wait after a norther still holds fish in the gut if you already know the water.
         </p>
       </section>
     </div>

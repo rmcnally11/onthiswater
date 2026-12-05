@@ -26,7 +26,7 @@ export function morningLine(
     yolo && !yolo.date.startsWith("x")
       ? ` Best dry day is ${formatYmdLong(yolo.date, briefing.area.timezone)}.`
       : "";
-  const legend = options?.noScore ? "" : " Scores are 1–10, not a bite.";
+  const legend = options?.noScore ? "" : " The morning read is go or wait, not a bite.";
   if (briefing.kind === "forecast") {
     return `${name}${score} on ${formatYmdLong(briefing.forDate, briefing.area.timezone)}. ${wind}.${sky}${vs}${yoloBit}${legend}`;
   }
