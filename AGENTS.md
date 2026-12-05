@@ -9,3 +9,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 Before changing this repo, read [CURSOR_LESSONS.md](./CURSOR_LESSONS.md).
+Before touching the UI, read [DESIGN.md](./DESIGN.md).
