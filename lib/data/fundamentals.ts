@@ -1,6 +1,6 @@
 import type { ActivityId, Habitat, SpeciesId, TheaterId } from "@/lib/types";
 import { AREAS } from "@/lib/data/areas";
-import { theaterLabel } from "@/lib/data/theaters";
+import { theaterById, theaterLabel } from "@/lib/data/theaters";
 import {
   SPECIES,
   charlotteHarborSnookClosed,
@@ -503,14 +503,9 @@ export function areasForType(type: WaterTypeId, theater?: TheaterId | "all") {
     if (type === "marsh") return a.tideCharacter === "marsh-current";
     if (type === "skinny" || type === "sight") return a.tideCharacter === "sight-skinny";
     if (type === "offshore") return Boolean(a.offshoreLead?.length) || a.tideCharacter === "blue-water";
-    if (type === "structure")
-      return (
-        a.tideCharacter === "pass-current" ||
-        a.theater === "texas" ||
-        a.theater === "louisiana" ||
-        a.theater === "north-carolina" ||
-        a.theater === "south-carolina"
-      );
+    if (type === "structure") {
+      return a.tideCharacter === "pass-current" || theaterById(a.theater).structureCoast;
+    }
     if (type === "fly" || type === "spin" || type === "wade" || type === "skiff") {
       return a.leadSpecies.some((id) => def?.species.includes(id));
     }
