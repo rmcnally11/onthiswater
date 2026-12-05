@@ -1,7 +1,8 @@
 import type { Area, Conditions } from "@/lib/types";
 import { buoyForArea } from "@/lib/data/buoys";
 import { riverSiteFor } from "@/lib/rivers";
-import { salinityCoast, salinitySiteFor } from "@/lib/salinity";
+import { salinitySiteFor } from "@/lib/salinity";
+import { coastHasRiver, coastHasSalinity } from "@/lib/data/theaters";
 import { habCovers } from "@/lib/hab";
 import { sargassumCovers } from "@/lib/sargassum";
 
@@ -33,7 +34,7 @@ export function feedNotes(area: Area, conditions: Conditions): FeedNote[] {
     notes.push({ id: "buoy", state: "none", label: "No NDBC on this desk" });
   }
 
-  if (salinityCoast(area.theater)) {
+  if (coastHasSalinity(area.theater)) {
     const well = salinitySiteFor(area.id);
     if (conditions.salinity) {
       notes.push({
@@ -48,7 +49,7 @@ export function feedNotes(area: Area, conditions: Conditions): FeedNote[] {
     }
   }
 
-  if (area.theater === "texas" || area.theater === "louisiana") {
+  if (coastHasRiver(area.theater)) {
     const river = riverSiteFor(area.id);
     if (conditions.river) {
       notes.push({ id: "river", state: "live", label: `River · USGS ${conditions.river.site}` });
@@ -112,5 +113,5 @@ export function feedNotes(area: Area, conditions: Conditions): FeedNote[] {
 }
 
 export function coastExpected(area: Area) {
-  return habCovers(area) || sargassumCovers(area) || salinityCoast(area.theater);
+  return habCovers(area) || sargassumCovers(area) || coastHasSalinity(area.theater);
 }

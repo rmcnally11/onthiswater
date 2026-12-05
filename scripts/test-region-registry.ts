@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import sitemap from "@/app/sitemap";
 import { COAST_HUBS } from "@/lib/coast-hubs";
 import { AREAS, AREA_BY_ID } from "@/lib/data/areas";
+import { chartedWreckSpecies } from "@/lib/engine";
 import { SPECIES } from "@/lib/data/species";
 import { MONTH_THEATER, REGION_ESSAYS, areasForType, type WaterTypeId } from "@/lib/data/fundamentals";
 import {
@@ -15,6 +16,7 @@ import {
   theaterById,
   theaterUsesModeledTide,
   wreckSpeciesFor,
+  wreckSpeciesFrom,
 } from "@/lib/data/theaters";
 import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
 import { DESKS } from "@/lib/desks";
@@ -152,6 +154,11 @@ for (const theater of THEATER_IDS) {
   if (theater === "seychelles") assert.deepEqual([...wrecks], ["gt", "tuna"]);
   else assert.equal(wrecks.includes("gt"), false, theater);
 }
+for (const area of AREAS) {
+  assert.deepEqual(chartedWreckSpecies(area), [...wreckSpeciesFor(area.theater)], area.id);
+}
+assert.deepEqual(wreckSpeciesFrom(undefined), []);
+assert.deepEqual(wreckSpeciesFrom({ wreckSpecies: [] }), []);
 
 for (const area of AREAS) {
   if (theaterUsesModeledTide(area.theater)) assert.equal(area.noaaStation, null, area.id);

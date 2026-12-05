@@ -1,4 +1,5 @@
 import { USER_AGENT } from "@/lib/brand";
+import { theaterById } from "@/lib/data/theaters";
 import { fetchExternal } from "@/lib/external-fetch";
 import type { Area, SargassumNow } from "@/lib/types";
 
@@ -53,33 +54,38 @@ async function afaiAt(lat: number, lon: number) {
 function offshoreOffsets(area: Area): Array<[number, number]> {
   const lat = area.lat;
   const lon = area.lon;
-  if (area.theater === "texas" || area.theater === "louisiana") {
+  const sample = theaterById(area.theater).sargassumSample;
+  if (sample === "gulf") {
     return [
       [lat - 0.25, lon + 0.15],
       [lat - 0.35, lon],
       [lat - 0.2, lon + 0.35],
     ];
   }
-  if (area.theater === "florida") {
+  if (sample === "florida") {
     return [
       [lat, lon + 0.28],
       [lat - 0.15, lon + 0.2],
       [lat + 0.1, lon + 0.22],
     ];
   }
-  return [
-    [lat, lon + 0.25],
-    [lat - 0.2, lon + 0.15],
-    [lat + 0.15, lon - 0.15],
-  ];
+  if (sample === "default") {
+    return [
+      [lat, lon + 0.25],
+      [lat - 0.2, lon + 0.15],
+      [lat + 0.15, lon - 0.15],
+    ];
+  }
+  const unexpected: never = sample;
+  return unexpected;
 }
 
 export function sargassumCovers(area: Area) {
-  return area.theater !== "seychelles";
+  return theaterById(area.theater).sargassum;
 }
 
 export async function fetchSargassum(area: Area): Promise<SargassumNow | null> {
-  if (area.theater === "seychelles") return null;
+  if (!sargassumCovers(area)) return null;
   try {
     const [sirDate, samples] = await Promise.all([
       latestSirDate().catch(() => null),

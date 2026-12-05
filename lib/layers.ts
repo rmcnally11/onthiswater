@@ -1,6 +1,6 @@
 import type { Area, OfficialMark } from "@/lib/types";
 import { fetchExternal } from "@/lib/external-fetch";
-import { isKeysFlorida } from "@/lib/data/theaters";
+import { isKeysFlorida, theaterById } from "@/lib/data/theaters";
 
 export type OfficialPoint = OfficialMark;
 
@@ -25,8 +25,7 @@ function centroid(rings?: number[][][]) {
 
 function deskPad(area: Area) {
   if (area.id === "florida-bay" || area.id === "key-largo") return 0.18;
-  if (area.theater === "florida" || area.theater === "louisiana") return 0.22;
-  return 0.35;
+  return theaterById(area.theater).deskPadDeg;
 }
 
 function bbox(area: Area, pad = 0.35) {
@@ -57,21 +56,9 @@ export async function fetchGnisNear(area: Area): Promise<OfficialPoint[]> {
     "Point",
     "Key",
   ];
-  if (area.theater === "mexico" || area.theater === "bahamas" || area.theater === "seychelles" || area.theater === "azores") return [];
-  const state =
-    area.theater === "texas"
-      ? "TX"
-      : area.theater === "florida"
-        ? "FL"
-        : area.theater === "louisiana"
-          ? "LA"
-          : area.theater === "puerto-rico"
-            ? "PR"
-            : area.theater === "north-carolina"
-              ? "NC"
-              : area.theater === "south-carolina"
-                ? "SC"
-                : "";
+  const coast = theaterById(area.theater);
+  if (coast.layers === "none") return [];
+  const state = coast.gnisState;
   const nameClause = names.map((n) => `gaz_name LIKE '%${n}%'`).join(" OR ");
   const where = state ? `state_alpha='${state}' AND (${nameClause})` : nameClause;
   const geom = `${xmin},${ymin},${xmax},${ymax}`;
@@ -106,7 +93,7 @@ export async function fetchGnisNear(area: Area): Promise<OfficialPoint[]> {
 }
 
 export async function fetchEncWrecks(area: Area): Promise<OfficialPoint[]> {
-  if (area.theater === "bahamas" || area.theater === "mexico" || area.theater === "seychelles" || area.theater === "azores") return [];
+  if (theaterById(area.theater).layers === "none") return [];
   const { xmin, ymin, xmax, ymax } = bbox(area, Math.min(0.28, deskPad(area) + 0.04));
   const url =
     `https://gis.charttools.noaa.gov/arcgis/rest/services/encdirect/enc_harbour/MapServer/36/query` +
@@ -818,18 +805,7 @@ export function accessNear(area: Area): OfficialPoint[] {
   const maxDeg =
     area.id === "florida-bay" || area.id === "key-largo"
       ? 0.18
-      : area.theater === "florida" || area.theater === "louisiana"
-      ? 0.28
-      : area.theater === "texas"
-        ? 0.55
-        : area.theater === "mexico" ||
-          area.theater === "seychelles" ||
-          area.theater === "puerto-rico" ||
-          area.theater === "azores"
-        ? 0.4
-        : area.theater === "north-carolina" || area.theater === "south-carolina"
-          ? 0.35
-          : 0.9;
+      : theaterById(area.theater).accessRadiusDeg;
   return ACCESS.filter((p) => {
     const dlat = p.lat - area.lat;
     const dlon = (p.lon - area.lon) * Math.cos((area.lat * Math.PI) / 180);

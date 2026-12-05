@@ -1,3 +1,4 @@
+import { coastWindIsTide } from "@/lib/data/theaters";
 import type { AnomalyPoint } from "@/lib/types";
 
 export function WindTable({
@@ -9,7 +10,7 @@ export function WindTable({
   series: AnomalyPoint[];
   theater: string;
 }) {
-  const gulf = theater === "texas" || theater === "louisiana";
+  const gulf = coastWindIsTide(theater);
   const values = series.map((p) => p.anomaly);
   const min = values.length ? Math.min(-0.6, ...values) : -0.6;
   const max = values.length ? Math.max(0.6, ...values) : 0.6;
