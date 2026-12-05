@@ -5,6 +5,7 @@ import type {
   Conditions,
   Habitat,
   OfficialMark,
+  Species,
   SpeciesId,
   SpeciesPick,
   Spot,
@@ -18,8 +19,16 @@ import {
   flounderClosed,
   louisianaFlounderClosed,
   snookClosedOn,
+  speciesMembership,
 } from "@/lib/data/species";
-import { coastHasRiver, coastHasSalinity, coastWindIsTide, theaterById, wreckSpeciesFrom } from "@/lib/data/theaters";
+import {
+  coastHasRiver,
+  coastHasSalinity,
+  coastWindIsTide,
+  theaterById,
+  theaterIsPublic,
+  wreckSpeciesFrom,
+} from "@/lib/data/theaters";
 import { leadsFor, usesModeledOcean } from "@/lib/data/areas";
 import { spotsForArea } from "@/lib/data/spots";
 import { clockParts, hourInZone, ymdInZone } from "@/lib/time";
@@ -102,16 +111,27 @@ function timeOfDayScore(hour: number, month: number, waterTemp: number | null) {
 }
 
 function isClosed(speciesId: string, area: Area, now: Date) {
-  if (speciesId === "flounder" && area.theater === "texas") {
-    return flounderClosed(now, area.timezone);
-  }
-  if (speciesId === "flounder" && area.theater === "louisiana") {
-    return louisianaFlounderClosed(now, area.timezone);
+  if (speciesId === "flounder") {
+    const season = theaterById(area.theater).flounderSeason;
+    if (season === "texas") return flounderClosed(now, area.timezone);
+    if (season === "louisiana") return louisianaFlounderClosed(now, area.timezone);
+    if (season !== null) {
+      const unexpected: never = season;
+      throw new Error(unexpected);
+    }
+    return false;
   }
   if (speciesId === "snook") {
     return snookClosedOn(area.id, area.theater, now, area.timezone);
   }
   return false;
+}
+
+/** Published `theaters` omit hidden coasts. A hidden coast still scores its species set. */
+function speciesOnCoast(species: Species, theater: Area["theater"]): boolean {
+  if (species.theaters.includes(theater)) return true;
+  if (theaterIsPublic(theater)) return false;
+  return speciesMembership(species.id).sets.includes(theaterById(theater).speciesSet);
 }
 
 export function scoreSpecies(
@@ -124,7 +144,7 @@ export function scoreSpecies(
   const water = conditions.waterTempF;
   const leads = leadsFor(area, activity);
   const offshore = activity === "offshore";
-  return SPECIES.filter((s) => s.theaters.includes(area.theater)).map((s) => {
+  return SPECIES.filter((s) => speciesOnCoast(s, area.theater)).map((s) => {
     const closed = isClosed(s.id, area, now);
     const present = monthIn(s.presentMonths, month);
     const peak = monthIn(s.peakMonths, month);

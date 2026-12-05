@@ -32,6 +32,12 @@ const NAMES: Record<string, string> = {
   "8665530": "Charleston, Cooper River Entrance",
   "8670870": "Fort Pulaski, Savannah River",
   "8661070": "Springmaid Pier, Myrtle Beach",
+  // NOAA CO-OPS 8737048 Mobile State Docks.
+  "8737048": "Mobile State Docks",
+  // NOAA CO-OPS 8735180 Dauphin Island.
+  "8735180": "Dauphin Island",
+  // NOAA CO-OPS 8730667 Alabama Point.
+  "8730667": "Alabama Point",
 };
 
 export function tideGauge(station: string | null | undefined): TideGauge | null {

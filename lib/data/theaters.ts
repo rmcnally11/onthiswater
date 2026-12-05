@@ -1,6 +1,7 @@
 /**
  * One row per coast. Hub slugs, area ids, letter desks, and /water ids live here.
  * Flags are the old switch defaults, moved unchanged.
+ * A row with `public: false` is data only. Omit `public` and the coast stays public.
  */
 
 const KEYS_AREA_IDS = [
@@ -69,6 +70,37 @@ export const THEATERS = [
       "Louisiana flounder is typically closed Oct 15–Nov 30. Verify LDWF before you keep one.",
     areas: ["venice", "grand-isle", "calcasieu"],
     letterDesks: ["venice"],
+  },
+  {
+    // Hidden Gulf row. Stations are NOAA CO-OPS, cited on each area: 8737048, 8735180, 8730667.
+    // No ADCNR flounder date in the regs data, so flounderSeason stays null.
+    id: "alabama",
+    label: "Alabama",
+    short: "Alabama",
+    regionLabel: "AL",
+    timezone: "America/Chicago",
+    tide: "noaa",
+    weather: "nws",
+    layers: "us-gnis-enc",
+    gnisState: "AL",
+    speciesSet: "gulf-louisiana",
+    hab: "none",
+    sargassum: true,
+    sargassumSample: "gulf",
+    river: false,
+    salinity: false,
+    windIsTide: true,
+    structureCoast: true,
+    tideAnomaly: "wind",
+    accessRadiusDeg: 0.28,
+    deskPadDeg: 0.22,
+    wreckSpecies: ["red-snapper", "mangrove-snapper", "sheepshead", "cobia", "amberjack"],
+    legalWarning: null,
+    flounderSeason: null,
+    flounderWarning: null,
+    public: false,
+    areas: ["mobile-bay", "dauphin-island", "perdido"],
+    letterDesks: [],
   },
   {
     id: "florida",
@@ -311,8 +343,26 @@ export function theaterById<T extends TheaterId>(id: T): Extract<TheaterRow, { i
   return THEATER_BY_ID[id];
 }
 
-export const THEATER_META = THEATERS;
-export const THEATER_IDS = THEATERS.map((t) => t.id);
+type HiddenTheaterId = {
+  [K in TheaterId]: (typeof THEATER_BY_ID)[K] extends { public: false } ? K : never;
+}[TheaterId];
+
+/** Coasts that omit `public: false`. Public lists, mail, and the sitemap use this. */
+export type PublicTheaterId = Exclude<TheaterId, HiddenTheaterId>;
+
+function rowIsPublic(row: TheaterRow): boolean {
+  return !("public" in row) || row.public !== false;
+}
+
+export function theaterIsPublic(id: string): id is PublicTheaterId {
+  const row = THEATERS.find((candidate) => candidate.id === id);
+  return row != null && rowIsPublic(row);
+}
+
+const PUBLIC_THEATERS = THEATERS.filter(rowIsPublic);
+
+export const THEATER_META = PUBLIC_THEATERS;
+export const THEATER_IDS = PUBLIC_THEATERS.map((t) => t.id);
 
 export function theaterLabel(theater: TheaterId) {
   return theaterById(theater).label;
@@ -377,9 +427,9 @@ export function registeredHubAreaIds(slug: string): readonly string[] {
   return theaterById(hub.theater).areas;
 }
 
-/** Area ids in morning order. */
-export const REGISTERED_AREA_IDS = THEATERS.flatMap((row) => [...row.areas]);
+/** Public area ids in morning order. Hidden coasts stay off this list. */
+export const REGISTERED_AREA_IDS = PUBLIC_THEATERS.flatMap((row) => [...row.areas]);
 
-/** Letter desks in Saturday-letter order. Each id is the /water/<id> page. */
-export const LETTER_DESK_IDS = THEATERS.flatMap((row) => [...row.letterDesks]);
+/** Public letter desks in Saturday-letter order. Each id is the /water/<id> page. */
+export const LETTER_DESK_IDS = PUBLIC_THEATERS.flatMap((row) => [...row.letterDesks]);
 export const WATER_IDS = LETTER_DESK_IDS;
