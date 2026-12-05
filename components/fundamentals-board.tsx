@@ -11,9 +11,9 @@ import { COASTS_COOKIE } from "@/lib/coasts";
 import { fundamentalsSelection, type FundamentalsSelection } from "@/lib/fundamentals-query";
 import {
   MONTH_NAMES,
-  MONTH_THEATER,
-  REGION_ESSAYS,
   WATER_TYPES,
+  monthLine,
+  regionEssay,
   areasForType,
   closuresThisMonth,
   peaksThisMonth,
@@ -223,7 +223,8 @@ export function FundamentalsBoard({ nowMonth }: { nowMonth: number }) {
 
       <section className="grid gap-4 md:grid-cols-2">
         {regionIds.map((id) => {
-          const essay = REGION_ESSAYS[id];
+          const essay = regionEssay(id);
+          if (!essay) return null;
           return (
             <article key={id} className="rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-5">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--copper)]">
@@ -234,7 +235,7 @@ export function FundamentalsBoard({ nowMonth }: { nowMonth: number }) {
               <p className="mt-3 text-sm text-[color:var(--cream)]/70">{essay.body}</p>
               <p className="mt-4 text-sm text-[color:var(--cream)]/80">
                 <span className="text-[color:var(--copper)]">{MONTH_NAMES[month - 1]}. </span>
-                {MONTH_THEATER[month][id]}
+                {monthLine(month, id)}
               </p>
             </article>
           );

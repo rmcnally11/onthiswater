@@ -9,6 +9,7 @@ import {
   MONTH_NAMES,
   MONTH_THEATER,
   closuresForCoasts,
+  monthLine,
   closuresThisMonth,
   peaksThisMonth,
   theaterLabel,
@@ -388,7 +389,7 @@ export async function letterForDesks(areaIds: string[]): Promise<NewsletterIssue
       areaId: id,
       desk: meta.desk,
       kicker: meta.kicker,
-      seasonal: MONTH_THEATER[week.month][area.theater],
+      seasonal: monthLine(week.month, area.theater) ?? "",
     };
     if (result?.status === "fulfilled") return { ...base, briefing: result.value, error: null };
     const reason = result?.status === "rejected" ? result.reason : null;
@@ -424,7 +425,7 @@ export function filterNewsletter(issue: NewsletterIssue, coasts: TheaterId[] | n
   if (isAllCoasts(coasts) || !coasts) return issue;
   const desks = issue.desks.filter((d) => coasts.includes(d.theater));
   const letter = coasts
-    .map((t) => MONTH_THEATER[issue.month][t])
+    .map((t) => monthLine(issue.month, t))
     .filter(Boolean)
     .join(" ");
   const peaks = peaksThisMonth(issue.month)
@@ -487,7 +488,7 @@ export async function withCoastWaters(
         kicker: meta.kicker,
         briefing: result.value,
         error: null,
-        seasonal: MONTH_THEATER[filtered.month][area.theater],
+        seasonal: monthLine(filtered.month, area.theater) ?? "",
       };
     }
     const reason = result?.status === "rejected" ? result.reason : null;
@@ -498,7 +499,7 @@ export async function withCoastWaters(
       kicker: meta.kicker,
       briefing: null,
       error: reason instanceof Error ? reason.message : "The gauge did not answer.",
-      seasonal: MONTH_THEATER[filtered.month][area.theater],
+      seasonal: monthLine(filtered.month, area.theater) ?? "",
     };
   });
 
