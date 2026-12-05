@@ -1,0 +1,183 @@
+import { DESKS } from "@/lib/desks";
+
+type DeskId = (typeof DESKS)[number]["areaId"];
+
+export type WaterPage = {
+  id: DeskId;
+  path: string;
+  waterName: string;
+  title: string;
+  description: string;
+  h1: string;
+  kicker: string;
+  explainer: string;
+};
+
+type WaterCopy = Omit<WaterPage, "id" | "path">;
+
+/** Hand-written search copy. One entry per letter desk. Titles omit the layout suffix. */
+const WATER_COPY: Record<DeskId, WaterCopy> = {
+  galveston: {
+    waterName: "Galveston Bay",
+    title: "Galveston Bay — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Galveston Bay. The wind often moves more water than the tide table. Go or wait is the morning read.",
+    h1: "This morning on Galveston Bay.",
+    kicker: "Wind is the tide",
+    explainer:
+      "Galveston Bay is a broad estuary. The wind often moves more water than the tide table. This page reads the live tide and that wind, and the morning is go or wait.",
+  },
+  venice: {
+    waterName: "Venice",
+    title: "Venice — tide, wind, go or wait",
+    description:
+      "Live tide and wind on the Venice birdfoot. Wind and the river move more water than the printed tide. Go or wait is the morning read.",
+    h1: "This morning on the Venice birdfoot.",
+    kicker: "River is the tide",
+    explainer:
+      "Venice sits on the Mississippi birdfoot. Wind and the river move more water than the printed tide. This page reads that tide and the wind, and the morning is go or wait.",
+  },
+  islamorada: {
+    waterName: "Islamorada",
+    title: "Islamorada — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Islamorada, on Matecumbe, where the windows are short. This page reads the tide and the wind. Go or wait is the morning read.",
+    h1: "This morning on Islamorada.",
+    kicker: "Short windows",
+    explainer:
+      "Islamorada, on Matecumbe, has short windows. This page reads the tide and the wind on this water. Go or wait stays here.",
+  },
+  andros: {
+    waterName: "Andros",
+    title: "Andros — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Andros. There is no NOAA gauge, so the tide is a modeled clock. Go or wait is the morning read.",
+    h1: "This morning on Andros.",
+    kicker: "A modeled tide",
+    explainer:
+      "Andros has no NOAA gauge, so the tide on this page is a modeled clock. Wind is the other half of the read. Go or wait comes from those two.",
+  },
+  ascension: {
+    waterName: "Ascension Bay",
+    title: "Ascension Bay — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Ascension Bay. The tide is a modeled Caribbean clock, with no NOAA gauge. Go or wait is the morning read.",
+    h1: "This morning on Ascension Bay.",
+    kicker: "A modeled tide",
+    explainer:
+      "Ascension Bay has no NOAA gauge. The tide is a modeled Caribbean clock, and the wind is the rest of the read. Go or wait comes from those two.",
+  },
+  "san-juan": {
+    waterName: "San Juan",
+    title: "San Juan — tide, wind, go or wait",
+    description:
+      "Live tide and wind on San Juan and Condado. This page reads the NOAA tide through the harbor. Go or wait is the morning read.",
+    h1: "This morning on San Juan.",
+    kicker: "Harbor tide",
+    explainer:
+      "The tide at San Juan runs through the harbor and Condado. This page reads the NOAA tide and the wind. Go or wait is that read.",
+  },
+  alphonse: {
+    waterName: "Alphonse",
+    title: "Alphonse — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Alphonse and St François. There is no NOAA gauge, so the tide is a modeled Indian Ocean clock. Go or wait is the morning read.",
+    h1: "This morning on Alphonse.",
+    kicker: "A modeled tide",
+    explainer:
+      "Alphonse and St François have no NOAA gauge. The tide is a modeled Indian Ocean clock, and the wind on the atoll is the rest of the read. Go or wait comes from those two.",
+  },
+  hatteras: {
+    waterName: "Hatteras",
+    title: "Hatteras — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Hatteras and Oregon Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+    h1: "This morning on Hatteras.",
+    kicker: "Inlet and wind",
+    explainer:
+      "At Hatteras and Oregon Inlet, the wind moves more water than a marsh table. This page reads the NOAA tide and that wind. Go or wait follows the pair.",
+  },
+  "morehead-city": {
+    waterName: "Morehead City",
+    title: "Morehead City — tide, wind, go or wait",
+    description:
+      "Live tide and wind at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+    h1: "This morning on Morehead City.",
+    kicker: "Inlet and wind",
+    explainer:
+      "Morehead City watches the tide through Beaufort Inlet and the wind outside. This page reads both. Go or wait is the morning on this water.",
+  },
+  wilmington: {
+    waterName: "Wilmington",
+    title: "Wilmington — tide, wind, go or wait",
+    description:
+      "Live tide and wind at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+    h1: "This morning on Wilmington.",
+    kicker: "Cape Fear tide",
+    explainer:
+      "Wilmington and Wrightsville sit on the Cape Fear. This page reads the NOAA tide and the wind over that water. Go or wait is the pair.",
+  },
+  charleston: {
+    waterName: "Charleston",
+    title: "Charleston — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
+    h1: "This morning on Charleston.",
+    kicker: "A moving tide",
+    explainer:
+      "Charleston has a harbor tide, and the creeks want it moving. This page reads the NOAA tide and the wind. Go or wait is about that water.",
+  },
+  "hilton-head": {
+    waterName: "Hilton Head",
+    title: "Hilton Head — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
+    h1: "This morning on Hilton Head.",
+    kicker: "A large tide",
+    explainer:
+      "Hilton Head looks over Port Royal Sound, where the tide range is large. This page reads that tide and the wind. The morning is go or wait.",
+  },
+  "myrtle-beach": {
+    waterName: "Myrtle Beach",
+    title: "Myrtle Beach — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Myrtle Beach and the Grand Strand. Inlet and river tide meet the beach wind. Go or wait is the morning read.",
+    h1: "This morning on Myrtle Beach.",
+    kicker: "Inlet and wind",
+    explainer:
+      "Myrtle Beach and the Grand Strand mix a beach wind with inlet and river tide. This page reads both. Go or wait stays on this water.",
+  },
+  horta: {
+    waterName: "Horta",
+    title: "Horta — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Horta, Faial. There is no NOAA gauge, so the tide is a modeled Atlantic clock. Go or wait is the morning read.",
+    h1: "This morning on Horta.",
+    kicker: "A modeled tide",
+    explainer:
+      "Horta, on Faial, has no NOAA gauge. The tide is a modeled Atlantic clock, and the wind is the open-water read. Go or wait comes from those two.",
+  },
+  "sao-miguel": {
+    waterName: "São Miguel",
+    title: "São Miguel — tide, wind, go or wait",
+    description:
+      "Live tide and wind on São Miguel, at Ponta Delgada. The tide is modeled. Go or wait is this island's morning read.",
+    h1: "This morning on São Miguel.",
+    kicker: "A modeled tide",
+    explainer:
+      "São Miguel, at Ponta Delgada, has no NOAA gauge. The tide is modeled, and the wind on this island is its own read. Go or wait stays here.",
+  },
+};
+
+export const WATER_PAGES: WaterPage[] = DESKS.map((desk) => {
+  const copy = WATER_COPY[desk.areaId];
+  return {
+    id: desk.areaId,
+    path: `/water/${desk.areaId}`,
+    ...copy,
+  };
+});
+
+export function waterPageById(id: string) {
+  return WATER_PAGES.find((page) => page.id === id);
+}

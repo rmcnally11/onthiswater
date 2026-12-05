@@ -31,7 +31,8 @@
     "test:wx": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-wx.ts",
     "test:letter-week": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-letter-week.ts",
     "test:desk-titles": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-desk-titles.ts",
-    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week && npm run test:desk-titles"
+    "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week && npm run test:desk-titles",
+    "test:water-pages": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-water-pages.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
