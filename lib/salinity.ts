@@ -1,4 +1,5 @@
 import { USER_AGENT } from "@/lib/brand";
+import { coastHasSalinity } from "@/lib/data/theaters";
 import { fetchExternal } from "@/lib/external-fetch";
 import type { SalinityNow, TheaterId } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export function salinitySiteFor(areaId: string) {
 }
 
 export function salinityCoast(theater: TheaterId) {
-  return theater === "texas" || theater === "louisiana";
+  return coastHasSalinity(theater);
 }
 
 function colorOf(ppt: number, kind: "bay" | "river") {

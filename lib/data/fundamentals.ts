@@ -1,6 +1,6 @@
 import type { ActivityId, Habitat, SpeciesId, TheaterId } from "@/lib/types";
 import { AREAS } from "@/lib/data/areas";
-import { theaterById, theaterLabel } from "@/lib/data/theaters";
+import { theaterById, theaterLabel, type PublicTheaterId } from "@/lib/data/theaters";
 import {
   SPECIES,
   charlotteHarborSnookClosed,
@@ -169,10 +169,7 @@ export const WATER_TYPES: {
   },
 ];
 
-export const REGION_ESSAYS: Record<
-  TheaterId,
-  { title: string; dek: string; body: string }
-> = {
+const REGION_ESSAY_ROWS = {
   texas: {
     title: "Texas — wind is the tide",
     dek: "Seven working bays, one printed table that is often a suggestion.",
@@ -223,9 +220,15 @@ export const REGION_ESSAYS: Record<
     dek: "Mid-Atlantic islands. Modeled tide. Jul–Oct is why Horta exists.",
     body: "Horta on Faial is the world hub — English-facing charter fleet, Princess Alice the named bank, July through October the photograph. São Miguel / Ponta Delgada is the early-season second door, tuna and a billfish on the south drop before Faial’s peak. Tide is a labeled Atlantic model. There is no NOAA gauge. Blue marlin is catch-and-release culture here. Do not invent a Carolina marsh on Pico.",
   },
-};
+} satisfies Record<PublicTheaterId, { title: string; dek: string; body: string }>;
 
-export const MONTH_THEATER: Record<number, Record<TheaterId, string>> = {
+/** Public coasts only. A hidden coast has no essay until it is published. */
+export const REGION_ESSAYS = REGION_ESSAY_ROWS as unknown as Record<
+  TheaterId,
+  { title: string; dek: string; body: string }
+>;
+
+const MONTH_THEATER_ROWS = {
   1: {
     texas:
       "Gut month. Black drum and sheep on mud and granite. Trout slide to holes after a norther. Midday sun is legal. Reds still eat; they just will not tail in a north wind.",
@@ -490,7 +493,10 @@ export const MONTH_THEATER: Record<number, Record<TheaterId, string>> = {
     azores:
       "Off-season. Horta is a harbor and a plane. The fleet comes back in June.",
   },
-};
+} satisfies Record<number, Record<PublicTheaterId, string>>;
+
+/** Public coasts only. A hidden coast has no month line until it is published. */
+export const MONTH_THEATER = MONTH_THEATER_ROWS as unknown as Record<number, Record<TheaterId, string>>;
 
 export function waterTypeById(id: string | null | undefined) {
   return WATER_TYPES.find((t) => t.id === id) ?? null;

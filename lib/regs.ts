@@ -1,3 +1,4 @@
+import type { PublicTheaterId } from "@/lib/data/theaters";
 import type { TheaterId } from "@/lib/types";
 
 export type RegStamp = {
@@ -8,7 +9,7 @@ export type RegStamp = {
   note: string;
 };
 
-const STAMPS: Record<TheaterId, RegStamp> = {
+const STAMPS = {
   texas: {
     book: "TPWD Outdoor Annual",
     span: "Sep 1, 2025–Aug 31, 2026",
@@ -79,14 +80,16 @@ const STAMPS: Record<TheaterId, RegStamp> = {
     url: "https://www.azores.gov.pt/",
     note: "Blue marlin is catch-and-release culture on this water. No NOAA gauge. Not a Carolina marsh.",
   },
-};
+} satisfies Record<PublicTheaterId, RegStamp>;
 
 export function regsStamp(theater: TheaterId): RegStamp {
-  return STAMPS[theater];
+  const stamp = (STAMPS as Partial<Record<TheaterId, RegStamp>>)[theater];
+  if (!stamp) throw new Error(`No public regs stamp for ${theater}.`);
+  return stamp;
 }
 
 export function daysUntilRollover(theater: TheaterId) {
-  const stamp = STAMPS[theater];
+  const stamp = regsStamp(theater);
   const roll = new Date(`${stamp.rollsOn}T12:00:00Z`).getTime();
   const days = Math.ceil((roll - Date.now()) / 86400000);
   return days;

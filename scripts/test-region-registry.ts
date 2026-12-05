@@ -1,20 +1,27 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import sitemap from "@/app/sitemap";
 import { COAST_HUBS } from "@/lib/coast-hubs";
-import { AREAS, AREA_BY_ID } from "@/lib/data/areas";
-import { chartedWreckSpecies } from "@/lib/engine";
+import { AREAS, AREA_BY_ID, HIDDEN_AREAS, getArea } from "@/lib/data/areas";
+import { buildBriefing, chartedWreckSpecies, scoreSpecies } from "@/lib/engine";
 import { SPECIES } from "@/lib/data/species";
+import { theatersInSet } from "@/lib/data/species-sets";
+import { tideGauge } from "@/lib/data/tide-gauges";
 import { MONTH_THEATER, REGION_ESSAYS, areasForType, type WaterTypeId } from "@/lib/data/fundamentals";
 import {
   HUBS,
   LETTER_DESK_IDS,
   REGISTERED_AREA_IDS,
   THEATER_IDS,
+  THEATER_META,
+  THEATERS,
   WATER_IDS,
   registeredHubAreaIds,
   theaterById,
+  theaterIsPublic,
   theaterUsesModeledTide,
+  theaterUsesNws,
   wreckSpeciesFor,
   wreckSpeciesFrom,
 } from "@/lib/data/theaters";
@@ -23,8 +30,10 @@ import { DESKS } from "@/lib/desks";
 import { desksDue } from "@/lib/dispatch";
 import { calendarDigestText, morningDigestHtml, morningDigestText } from "@/lib/mail";
 import { regsStamp } from "@/lib/regs";
+import { salinityCoast } from "@/lib/salinity";
+import { timezoneForTheater } from "@/lib/time";
 import { WATER_PAGES } from "@/lib/water-pages";
-import type { Briefing } from "@/lib/types";
+import type { Briefing, Conditions } from "@/lib/types";
 
 const RESERVED = new Set([
   "book",
@@ -346,4 +355,144 @@ assert.match(fixture.morningText, /7\.4 \/ 10/);
 assert.match(fixture.morningText, /Scores are 1–10, not a bite\./);
 assert.match(fixture.calendarText, /Scores are 1–10, not a bite\./);
 
+const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+assert.equal(sha(fixture.morningText), "b06331c175a200a4c8a91e8cc64a40692cdf0a125e6ebe569617da48903948cf");
+assert.equal(sha(fixture.calendarText), "7aeba2cf1425cc72de0754dfebf29f937314f71042791707f8498453d2fa7a69");
+
+const hidden = THEATERS.filter((row) => !theaterIsPublic(row.id));
+assert.deepEqual(
+  hidden.map((row) => row.id),
+  ["alabama"],
+);
+assert.equal(theaterById("alabama").public, false);
+assert.equal(theaterById("alabama").speciesSet, "gulf-louisiana");
+assert.equal(theaterById("alabama").flounderSeason, null);
+assert.equal(theaterById("alabama").hab, "none");
+assert.equal(theaterById("alabama").salinity, false);
+assert.equal(theaterById("alabama").river, false);
+assert.equal(wreckSpeciesFor("alabama").includes("gt"), false);
+assert.deepEqual(
+  [...wreckSpeciesFor("alabama")],
+  ["red-snapper", "mangrove-snapper", "sheepshead", "cobia", "amberjack"],
+);
+assert.equal(timezoneForTheater("alabama"), "America/Chicago");
+assert.equal(theaterUsesNws("alabama"), true);
+assert.equal(theaterUsesModeledTide("alabama"), false);
+assert.equal(salinityCoast("alabama"), false);
+assert.equal(salinityCoast("texas"), true);
+assert.equal(salinityCoast("louisiana"), true);
+assert.deepEqual(theatersInSet("gulf-louisiana"), ["louisiana"]);
+assert.equal(Object.prototype.hasOwnProperty.call(REGION_ESSAYS, "alabama"), false);
+assert.equal(Object.prototype.hasOwnProperty.call(MONTH_THEATER[1], "alabama"), false);
+assert.throws(() => regsStamp("alabama"), /No public regs stamp for alabama/);
+
+for (const row of hidden) {
+  assert.equal(THEATER_IDS.includes(row.id), false, row.id);
+  assert.equal(THEATER_META.some((meta) => meta.id === row.id), false, row.id);
+  assert.equal(HUBS.some((hub) => hub.theater === row.id || hub.slug === row.id), false, row.id);
+  assert.equal(COAST_HUBS.some((hub) => hub.theater === row.id || hub.slug === row.id), false, row.id);
+  assert.equal(paths.includes(`/${row.id}`), false, row.id);
+  assert.equal(DESKS.some((desk) => desk.theater === row.id), false, row.id);
+  for (const areaId of row.areas) {
+    assert.equal(AREAS.some((area) => area.id === areaId), false, areaId);
+    assert.equal(AREA_BY_ID[areaId], undefined, areaId);
+    assert.equal(getArea(areaId).id, "galveston", areaId);
+    assert.equal(paths.includes(`/morning/${areaId}`), false, areaId);
+    assert.equal(paths.includes(`/water/${areaId}`), false, areaId);
+    assert.equal(DESKS.some((desk) => desk.areaId === areaId), false, areaId);
+    assert.equal(WATER_PAGES.some((page) => page.id === areaId), false, areaId);
+    assert.equal(LETTER_DESK_IDS.includes(areaId), false, areaId);
+  }
+}
+assert.deepEqual(
+  HIDDEN_AREAS.map((area) => area.id),
+  [...theaterById("alabama").areas],
+);
+for (const species of SPECIES) {
+  assert.equal(species.theaters.includes("alabama"), false, species.id);
+}
+const dueIds = new Set(desksDue(new Date("2026-11-15T18:00:00Z"), true).map((area) => area.id));
+for (const area of HIDDEN_AREAS) assert.equal(dueIds.has(area.id), false, area.id);
+
+const closedOn = new Date("2026-11-15T18:00:00Z");
+const galvestonFlounder = scoreSpecies(AREA_BY_ID.galveston, tideConditions(AREA_BY_ID.galveston), closedOn).find(
+  (pick) => pick.species.id === "flounder",
+);
+assert.equal(galvestonFlounder?.closed, true);
+
+for (const area of HIDDEN_AREAS) {
+  assert.equal(area.theater, "alabama");
+  assert.equal(area.timezone, "America/Chicago");
+  assert.equal(typeof area.noaaStation, "string");
+  const gauge = tideGauge(area.noaaStation);
+  assert.ok(gauge);
+  assert.equal(gauge.id, area.noaaStation);
+  assert.equal(gauge.name.startsWith("station "), false, area.id);
+  const rendered = `${deskTitle(area)}${DESK_TITLE_SUFFIX}`;
+  assert.ok(rendered.length <= 65, `${area.id} ${rendered.length} ${rendered}`);
+  const copy = [area.name, area.shortName, area.summary, ...area.leadSpecies].join("\n");
+  assert.doesNotMatch(copy, /honey hole|rollover|rooster|jacks|\bgt\b|\bbite\b/i, area.id);
+  assert.equal(area.leadSpecies.includes("jacks"), false, area.id);
+  assert.equal(area.leadSpecies.includes("roosterfish"), false, area.id);
+  assert.equal(area.leadSpecies.includes("gt"), false, area.id);
+  assert.deepEqual(chartedWreckSpecies(area), [...wreckSpeciesFor("alabama")]);
+  const picks = scoreSpecies(area, tideConditions(area), closedOn);
+  for (const id of ["redfish", "speckled-trout", "flounder", "sheepshead"] as const) {
+    assert.equal(picks.some((pick) => pick.species.id === id), true, `${area.id} ${id}`);
+  }
+  const flounder = picks.find((pick) => pick.species.id === "flounder");
+  assert.equal(flounder?.closed, false, area.id);
+  assert.equal(picks.some((pick) => pick.species.id === "roosterfish"), false, area.id);
+  assert.equal(picks.some((pick) => pick.species.id === "gt"), false, area.id);
+  const jacks = picks.find((pick) => pick.species.id === "jacks");
+  assert.equal(jacks?.inPlay, false, area.id);
+  const briefing = buildBriefing(area, tideConditions(area), "all", closedOn);
+  assert.equal(briefing.area.timezone, "America/Chicago");
+  assert.equal(briefing.conditions.tides.source, "noaa");
+  assert.match(briefing.why.join("\n"), new RegExp(`NOAA ${area.noaaStation}`));
+  assert.equal(Number.isFinite(briefing.overall), true);
+  assert.doesNotMatch(briefing.headline, /jack|rooster|trevally/i, area.id);
+  assert.doesNotMatch(briefing.headline, /\bbite\b/i, area.id);
+  assert.doesNotMatch(briefing.warnings.join("\n"), /flounder season is closed|typically closed/i, area.id);
+}
+
 console.log(`ok region registry ${THEATER_IDS.length} coasts, ${AREAS.length} areas, sitemap ${paths.length}`);
+
+function tideConditions(area: { id: string }): Conditions {
+  return {
+    areaId: area.id,
+    waterTempF: 72,
+    waterTempSource: "NOAA",
+    tides: {
+      stage: "incoming",
+      rising: true,
+      predictedNow: 1.1,
+      observedNow: 1.3,
+      anomalyFt: 0.2,
+      anomalySeries: [],
+      rangeTodayFt: 1.4,
+      nextHiLo: [],
+      hourly: [],
+      source: "noaa",
+    },
+    weather: {
+      airF: 70,
+      windMph: 10,
+      windGustMph: 14,
+      windDirDeg: 140,
+      windCardinal: "SE",
+      pressureMb: 1016,
+      pressureTrendMb: 0.2,
+      pressureSource: "open-meteo",
+      pressureCite: "Open-Meteo modeled",
+      precipChance: 10,
+      precipIn: 0,
+      sky: "Partly cloudy",
+      wx: "clouds",
+      source: "nws",
+      fetchedAt: "2026-11-15T18:00:00.000Z",
+    },
+    moon: { phase: 0.5, name: "Full", illumination: 0.99, springNeap: "spring" },
+    alerts: [],
+  };
+}
