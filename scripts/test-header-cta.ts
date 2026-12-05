@@ -33,6 +33,10 @@ assert.equal(footer.includes("join-strip"), false);
 assert.match(footer, /Want the Saturday letter\?/);
 assert.match(footer, /Join the list/);
 assert.match(footer, /Get the Saturday letter free/);
+assert.match(footer, /Morning reads are go or wait, not a score\./);
+assert.doesNotMatch(footer, /Scores are/);
+assert.doesNotMatch(footer, /1–10/);
+assert.doesNotMatch(footer, /1-10/);
 assert.ok(
   footer.match(
     /<a\b[^>]*data-testid="almanac-footer-link"[^>]*href=\{almanacSubscribeHref\("footer"\)\}[^>]*>/,
@@ -51,6 +55,8 @@ assert.equal(renderedHref, footerHref);
 assert.ok(footerHtml.indexOf('data-testid="almanac-footer-link"') < footerHtml.search(/href="\/join/));
 assert.match(footerHtml, /Want the Saturday letter\?/);
 assert.match(footerHtml, /Join the list/);
+assert.match(footerHtml, /Morning reads are go or wait, not a score\. Verify TPWD/);
+assert.doesNotMatch(footerHtml, /Scores are|1–10|1-10/);
 
 console.log(`ok header cta ${href}`);
 console.log(`ok footer cta ${footerHref}`);
