@@ -87,6 +87,9 @@ jobs:
       - name: test:signup-attribution
         run: npm run test:signup-attribution
 
+      - name: test:header-cta
+        run: npm run test:header-cta
+
       - name: test:og-tide
         run: npm run test:og-tide
 
