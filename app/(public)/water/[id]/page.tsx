@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { MorningCard } from "@/app/(cards)/card/page";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { HouseCardFrame } from "@/components/house-frame";
@@ -8,11 +8,22 @@ import { Waterline } from "@/components/viz/waterline";
 import { getMorningSnapshot } from "@/lib/briefing";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
+import { withFetchRevalidate } from "@/lib/external-fetch";
 import { CHARCOAL } from "@/lib/house";
 import { breadcrumbJsonLd, ogImageForArea, pageMeta } from "@/lib/seo";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
 
-export const dynamic = "force-dynamic";
+// Five minutes, the same window as the stored gauge. This document does not
+// read cookies, headers, draft mode, or the query, so the CDN can store it.
+// `dynamic = "error"` keeps a stray request API from turning the response
+// private. Gauge fetches on this route pass `revalidate: 300`. Left as
+// `cache: "no-store"`, `fetchCache = "force-cache"` would keep them for a year.
+// A build with no Blob token does not throw: CI leaves VERCEL unset, so the
+// snapshot store stays in memory, and a miss that cannot be filled prerenders
+// the quiet card.
+export const revalidate = 300;
+export const fetchCache = "force-cache";
+export const dynamic = "error";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -62,10 +73,19 @@ export default async function WaterLandingPage({
   let briefing;
   let yolo = null;
   try {
-    const snap = await getMorningSnapshot(area.id);
+    const snap = await withFetchRevalidate(300, () => getMorningSnapshot(area.id));
     briefing = snap.briefing;
     yolo = snap.yolo;
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "NEXT_STATIC_GEN_BAILOUT"
+    ) {
+      throw error;
+    }
     briefing = null;
   }
 
