@@ -1,4 +1,5 @@
 import { USER_AGENT } from "@/lib/brand";
+import { theaterById } from "@/lib/data/theaters";
 import { fetchExternal } from "@/lib/external-fetch";
 import type { Area, HabNow } from "@/lib/types";
 import {
@@ -133,14 +134,15 @@ async function fromTpwd(area: Area): Promise<HabNow> {
 }
 
 export function habCovers(area: Area) {
-  return area.theater === "florida" || area.theater === "texas" || area.theater === "louisiana";
+  return theaterById(area.theater).hab !== "none";
 }
 
 export async function fetchHab(area: Area): Promise<HabNow | null> {
+  const source = theaterById(area.theater).hab;
   try {
-    if (area.theater === "florida") return fromFwc(area, await fwcSamples());
-    if (area.theater === "texas") return fromTpwd(area);
-    if (area.theater === "louisiana") {
+    if (source === "fwc") return fromFwc(area, await fwcSamples());
+    if (source === "tpwd") return fromTpwd(area);
+    if (source === "nccos") {
       return {
         hot: false,
         level: "see NOAA",
@@ -150,7 +152,9 @@ export async function fetchHab(area: Area): Promise<HabNow | null> {
         href: NCCOS,
       };
     }
-    return null;
+    if (source === "none") return null;
+    const unexpected: never = source;
+    return unexpected;
   } catch {
     return null;
   }

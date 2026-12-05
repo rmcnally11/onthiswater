@@ -5,25 +5,28 @@ import type {
   Conditions,
   Habitat,
   OfficialMark,
+  SpeciesId,
   SpeciesPick,
   Spot,
   SpotPick,
   TideStage,
   WindowPick,
 } from "@/lib/types";
-import { SPECIES, SPECIES_BY_ID } from "@/lib/data/species";
-import { leadsFor, usesModeledOcean } from "@/lib/data/areas";
-import { spotsForArea } from "@/lib/data/spots";
 import {
+  SPECIES,
+  SPECIES_BY_ID,
   flounderClosed,
   louisianaFlounderClosed,
   snookClosedOn,
 } from "@/lib/data/species";
+import { coastHasRiver, coastHasSalinity, coastWindIsTide, theaterById, wreckSpeciesFrom } from "@/lib/data/theaters";
+import { leadsFor, usesModeledOcean } from "@/lib/data/areas";
+import { spotsForArea } from "@/lib/data/spots";
 import { clockParts, hourInZone, ymdInZone } from "@/lib/time";
 import { composeHeadline, pickHeadlineSpecies } from "@/lib/headline";
 import { isSightSky, precipFishability, skyCopy } from "@/lib/wx";
 import { tideGauge } from "@/lib/data/tide-gauges";
-import { salinityCoast, salinitySiteFor } from "@/lib/salinity";
+import { salinitySiteFor } from "@/lib/salinity";
 import { riverSiteFor } from "@/lib/rivers";
 
 function clamp(n: number, lo: number, hi: number) {
@@ -179,6 +182,11 @@ function spotMatchesActivity(spot: Spot, activity: ActivityId | "all") {
   return spot.activities.includes(activity);
 }
 
+/** Charted-wreck species for this coast. No wreck list means no species, and no GT. */
+export function chartedWreckSpecies(area: Area): SpeciesId[] {
+  return [...wreckSpeciesFrom(theaterById(area.theater))] as SpeciesId[];
+}
+
 function wreckMarkToSpot(mark: OfficialMark, area: Area): Spot {
   return {
     id: mark.id,
@@ -188,18 +196,7 @@ function wreckMarkToSpot(mark: OfficialMark, area: Area): Spot {
     lon: mark.lon,
     habitat: "wreck-edge",
     activities: ["skiff", "spin", "fly", "offshore"],
-    species:
-      area.theater === "florida"
-        ? ["permit", "tarpon", "hogfish", "yellowtail-snapper", "mutton-snapper", "black-grouper"]
-        : area.theater === "texas" || area.theater === "louisiana"
-          ? ["red-snapper", "mangrove-snapper", "sheepshead", "cobia", "amberjack"]
-          : area.theater === "north-carolina" || area.theater === "south-carolina"
-            ? ["red-snapper", "mangrove-snapper", "cobia", "amberjack", "king-mackerel"]
-            : area.theater === "bahamas" || area.theater === "puerto-rico" || area.theater === "mexico"
-              ? ["hogfish", "yellowtail-snapper", "mutton-snapper", "black-grouper"]
-              : area.theater === "azores"
-                ? ["tuna", "mahi", "blue-marlin"]
-                : ["gt", "tuna"],
+    species: chartedWreckSpecies(area),
     source: "public-structure",
     note: `${mark.detail || "Charted wreck / obstruction."} NOAA ENC — surveyed position, not a navigation chart.`,
     depth: "deep",
@@ -292,8 +289,7 @@ export function pickSpots(
       }
 
       const anomaly = conditions.tides.anomalyFt;
-      const gulfMarsh =
-        (area.theater === "texas" || area.theater === "louisiana") && area.tideCharacter === "marsh-current";
+      const gulfMarsh = coastWindIsTide(area.theater) && area.tideCharacter === "marsh-current";
       if (anomaly != null && anomaly < -0.4 && (spot.depth === "deep" || spot.habitat === "channel-gut" || spot.habitat === "marsh-drain")) {
         score += 1;
         why.push(
@@ -480,23 +476,22 @@ export function buildBriefing(
     const a = conditions.tides.anomalyFt;
     const signed = `${a > 0 ? "+" : ""}${a.toFixed(2)}`;
     if (Math.abs(a) >= 0.35) {
-      if (area.theater === "texas" || area.theater === "louisiana") {
+      const voice = theaterById(area.theater).tideAnomaly;
+      if (voice === "wind") {
         why.push(
           `On this coast the wind often outruns the printed tide. Observed water is ${signed} ft versus the prediction.`,
         );
-      } else if (
-        area.theater === "florida" ||
-        area.theater === "puerto-rico" ||
-        area.theater === "north-carolina" ||
-        area.theater === "south-carolina"
-      ) {
+      } else if (voice === "gauge") {
         why.push(
           `The gauge is ${signed} ft off the predicted table — read the water, not just the printout.`,
         );
-      } else if (usesModeledOcean(area)) {
+      } else if (voice === "model") {
         why.push(
           `The model is ${signed} ft off the harmonic table. Treat it as setup, not a guarantee.`,
         );
+      } else {
+        const unexpected: never = voice;
+        throw new Error(unexpected);
       }
     } else {
       why.push("Observed water is close to the astronomical prediction — the table is telling the truth today.");
@@ -593,7 +588,7 @@ export function buildBriefing(
     why.push(
       `Salinity ${s.ppt.toFixed(s.ppt < 10 ? 1 : 0)} ppt at ${s.name} (${s.color}). USGS ${s.site}${s.kind === "river" ? " — river well, not mid-bay" : ""}.`,
     );
-  } else if (salinityCoast(area.theater)) {
+  } else if (coastHasSalinity(area.theater)) {
     const well = salinitySiteFor(area.id);
     why.push(
       well
@@ -601,7 +596,7 @@ export function buildBriefing(
         : "No USGS 00480 well on this desk. Do not read another bay’s river as this water.",
     );
   }
-  if (!conditions.river && (area.theater === "texas" || area.theater === "louisiana")) {
+  if (!conditions.river && coastHasRiver(area.theater)) {
     const river = riverSiteFor(area.id);
     if (!river) {
       why.push("No USGS discharge gauge on this desk. Wind and the tide table still tell the color story.");
@@ -610,29 +605,17 @@ export function buildBriefing(
   for (const alert of conditions.alerts ?? []) {
     warnings.push(`NWS ${alert.event}: ${alert.headline}`);
   }
-  if (area.theater === "mexico") {
-    warnings.push("Mexico requires a CONAPESCA license. Sian Ka’an, Contoy, and Espíritu Santo are park or biosphere water — verify before you fish.");
-  }
-  if (area.theater === "puerto-rico") {
-    warnings.push("Puerto Rico is DNER water, not FWC. Marine reserves (including Mosquito Bay) are not a freelance wade. Verify before you keep a fish.");
-  }
-  if (area.theater === "seychelles") {
-    warnings.push("Seychelles requires an SFA license. Outer atolls are lodge water. Ste Anne and other parks are marked — verify before you fish.");
-  }
-  if (area.theater === "north-carolina") {
-    warnings.push("North Carolina is NCDMF water. Flounder seasons move. Verify before you keep a flatfish.");
-  }
-  if (area.theater === "south-carolina") {
-    warnings.push("South Carolina is SCDNR water. Verify bag and season the morning you keep a fish.");
-  }
-  if (area.theater === "azores") {
-    warnings.push("Azores recreational fishing follows regional rules. Blue marlin is catch-and-release culture on this water. There is no NOAA tide.");
-  }
-  if (flounderClosed(now, area.timezone) && area.theater === "texas") {
-    warnings.push("Texas flounder season is closed Nov 1–Dec 14. Catch-and-release only if you hook one.");
-  }
-  if (louisianaFlounderClosed(now, area.timezone) && area.theater === "louisiana") {
-    warnings.push("Louisiana flounder is typically closed Oct 15–Nov 30. Verify LDWF before you keep one.");
+  const coastWarning = theaterById(area.theater).legalWarning;
+  if (coastWarning) warnings.push(coastWarning);
+  const season = theaterById(area.theater).flounderSeason;
+  const flounderWarning = theaterById(area.theater).flounderWarning;
+  if (season === "texas") {
+    if (flounderWarning && flounderClosed(now, area.timezone)) warnings.push(flounderWarning);
+  } else if (season === "louisiana") {
+    if (flounderWarning && louisianaFlounderClosed(now, area.timezone)) warnings.push(flounderWarning);
+  } else if (season !== null) {
+    const unexpected: never = season;
+    throw new Error(unexpected);
   }
   if (snookClosedOn(area.id, area.theater, now, area.timezone)) {
     warnings.push(

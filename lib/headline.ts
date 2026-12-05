@@ -1,3 +1,4 @@
+import { coastWindIsTide } from "@/lib/data/theaters";
 import type { Area, Conditions, SpeciesId, SpeciesPick, TideStage } from "@/lib/types";
 
 function pickLead(area: Area, species: SpeciesPick[], leads?: SpeciesId[]): SpeciesPick | undefined {
@@ -17,7 +18,7 @@ function heatNote(area: Area, water: number | null, wind: number | null) {
   if (water != null && water >= 88) return "Too hot in the middle. First light, or last light.";
   if (water != null && water <= 58) return "Cold fish slide to guts and mud. Midday sun is legal.";
   if (wind != null && wind >= 18) {
-    return area.theater === "texas" || area.theater === "louisiana"
+    return coastWindIsTide(area.theater)
       ? "The wind is the tide. Work the leeward shore."
       : area.tideCharacter === "blue-water"
         ? "Work the leeward edge — troll if the fly will not go."
