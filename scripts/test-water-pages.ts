@@ -18,7 +18,15 @@ const cardSource = read("app/(cards)/card/page.tsx");
 const layoutSource = read("app/layout.tsx");
 
 assert.match(layoutSource, /template: "%s — On This Water"/);
-assert.match(pageSource, /export const dynamic = "force-dynamic"/);
+assert.match(pageSource, /export const revalidate = 300/);
+assert.match(pageSource, /export const fetchCache = "force-cache"/);
+assert.match(pageSource, /export const dynamic = "error"/);
+assert.match(pageSource, /withFetchRevalidate\(300/);
+assert.doesNotMatch(pageSource, /force-dynamic/);
+assert.doesNotMatch(pageSource, /cookies\(/);
+assert.doesNotMatch(pageSource, /headers\(/);
+assert.doesNotMatch(pageSource, /draftMode\(/);
+assert.doesNotMatch(pageSource, /searchParams/);
 assert.match(cardSource, /export const dynamic = "force-dynamic"/);
 assert.match(pageSource, /dynamicParams = false/);
 assert.match(pageSource, /generateStaticParams/);
