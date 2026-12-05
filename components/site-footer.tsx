@@ -12,7 +12,7 @@ export function SiteFooter() {
   const pathname = usePathname() ?? "";
   const legend =
     letterChromeLegend(pathname) ??
-    "Scores are 1–10. They are not a bite. Not a chart you steer by.";
+    "Morning reads are go or wait, not a score.";
   return (
     <footer className="border-t border-[color:var(--line)] px-4 py-8 pb-[max(1.75rem,env(safe-area-inset-bottom))] text-center">
       <a href="/" className="mb-4 inline-flex items-center justify-center gap-2">
@@ -48,7 +48,7 @@ export function SiteFooter() {
         . Tide and wind live here.
       </p>
       <p className="mt-3 text-xs text-[color:var(--cream)]/75">
-        {legend}
+        {legend}{" "}
         Verify TPWD, FWC, Bahamas, FKNMS, and NPS rules before you fish. Your book is yours, on this
         phone.
       </p>

@@ -167,3 +167,7 @@ In the href, `&` is `&`.
 ## 22. A water landing is the share card (2026-12-05)
 
 2026-12-05: The 15 letter waters live at `/water/<id>`, rendered `force-dynamic` like `/card`, with `MorningCard` and `getMorningSnapshot`. `/morning/<id>` stays the brief. Seychelles on the letter list is Alphonse (`alphonse`). Mahé (`mahe`) is a different area. The Almanac placement is `water-page`. Leave `header` and `site-header.tsx` alone. Do not print a score on the landing.
+
+## 23. The footer fallback is not a score (2026-12-05)
+
+2026-12-05: Off the letter, `letterChromeLegend` is null, so the footer fallback is the line the site prints. That line is go or wait. It does not say "Scores are" or 1–10.
