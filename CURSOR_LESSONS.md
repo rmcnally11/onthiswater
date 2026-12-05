@@ -157,3 +157,7 @@ In the href, `&` is `&`.
 ## 20. The coast-top row sits after the second water (2026-12-04)
 
 `utm_content=coast-top` is the compact Almanac row after the second water card on a coast hub (after the first when the hub has only one); `placement="coast"` stays under the list and the footer stays `footer`.
+
+## 21. The header button is the Almanac (2026-12-05)
+
+2026-12-05: The header's one button goes to the list we score. Other lists keep a text link.

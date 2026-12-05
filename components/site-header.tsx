@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { BrandMark } from "@/components/house-art";
 import { Waterline } from "@/components/viz/waterline";
+import { almanacSubscribeHref } from "@/components/almanac-subscribe";
 import { JoinLink } from "@/components/join-link";
 import { joinHref, joinRefForPath } from "@/lib/join-ref";
 import { getArea, neighborArea } from "@/lib/data/areas";
@@ -95,7 +96,6 @@ function HeaderWithWater() {
 
 function HeaderBar({ links }: { links: NavItem[] }) {
   const pathname = usePathname();
-  const onJoin = activePath(pathname, "/join");
   const joinTo = joinHref(joinRefForPath(pathname ?? ""));
   const shown = links.map((l) => {
     const copy = letterNavCopy(pathname, l.label, l.dek);
@@ -128,7 +128,9 @@ function HeaderBar({ links }: { links: NavItem[] }) {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-          <JoinLink href={joinTo} on={onJoin} compact />
+          <JoinLink href={almanacSubscribeHref("header")} on={false} compact>
+            Get the letter free
+          </JoinLink>
           <Sheet>
             <SheetTrigger
               render={
@@ -161,9 +163,15 @@ function HeaderBar({ links }: { links: NavItem[] }) {
               </SheetHeader>
               <Waterline className="px-4" />
               <div className="px-4 pt-3">
-                <JoinLink href={joinTo} on={onJoin} className="w-full">
-                  Join the list
+                <JoinLink href={almanacSubscribeHref("header")} on={false} className="w-full">
+                  Get the Saturday letter free
                 </JoinLink>
+                <a
+                  href={joinTo}
+                  className="mt-2 block touch-manipulation text-center text-xs text-[color:var(--cream)]/80 underline underline-offset-2"
+                >
+                  Or the 5am list
+                </a>
               </div>
               <nav className="flex flex-1 flex-col overflow-y-auto px-2 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
                 {shown.map((l) => {
