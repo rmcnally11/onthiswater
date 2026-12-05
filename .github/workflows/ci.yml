@@ -111,5 +111,8 @@ jobs:
       - name: test:sitemap
         run: npm run test:sitemap
 
+      - name: test:water-pages
+        run: npm run test:water-pages
+
       - name: Build
         run: npm run build

@@ -161,3 +161,7 @@ In the href, `&` is `&`.
 ## 21. The header button is the Almanac (2026-12-05)
 
 2026-12-05: The header's one button goes to the list we score. Other lists keep a text link.
+
+## 22. A water landing is the share card (2026-12-05)
+
+2026-12-05: The 15 letter waters live at `/water/<id>`, rendered `force-dynamic` like `/card`, with `MorningCard` and `getMorningSnapshot`. `/morning/<id>` stays the brief. Seychelles on the letter list is Alphonse (`alphonse`). Mahé (`mahe`) is a different area. The Almanac placement is `water-page`. Leave `header` and `site-header.tsx` alone. Do not print a score on the landing.

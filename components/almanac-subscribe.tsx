@@ -15,6 +15,7 @@ export const ALMANAC_PLACEMENTS = [
   "coast-top",
   "footer",
   "header",
+  "water-page",
 ] as const;
 
 export type AlmanacPlacement = (typeof ALMANAC_PLACEMENTS)[number];
