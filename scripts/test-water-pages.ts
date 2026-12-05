@@ -89,7 +89,7 @@ for (const page of WATER_PAGES) {
   if (/\bGT\b|trevally/i.test(copy)) assert.equal(page.id, "alphonse");
   if (page.id === "islamorada") {
     assert.equal(page.kicker, "Short windows");
-    assert.match(page.description, /short windows/);
+    assert.match(page.description, /windows are short/);
     assert.match(page.explainer, /short windows/);
     assert.doesNotMatch(copy, /short tide/i);
     assert.doesNotMatch(copy, /key largo/i);

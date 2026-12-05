@@ -41,11 +41,11 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     waterName: "Islamorada",
     title: "Islamorada — tide, wind, go or wait",
     description:
-      "Live tide and wind on Islamorada, on Matecumbe. This page reads the short windows and the wind. Go or wait is the morning read.",
+      "Live tide and wind on Islamorada, on Matecumbe, where the windows are short. This page reads the tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Islamorada.",
     kicker: "Short windows",
     explainer:
-      "Islamorada, on Matecumbe, has short windows. This page reads that tide and the wind on this water. Go or wait stays here.",
+      "Islamorada, on Matecumbe, has short windows. This page reads the tide and the wind on this water. Go or wait stays here.",
   },
   andros: {
     waterName: "Andros",
