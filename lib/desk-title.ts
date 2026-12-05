@@ -1,18 +1,5 @@
+import { theaterById } from "@/lib/data/theaters";
 import type { TheaterId } from "@/lib/types";
-
-/** Region a searcher types. THEATER_META shorts are the long coast names ("Texas", "P. Rico"). */
-const REGION: Record<TheaterId, string> = {
-  texas: "TX",
-  louisiana: "LA",
-  florida: "FL",
-  bahamas: "Bahamas",
-  mexico: "Mexico",
-  "puerto-rico": "Puerto Rico",
-  seychelles: "Seychelles",
-  "north-carolina": "NC",
-  "south-carolina": "SC",
-  azores: "Azores",
-};
 
 /** Layout `title.template` suffix. The metadata title does not include it. */
 export const DESK_TITLE_SUFFIX = " — On This Water";
@@ -23,7 +10,7 @@ const MONTHS = [
 ] as const;
 
 export function deskRegionLabel(theater: TheaterId) {
-  return REGION[theater];
+  return theaterById(theater).regionLabel;
 }
 
 function fits(title: string) {
@@ -43,7 +30,7 @@ function dateForms(when: string) {
 
 /** `<name>, <region> tide & wind forecast`, or `— <when>`. Over 65, drop ` forecast`, then ` & wind`, then shorten the date. */
 export function deskTitle(area: { name: string; theater: TheaterId }, when?: string) {
-  const place = `${area.name}, ${REGION[area.theater]}`;
+  const place = `${area.name}, ${deskRegionLabel(area.theater)}`;
   const dates: Array<string | null> = when ? dateForms(when) : [null];
   for (const date of dates) {
     const withWind = date ? `${place} tide & wind — ${date}` : `${place} tide & wind forecast`;
