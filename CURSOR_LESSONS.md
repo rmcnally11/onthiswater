@@ -170,4 +170,4 @@ In the href, `&` is `&`.
 
 ## 23. The footer fallback is not a score (2026-12-05)
 
-2026-12-05: Off the letter, `letterChromeLegend` is null, so the footer fallback is the line the site prints. That line is go or wait. It does not say "Scores are" or 1–10.
+2026-12-05: The footer fallback names scores as a go-or-wait read, not a bite forecast, because scores stay on the site.

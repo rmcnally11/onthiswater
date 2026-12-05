@@ -12,7 +12,7 @@ export function SiteFooter() {
   const pathname = usePathname() ?? "";
   const legend =
     letterChromeLegend(pathname) ??
-    "Morning reads are go or wait, not a score.";
+    "Scores are a go-or-wait read, not a bite forecast.";
   return (
     <footer className="border-t border-[color:var(--line)] px-4 py-8 pb-[max(1.75rem,env(safe-area-inset-bottom))] text-center">
       <a href="/" className="mb-4 inline-flex items-center justify-center gap-2">
