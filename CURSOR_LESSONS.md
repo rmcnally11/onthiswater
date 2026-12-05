@@ -138,7 +138,9 @@ The default `/newsletter` is cached at the edge. Cookie and query editions stay 
 
 The 11 indexed coast hubs are one route, `app/(public)/[coast]/page.tsx`: `/texas`, `/louisiana`, `/florida`, `/keys`, `/bahamas`, `/mexico`, `/puerto-rico`, `/seychelles`, `/north-carolina`, `/south-carolina`, `/azores`. `AlmanacSubscribe placement="coast"` sits under the waters list. `dynamic` stays `force-dynamic`. Do not add a page per slug, and do not change `dynamic`, `dynamicParams`, or `generateStaticParams` to place the block.
 
-The footer line is `almanacSubscribeHref("footer")`, one link under "Join the list." It is not `<AlmanacSubscribe>`. Home, morning, the letter, join, and each coast hub already render that card. A second card in `SiteFooter` would show twice on those pages. `utm_content` is `coast` on the hub and `footer` in the footer. In the href, `&` is `&`.
+The footer line is `almanacSubscribeHref("footer")`, the copper button above the 5am text link. It is not `<AlmanacSubscribe>`. Home, morning, the letter, join, and each coast hub already render that card. A second card in `SiteFooter` would show twice on those pages. `utm_content` is `coast` on the hub and `footer` in the footer. In the href, `&` is `&`.
+
+2026-12-05: The footer's primary control goes to the list we score. The 5am list stays a text link under it. Do not put the AlmanacSubscribe card in the footer.
 
 2026-12-02: Page titles name the place and state the way a searcher types it; brand voice lives in the H1.
 

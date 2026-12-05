@@ -19,24 +19,21 @@ export function SiteFooter() {
         <BrandMark pixels={32} />
         <span className="wordmark text-[#4A4742]">{PRODUCT_NAME}</span>
       </a>
-      <p className="text-sm text-[color:var(--cream)]/80">
+      <p className="text-sm text-[color:var(--cream)]/80">Want the Saturday letter?</p>
+      <a
+        data-testid="almanac-footer-link"
+        href={almanacSubscribeHref("footer")}
+        className="mt-3 inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--copper)] px-4 py-2 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90"
+      >
+        Get the Saturday letter free
+      </a>
+      <p className="mt-3 text-xs text-[color:var(--cream)]/80">
         Want this morning in the inbox?{" "}
         <a
           href={joinHref(joinRefForPath(pathname))}
           className="font-medium text-[color:var(--copper)] underline decoration-[color:var(--copper)]/40 underline-offset-2"
         >
           Join the list
-        </a>
-        .
-      </p>
-      <p className="mt-3 text-sm text-[color:var(--cream)]/80">
-        Want the Saturday letter?{" "}
-        <a
-          data-testid="almanac-footer-link"
-          href={almanacSubscribeHref("footer")}
-          className="font-medium text-[color:var(--copper)] underline decoration-[color:var(--copper)]/40 underline-offset-2"
-        >
-          Subscribe free to The Good Pirate’s Almanac
         </a>
         .
       </p>

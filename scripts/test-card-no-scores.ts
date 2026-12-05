@@ -444,7 +444,14 @@ const footerLink = footerHtml.match(/<a\b[^>]*data-testid="almanac-footer-link"[
 assert.ok(footerLink, "SiteFooter renders data-testid=almanac-footer-link");
 const footerLinkHref = (footerLink[0].match(/href="([^"]+)"/)?.[1] ?? "").replaceAll("&amp;", "&");
 assert.equal(footerLinkHref, footerHref);
+assert.equal(footerHref.includes("utm_content=footer"), true, footerHref);
+assert.equal(footerHref.includes("amp;"), false, footerHref);
 assert.match(footerHtml, /Want the Saturday letter\?/);
+assert.match(footerHtml, /Join the list/);
+assert.ok(
+  footerHtml.indexOf('data-testid="almanac-footer-link"') < footerHtml.search(/href="\/join/),
+  "almanac-footer-link before /join",
+);
 console.log(`ok almanac utm_content=coast utm_content=footer ${coastHref} ${footerHref}`);
 assert.equal(almanacSubscribeHref("join-thanks").endsWith("utm_content=join"), false);
 assert.equal(almanacSubscribeHref("join").endsWith("utm_content=join"), true);
@@ -515,7 +522,12 @@ const footerSource = readFileSync(new URL("../components/site-footer.tsx", impor
 assert.match(footerSource, /joinHref\(joinRefForPath\(pathname\)\)/);
 assert.match(footerSource, /almanacSubscribeHref\("footer"\)/);
 assert.match(footerSource, /Join the list/);
+assert.match(footerSource, /Want the Saturday letter\?/);
+assert.equal(footerSource.includes("AlmanacSubscribe"), false);
 assert.equal(footerSource.includes("join-strip"), false);
+const almanacSrc = footerSource.indexOf('almanacSubscribeHref("footer")');
+const joinSrc = footerSource.indexOf("Join the list");
+assert.ok(almanacSrc !== -1 && joinSrc > almanacSrc, "Almanac href before the Join the list anchor");
 assert.equal(footerLinkHref === joinStripHref, false);
 console.log(`ok almanac utm_content=join-strip ${joinStripHref}`);
 
