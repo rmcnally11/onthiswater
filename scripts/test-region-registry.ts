@@ -67,7 +67,7 @@ const GRANDFATHERED_HUBS = new Set([
 ]);
 
 const ZONE_COUNTS: Record<string, number> = {
-  "America/Chicago": 10,
+  "America/Chicago": 13,
   "America/New_York": 14,
   "America/Nassau": 4,
   "America/Cancun": 2,
@@ -109,11 +109,11 @@ const fixture = JSON.parse(
   readFileSync(new URL("./fixtures/region-surface.json", import.meta.url), "utf8"),
 ) as Surface;
 
-assert.equal(THEATER_IDS.length, 10);
-assert.equal(REGISTERED_AREA_IDS.length, 40);
-assert.equal(LETTER_DESK_IDS.length, 15);
-assert.equal(WATER_IDS.length, 15);
-assert.equal(HUBS.length, 11);
+assert.equal(THEATER_IDS.length, 11);
+assert.equal(REGISTERED_AREA_IDS.length, 43);
+assert.equal(LETTER_DESK_IDS.length, 16);
+assert.equal(WATER_IDS.length, 16);
+assert.equal(HUBS.length, 12);
 assert.deepEqual([...WATER_IDS], [...LETTER_DESK_IDS]);
 assert.deepEqual(REGISTERED_AREA_IDS, AREAS.map((area) => area.id));
 assert.deepEqual([...LETTER_DESK_IDS], DESKS.map((desk) => desk.areaId));
@@ -176,7 +176,7 @@ for (const area of AREAS) {
   else assert.equal(typeof area.noaaStation, "string", area.id);
   assert.equal(area.leadSpecies.includes("jacks"), false, area.id);
   assert.equal(area.offshoreLead?.includes("jacks") ?? false, false, area.id);
-  if (area.theater === "texas" || area.theater === "louisiana") {
+  if (area.theater === "texas" || area.theater === "louisiana" || area.theater === "alabama") {
     assert.equal(area.leadSpecies.includes("roosterfish"), false, area.id);
     assert.equal(area.offshoreLead?.includes("roosterfish") ?? false, false, area.id);
   }
@@ -202,7 +202,7 @@ for (const hub of COAST_HUBS) {
 }
 
 const paths = sitemap().map((row) => new URL(row.url).pathname);
-assert.equal(paths.length, 646);
+assert.equal(paths.length, 693);
 for (const hub of HUBS) assert.equal(paths.includes(`/${hub.slug}`), true, hub.slug);
 for (const areaId of REGISTERED_AREA_IDS) assert.equal(paths.includes(`/morning/${areaId}`), true, areaId);
 for (const waterId of WATER_IDS) assert.equal(paths.includes(`/water/${waterId}`), true, waterId);
@@ -364,11 +364,11 @@ assert.equal(sha(fixture.calendarText), "7aeba2cf1425cc72de0754dfebf29f937314f71
 const hidden = THEATERS.filter((row) => !theaterIsPublic(row.id));
 assert.deepEqual(
   hidden.map((row) => row.id),
-  ["alabama"],
+  [],
 );
-assert.equal(theaterById("alabama").public, false);
+assert.equal(theaterIsPublic("alabama"), true);
 assert.equal(theaterById("alabama").speciesSet, "gulf-louisiana");
-assert.equal(theaterById("alabama").flounderSeason, null);
+assert.equal(theaterById("alabama").flounderSeason, "alabama");
 assert.equal(theaterById("alabama").hab, "none");
 assert.equal(theaterById("alabama").salinity, false);
 assert.equal(theaterById("alabama").river, false);
@@ -383,21 +383,25 @@ assert.equal(theaterUsesModeledTide("alabama"), false);
 assert.equal(salinityCoast("alabama"), false);
 assert.equal(salinityCoast("texas"), true);
 assert.equal(salinityCoast("louisiana"), true);
-assert.deepEqual(theatersInSet("gulf-louisiana"), ["louisiana"]);
-assert.equal(Object.prototype.hasOwnProperty.call(REGION_ESSAYS, "alabama"), false);
-assert.equal(Object.prototype.hasOwnProperty.call(MONTH_THEATER[1], "alabama"), false);
+assert.deepEqual(theatersInSet("gulf-louisiana"), ["louisiana", "alabama"]);
 const publicCoastIds = [...THEATER_IDS].sort();
 assert.deepEqual(Object.keys(REGION_ESSAYS).sort(), publicCoastIds);
 for (let month = 1; month <= 12; month++) {
   assert.deepEqual(Object.keys(MONTH_THEATER[month]).sort(), publicCoastIds, `month ${month}`);
+  assert.ok(MONTH_THEATER[month].alabama, `alabama month ${month}`);
 }
-assert.doesNotThrow(() => regsStamp("alabama"));
-assert.equal(regsStamp("alabama"), null);
-assert.equal(daysUntilRollover("alabama"), null);
+const alabamaStamp = regsStamp("alabama");
+assert.ok(alabamaStamp);
+assert.equal(alabamaStamp.url, "https://www.outdooralabama.com/flounder");
+assert.match(alabamaStamp.note, /14 in total length/);
+assert.match(alabamaStamp.note, /5 a day/);
+assert.match(alabamaStamp.note, /month of November/);
+assert.equal(daysUntilRollover("alabama") != null, true);
 assert.equal(regsStamp("not-a-coast" as TheaterId), null);
 assert.equal(daysUntilRollover("not-a-coast" as TheaterId), null);
-assert.equal(monthLine(1, "alabama"), undefined);
-assert.equal(monthLineText(1, "alabama"), "");
+assert.equal(monthLine(1, "alabama"), MONTH_THEATER[1].alabama);
+assert.equal(monthLineText(1, "alabama"), MONTH_THEATER[1].alabama);
+assert.notEqual(monthLineText(1, "alabama"), "");
 assert.equal(monthLineText(6, "not-a-coast"), "");
 for (const id of THEATER_IDS) {
   for (let month = 1; month <= 12; month++) {
@@ -429,15 +433,13 @@ for (const row of hidden) {
     assert.equal(LETTER_DESK_IDS.includes(areaId), false, areaId);
   }
 }
-assert.deepEqual(
-  HIDDEN_AREAS.map((area) => area.id),
-  [...theaterById("alabama").areas],
-);
-for (const species of SPECIES) {
-  assert.equal(species.theaters.includes("alabama"), false, species.id);
-}
+assert.deepEqual(HIDDEN_AREAS, []);
+assert.equal(SPECIES.find((species) => species.id === "redfish")?.theaters.includes("alabama"), true);
+assert.equal(SPECIES.find((species) => species.id === "flounder")?.theaters.includes("alabama"), true);
+assert.equal(SPECIES.find((species) => species.id === "gt")?.theaters.includes("alabama"), false);
+assert.equal(SPECIES.find((species) => species.id === "roosterfish")?.theaters.includes("alabama"), false);
 const dueIds = new Set(desksDue(new Date("2026-11-15T18:00:00Z"), true).map((area) => area.id));
-for (const area of HIDDEN_AREAS) assert.equal(dueIds.has(area.id), false, area.id);
+for (const id of ["mobile-bay", "dauphin-island", "perdido"]) assert.equal(dueIds.has(id), true, id);
 
 const closedOn = new Date("2026-11-15T18:00:00Z");
 const galvestonFlounder = scoreSpecies(AREA_BY_ID.galveston, tideConditions(AREA_BY_ID.galveston), closedOn).find(
@@ -445,7 +447,9 @@ const galvestonFlounder = scoreSpecies(AREA_BY_ID.galveston, tideConditions(AREA
 );
 assert.equal(galvestonFlounder?.closed, true);
 
-for (const area of HIDDEN_AREAS) {
+for (const id of ["mobile-bay", "dauphin-island", "perdido"] as const) {
+  const area = AREA_BY_ID[id];
+  assert.ok(area);
   assert.equal(area.theater, "alabama");
   assert.equal(area.timezone, "America/Chicago");
   assert.equal(typeof area.noaaStation, "string");
@@ -462,11 +466,11 @@ for (const area of HIDDEN_AREAS) {
   assert.equal(area.leadSpecies.includes("gt"), false, area.id);
   assert.deepEqual(chartedWreckSpecies(area), [...wreckSpeciesFor("alabama")]);
   const picks = scoreSpecies(area, tideConditions(area), closedOn);
-  for (const id of ["redfish", "speckled-trout", "flounder", "sheepshead"] as const) {
-    assert.equal(picks.some((pick) => pick.species.id === id), true, `${area.id} ${id}`);
+  for (const speciesId of ["redfish", "speckled-trout", "flounder", "sheepshead"] as const) {
+    assert.equal(picks.some((pick) => pick.species.id === speciesId), true, `${area.id} ${speciesId}`);
   }
   const flounder = picks.find((pick) => pick.species.id === "flounder");
-  assert.equal(flounder?.closed, false, area.id);
+  assert.equal(flounder?.closed, true, area.id);
   assert.equal(picks.some((pick) => pick.species.id === "roosterfish"), false, area.id);
   assert.equal(picks.some((pick) => pick.species.id === "gt"), false, area.id);
   const jacks = picks.find((pick) => pick.species.id === "jacks");
@@ -478,7 +482,8 @@ for (const area of HIDDEN_AREAS) {
   assert.equal(Number.isFinite(briefing.overall), true);
   assert.doesNotMatch(briefing.headline, /jack|rooster|trevally/i, area.id);
   assert.doesNotMatch(briefing.headline, /\bbite\b/i, area.id);
-  assert.doesNotMatch(briefing.warnings.join("\n"), /flounder season is closed|typically closed/i, area.id);
+  assert.match(briefing.warnings.join("\n"), /closed for the month of November/, area.id);
+  assert.doesNotMatch(briefing.warnings.join("\n"), /typically closed|TPWD|LDWF/, area.id);
 }
 
 console.log(`ok region registry ${THEATER_IDS.length} coasts, ${AREAS.length} areas, sitemap ${paths.length}`);

@@ -41,6 +41,18 @@
       "title": "Calcasieu / Cameron, LA tide & wind forecast"
     },
     {
+      "id": "mobile-bay",
+      "title": "Mobile Bay, AL tide & wind forecast"
+    },
+    {
+      "id": "dauphin-island",
+      "title": "Dauphin Island, AL tide & wind forecast"
+    },
+    {
+      "id": "perdido",
+      "title": "Perdido Pass, AL tide & wind forecast"
+    },
+    {
       "id": "biscayne",
       "title": "Miami / Biscayne Bay, FL tide & wind forecast"
     },
@@ -193,6 +205,19 @@
       ]
     },
     {
+      "slug": "alabama",
+      "theater": "alabama",
+      "title": "Alabama coast — tide, wind, go or wait",
+      "h1": "This morning on the Alabama coast",
+      "kicker": "Wind moves the bay",
+      "intro": "Mobile Bay, Dauphin Island, and Perdido Pass at Orange Beach. Live NOAA gauges. The wind often moves more water than the printed table. ADCNR rules, not LDWF and not FWC. Scores are 1–10, not a bite.",
+      "waters": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
+      ]
+    },
+    {
       "slug": "florida",
       "theater": "florida",
       "title": "Florida this morning — tide, wind, go or wait",
@@ -341,6 +366,16 @@
       "explainer": "Venice sits on the Mississippi birdfoot. Wind and the river move more water than the printed tide. This page reads that tide and the wind, and the morning is go or wait."
     },
     {
+      "id": "mobile-bay",
+      "path": "/water/mobile-bay",
+      "waterName": "Mobile Bay",
+      "title": "Mobile Bay — tide, wind, go or wait",
+      "description": "Live tide and wind on Mobile Bay. The wind often moves more water than the tide table. This is Alabama water, not Venice and not Pensacola. Go or wait is the morning read.",
+      "h1": "This morning on Mobile Bay.",
+      "kicker": "Wind moves the bay",
+      "explainer": "Mobile Bay is a broad estuary off the Mobile-Tensaw delta. The wind often moves more water than the tide table. This page reads the live NOAA tide and that wind. Dauphin Island and Perdido Pass are their own water. Go or wait stays on this bay."
+    },
+    {
       "id": "islamorada",
       "path": "/water/islamorada",
       "waterName": "Islamorada",
@@ -478,6 +513,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -489,6 +525,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "north-carolina",
         "south-carolina"
       ]
@@ -499,6 +536,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "north-carolina",
         "south-carolina"
       ]
@@ -509,6 +547,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -520,6 +559,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -541,6 +581,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "bahamas",
         "mexico",
@@ -577,6 +618,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "bahamas",
         "mexico",
@@ -656,6 +698,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "bahamas",
         "mexico",
@@ -680,6 +723,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -728,6 +772,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "mexico",
         "north-carolina",
@@ -740,6 +785,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -751,6 +797,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -762,6 +809,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "mexico",
         "north-carolina",
@@ -774,6 +822,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "north-carolina",
         "south-carolina"
@@ -785,6 +834,7 @@
       "theaters": [
         "texas",
         "louisiana",
+        "alabama",
         "florida",
         "bahamas",
         "mexico",
@@ -891,6 +941,7 @@
         "aransas",
         "venice",
         "grand-isle",
+        "mobile-bay",
         "florida-bay",
         "parguera",
         "wilmington",
@@ -907,6 +958,9 @@
       "louisiana": [
         "venice",
         "grand-isle"
+      ],
+      "alabama": [
+        "mobile-bay"
       ],
       "florida": [
         "florida-bay"
@@ -948,6 +1002,7 @@
         "lower-laguna"
       ],
       "louisiana": [],
+      "alabama": [],
       "florida": [
         "biscayne",
         "key-largo",
@@ -994,6 +1049,7 @@
         "lower-laguna"
       ],
       "louisiana": [],
+      "alabama": [],
       "florida": [
         "biscayne",
         "key-largo",
@@ -1058,6 +1114,7 @@
       "louisiana": [
         "venice"
       ],
+      "alabama": [],
       "florida": [
         "biscayne",
         "key-largo",
@@ -1113,6 +1170,9 @@
         "venice",
         "grand-isle",
         "calcasieu",
+        "mobile-bay",
+        "dauphin-island",
+        "perdido",
         "marathon",
         "boca-grande",
         "jupiter",
@@ -1141,6 +1201,11 @@
         "venice",
         "grand-isle",
         "calcasieu"
+      ],
+      "alabama": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
       ],
       "florida": [
         "marathon",
@@ -1184,6 +1249,9 @@
         "venice",
         "grand-isle",
         "calcasieu",
+        "mobile-bay",
+        "dauphin-island",
+        "perdido",
         "biscayne",
         "key-largo",
         "islamorada",
@@ -1223,6 +1291,11 @@
         "venice",
         "grand-isle",
         "calcasieu"
+      ],
+      "alabama": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
       ],
       "florida": [
         "biscayne",
@@ -1277,6 +1350,9 @@
         "venice",
         "grand-isle",
         "calcasieu",
+        "mobile-bay",
+        "dauphin-island",
+        "perdido",
         "biscayne",
         "key-largo",
         "islamorada",
@@ -1313,6 +1389,11 @@
         "venice",
         "grand-isle",
         "calcasieu"
+      ],
+      "alabama": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
       ],
       "florida": [
         "biscayne",
@@ -1364,6 +1445,9 @@
         "venice",
         "grand-isle",
         "calcasieu",
+        "mobile-bay",
+        "dauphin-island",
+        "perdido",
         "biscayne",
         "key-largo",
         "islamorada",
@@ -1399,6 +1483,11 @@
         "venice",
         "grand-isle",
         "calcasieu"
+      ],
+      "alabama": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
       ],
       "florida": [
         "biscayne",
@@ -1449,6 +1538,9 @@
         "venice",
         "grand-isle",
         "calcasieu",
+        "mobile-bay",
+        "dauphin-island",
+        "perdido",
         "biscayne",
         "key-largo",
         "islamorada",
@@ -1487,6 +1579,11 @@
         "venice",
         "grand-isle",
         "calcasieu"
+      ],
+      "alabama": [
+        "mobile-bay",
+        "dauphin-island",
+        "perdido"
       ],
       "florida": [
         "biscayne",
