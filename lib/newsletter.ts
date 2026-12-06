@@ -7,9 +7,9 @@ import { addDaysYmd, clockParts, isYmd, mostRecentSaturday } from "@/lib/time";
 import { SPECIES } from "@/lib/data/species";
 import {
   MONTH_NAMES,
-  MONTH_THEATER,
   closuresForCoasts,
   monthLine,
+  monthLineText,
   closuresThisMonth,
   peaksThisMonth,
   theaterLabel,
@@ -133,7 +133,7 @@ async function computeNewsletter(weekId: string): Promise<NewsletterIssue> {
         kicker: meta.kicker,
         briefing: result.value,
         error: null,
-        seasonal: MONTH_THEATER[week.month][meta.theater],
+        seasonal: monthLineText(week.month, meta.theater),
       };
     }
     const reason = result.reason;
@@ -144,7 +144,7 @@ async function computeNewsletter(weekId: string): Promise<NewsletterIssue> {
       kicker: meta.kicker,
       briefing: null,
       error: reason instanceof Error ? reason.message : "The gauge did not answer.",
-      seasonal: MONTH_THEATER[week.month][meta.theater],
+      seasonal: monthLineText(week.month, meta.theater),
     };
   });
 
