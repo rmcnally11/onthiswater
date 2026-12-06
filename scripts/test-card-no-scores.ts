@@ -420,6 +420,8 @@ const coastTopAside = texasHtml.slice(
   texasHtml.indexOf("</aside>") + "</aside>".length,
 );
 assert.match(coastTopAside, /data-placement="coast-top"/);
+assert.match(coastTopAside, /aria-labelledby="almanac-coast-top-heading"/);
+assert.match(coastTopAside, /id="almanac-coast-top-heading"/);
 assert.match(coastTopAside, /min-h-11/);
 assert.doesNotMatch(coastTopAside, /of 10|honey hole|Scores are/i);
 assert.equal(coastTopAside.includes("--panel"), false);
@@ -515,6 +517,8 @@ assert.equal(
   false,
 );
 assert.match(stripHtml, /data-testid="join-strip"/);
+assert.match(stripHtml, /aria-labelledby="almanac-join-strip-heading"/);
+assert.match(stripHtml, /id="almanac-join-strip-heading"/);
 assert.match(stripHtml, /Get the Saturday letter free/);
 assert.match(stripHtml, /Saturday Field Letter/);
 

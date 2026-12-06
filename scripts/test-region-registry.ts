@@ -8,7 +8,7 @@ import { buildBriefing, chartedWreckSpecies, scoreSpecies } from "@/lib/engine";
 import { SPECIES } from "@/lib/data/species";
 import { theatersInSet } from "@/lib/data/species-sets";
 import { tideGauge } from "@/lib/data/tide-gauges";
-import { MONTH_THEATER, REGION_ESSAYS, areasForType, type WaterTypeId } from "@/lib/data/fundamentals";
+import { MONTH_THEATER, REGION_ESSAYS, areasForType, monthLine, monthLineText, type WaterTypeId } from "@/lib/data/fundamentals";
 import {
   HUBS,
   LETTER_DESK_IDS,
@@ -20,6 +20,7 @@ import {
   registeredHubAreaIds,
   theaterById,
   theaterIsPublic,
+  type TheaterId,
   theaterUsesModeledTide,
   theaterUsesNws,
   wreckSpeciesFor,
@@ -393,6 +394,22 @@ for (let month = 1; month <= 12; month++) {
 assert.doesNotThrow(() => regsStamp("alabama"));
 assert.equal(regsStamp("alabama"), null);
 assert.equal(daysUntilRollover("alabama"), null);
+assert.equal(regsStamp("not-a-coast" as TheaterId), null);
+assert.equal(daysUntilRollover("not-a-coast" as TheaterId), null);
+assert.equal(monthLine(1, "alabama"), undefined);
+assert.equal(monthLineText(1, "alabama"), "");
+assert.equal(monthLineText(6, "not-a-coast"), "");
+for (const id of THEATER_IDS) {
+  for (let month = 1; month <= 12; month++) {
+    assert.equal(monthLineText(month, id), MONTH_THEATER[month][id], `${id} month ${month}`);
+  }
+}
+const newsletterSource = readFileSync(new URL("../lib/newsletter.ts", import.meta.url), "utf8");
+assert.equal(newsletterSource.includes("MONTH_THEATER"), false);
+assert.equal(newsletterSource.match(/monthLineText\(week\.month, meta\.theater\)/g)?.length, 2);
+const regsSource = readFileSync(new URL("../lib/regs.ts", import.meta.url), "utf8");
+assert.equal(regsSource.includes("PublicCoastId"), false);
+assert.match(regsSource, /satisfies Record<PublicTheaterId, RegStamp>/);
 
 for (const row of hidden) {
   assert.equal(THEATER_IDS.includes(row.id), false, row.id);

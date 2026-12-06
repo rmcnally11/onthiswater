@@ -513,6 +513,12 @@ export function monthLine(month: number, theater: TheaterId): string | undefined
   return MONTH_THEATER[month][theater];
 }
 
+/** The month line as a string. A hidden or unknown coast is "", never undefined. */
+export function monthLineText(month: number, theater: string): string {
+  if (!theaterIsPublic(theater)) return "";
+  return monthLine(month, theater) ?? "";
+}
+
 export function waterTypeById(id: string | null | undefined) {
   return WATER_TYPES.find((t) => t.id === id) ?? null;
 }

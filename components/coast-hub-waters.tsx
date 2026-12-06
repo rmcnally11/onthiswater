@@ -10,14 +10,16 @@ export function coastTopAfter(count: number): number {
 }
 
 function CoastTopSignup() {
+  const headingId = "almanac-coast-top-heading";
   return (
     <aside
       data-testid="almanac-coast-top"
       data-placement="coast-top"
+      aria-labelledby={headingId}
       className="flex flex-col gap-3 rounded-2xl border border-[color:var(--copper)] bg-[color:var(--ink)] px-4 py-4 print:hidden sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-5"
     >
       <div className="min-w-0">
-        <p className="kicker text-[color:var(--copper)]">The Good Pirate&apos;s Almanac</p>
+        <p id={headingId} className="kicker text-[color:var(--copper)]">The Good Pirate&apos;s Almanac</p>
         <p className="mt-2 text-sm leading-relaxed text-[color:var(--cream)]/75">
           The Saturday Field Letter, free in your inbox.
         </p>

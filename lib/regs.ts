@@ -1,5 +1,4 @@
-import type { PublicCoastId } from "@/lib/data/fundamentals";
-import { theaterIsPublic } from "@/lib/data/theaters";
+import { theaterIsPublic, type PublicTheaterId } from "@/lib/data/theaters";
 import type { TheaterId } from "@/lib/types";
 
 export type RegStamp = {
@@ -81,7 +80,7 @@ const STAMPS = {
     url: "https://www.azores.gov.pt/",
     note: "Blue marlin is catch-and-release culture on this water. No NOAA gauge. Not a Carolina marsh.",
   },
-} satisfies Record<PublicCoastId, RegStamp>;
+} satisfies Record<PublicTheaterId, RegStamp>;
 
 /** The cited book for a public coast. A coast with no entry returns null. */
 export function regsStamp(theater: TheaterId): RegStamp | null {
