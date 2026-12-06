@@ -187,3 +187,7 @@ In the href, `&` is `&`.
 `scripts/test-region-registry.ts` locks both facts: `regsStamp("alabama")` is `null`, and the essay keys and each month's keys equal `THEATER_IDS`.
 
 `DESIGN.md` is the brand on the site now. A gap in that file stays a gap. `TYPE_SCALE.md` still lists cream `#FBF8F3` and diesel `#2F8FD6`. Those hexes are not in `app/globals.css`.
+
+## 26. Alabama is a public coast (2026-12-06)
+
+2026-12-06: Alabama is a public coast: hub `/alabama`, letter desk Mobile Bay at `/water/mobile-bay`, an ADCNR stamp, and real month lines. Section 25 described the hidden row.

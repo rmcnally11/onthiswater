@@ -165,10 +165,11 @@ assert.deepEqual(LETTER_DESK_IDS, DESKS.map((desk: { areaId: string }) => desk.a
 assert.deepEqual([...WATER_IDS], [...LETTER_DESK_IDS]);
 
 const modeled = new Set(["bahamas", "mexico", "seychelles", "azores"]);
-const nws = new Set(["texas", "louisiana", "florida", "puerto-rico", "north-carolina", "south-carolina"]);
+const nws = new Set(["texas", "louisiana", "alabama", "florida", "puerto-rico", "north-carolina", "south-carolina"]);
 const region: Record<string, string> = {
   texas: "TX",
   louisiana: "LA",
+  alabama: "AL",
   florida: "FL",
   bahamas: "Bahamas",
   mexico: "Mexico",
@@ -181,6 +182,7 @@ const region: Record<string, string> = {
 const zone: Record<string, string> = {
   texas: "America/Chicago",
   louisiana: "America/Chicago",
+  alabama: "America/Chicago",
   florida: "America/New_York",
   bahamas: "America/Nassau",
   mexico: "America/Cancun",

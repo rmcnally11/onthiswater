@@ -24,6 +24,13 @@ const STAMPS = {
     url: "https://www.wlf.louisiana.gov/page/recreational-saltwater-finfish",
     note: "Louisiana flounder is typically closed Oct 15–Nov 30. Verify LDWF the week you keep one.",
   },
+  alabama: {
+    book: "ADCNR saltwater recreational",
+    span: "current ADCNR Marine Resources rules",
+    rollsOn: "2026-09-01",
+    url: "https://www.outdooralabama.com/flounder",
+    note: "Southern flounder is 14 in total length, 5 a day, and closed for the month of November. ADCNR, not LDWF and not TPWD. Verify the week you keep one.",
+  },
   florida: {
     book: "FWC saltwater recreational",
     span: "current FWC regional rules",

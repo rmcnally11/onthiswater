@@ -44,6 +44,15 @@ export const COAST_HUBS: CoastHub[] = [
     areasInTheater("louisiana"),
   ),
   hub(
+    "alabama",
+    "alabama",
+    "Alabama coast — tide, wind, go or wait",
+    "This morning on the Alabama coast",
+    "Wind moves the bay",
+    "Mobile Bay, Dauphin Island, and Perdido Pass at Orange Beach. Live NOAA gauges. The wind often moves more water than the printed table. ADCNR rules, not LDWF and not FWC. Scores are 1–10, not a bite.",
+    areasInTheater("alabama"),
+  ),
+  hub(
     "florida",
     "florida",
     "Florida this morning — tide, wind, go or wait",

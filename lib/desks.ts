@@ -12,6 +12,12 @@ export const DESKS = [
     kicker: "River is the tide",
   },
   {
+    theater: "alabama" as const,
+    areaId: "mobile-bay",
+    desk: "Alabama water",
+    kicker: "Wind moves the bay",
+  },
+  {
     theater: "florida" as const,
     areaId: "islamorada",
     desk: "Florida water",

@@ -777,6 +777,8 @@ export function regulationFor(species: Species, theater: TheaterId) {
       texas: "Texas: 5/day, 15 in minimum (verify Outdoor Annual). Closed Nov 1–Dec 14.",
       louisiana:
         "Louisiana: typically 10/day. Recreational harvest usually closed Oct 15–Nov 30 — verify LDWF the week you keep one.",
+      alabama:
+        "Alabama: 14 in total length, 5 a day. Closed for the month of November. ADCNR, not a Texas closure and not an LDWF date.",
       "north-carolina": "North Carolina: southern flounder seasons move and often close in the fall. Verify NCDMF the week you keep one.",
       "south-carolina": "South Carolina: verify SCDNR flounder season. Do not apply a Texas or NCDMF closure map.",
     },
@@ -1034,6 +1036,14 @@ export function charlotteHarborSnookClosed(date: Date, timezone: string) {
     new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "numeric" }).format(date),
   );
   return month === 12 || month === 1 || month === 2 || month === 5 || month === 6 || month === 7 || month === 8 || month === 9;
+}
+
+/** ADCNR: closed the month of November. https://www.outdooralabama.com/flounder */
+export function alabamaFlounderClosed(date: Date, timezone: string) {
+  const month = Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone, month: "numeric" }).format(date),
+  );
+  return month === 11;
 }
 
 export function louisianaFlounderClosed(date: Date, timezone: string) {
