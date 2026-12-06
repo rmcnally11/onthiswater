@@ -98,8 +98,7 @@ export const THEATERS = [
     wreckSpecies: ["red-snapper", "mangrove-snapper", "sheepshead", "cobia", "amberjack"],
     legalWarning: null,
     flounderSeason: "alabama",
-    flounderWarning:
-      "Alabama flounder is closed for the month of November. Catch-and-release only if you hook one. Verify ADCNR.",
+    flounderWarning: "Alabama flounder is closed for the month of November. Verify ADCNR.",
     areas: ["mobile-bay", "dauphin-island", "perdido"],
     letterDesks: ["mobile-bay"],
   },

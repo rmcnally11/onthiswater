@@ -483,6 +483,7 @@ for (const id of ["mobile-bay", "dauphin-island", "perdido"] as const) {
   assert.doesNotMatch(briefing.headline, /jack|rooster|trevally/i, area.id);
   assert.doesNotMatch(briefing.headline, /\bbite\b/i, area.id);
   assert.match(briefing.warnings.join("\n"), /closed for the month of November/, area.id);
+  assert.doesNotMatch(briefing.warnings.join("\n"), /catch-and-release|hook one/i, area.id);
   assert.doesNotMatch(briefing.warnings.join("\n"), /typically closed|TPWD|LDWF/, area.id);
 }
 
