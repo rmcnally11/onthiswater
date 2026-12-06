@@ -72,8 +72,9 @@ export const THEATERS = [
     letterDesks: ["venice"],
   },
   {
-    // Hidden Gulf row. Stations are NOAA CO-OPS, cited on each area: 8737048, 8735180, 8730667.
-    // No ADCNR flounder date in the regs data, so flounderSeason stays null.
+    // Public Gulf row. Stations are NOAA CO-OPS, cited on each area: 8737048, 8735180, 8730667.
+    // Southern flounder: 14 in total length, 5 a day, closed for November.
+    // https://www.outdooralabama.com/flounder
     id: "alabama",
     label: "Alabama",
     short: "Alabama",
@@ -96,11 +97,11 @@ export const THEATERS = [
     deskPadDeg: 0.22,
     wreckSpecies: ["red-snapper", "mangrove-snapper", "sheepshead", "cobia", "amberjack"],
     legalWarning: null,
-    flounderSeason: null,
-    flounderWarning: null,
-    public: false,
+    flounderSeason: "alabama",
+    flounderWarning:
+      "Alabama flounder is closed for the month of November. Catch-and-release only if you hook one. Verify ADCNR.",
     areas: ["mobile-bay", "dauphin-island", "perdido"],
-    letterDesks: [],
+    letterDesks: ["mobile-bay"],
   },
   {
     id: "florida",
@@ -405,6 +406,7 @@ export function coastHasSalinity(id: string) {
 export const HUBS = [
   { slug: "texas", theater: "texas" },
   { slug: "louisiana", theater: "louisiana" },
+  { slug: "alabama", theater: "alabama" },
   { slug: "florida", theater: "florida" },
   { slug: "keys", theater: "florida", areas: KEYS_AREA_IDS },
   { slug: "bahamas", theater: "bahamas" },

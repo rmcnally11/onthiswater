@@ -4,6 +4,7 @@ import { theaterById, theaterIsPublic, theaterLabel, type PublicTheaterId } from
 import {
   SPECIES,
   charlotteHarborSnookClosed,
+  alabamaFlounderClosed,
   flounderClosed,
   louisianaFlounderClosed,
   seFloridaSnookClosed,
@@ -228,6 +229,11 @@ const REGION_ESSAY_ROWS = {
     dek: "Mid-Atlantic islands. Modeled tide. Jul–Oct is why Horta exists.",
     body: "Horta on Faial is the world hub — English-facing charter fleet, Princess Alice the named bank, July through October the photograph. São Miguel / Ponta Delgada is the early-season second door, tuna and a billfish on the south drop before Faial’s peak. Tide is a labeled Atlantic model. There is no NOAA gauge. Blue marlin is catch-and-release culture here. Do not invent a Carolina marsh on Pico.",
   },
+  alabama: {
+    title: "Alabama — wind moves the bay",
+    dek: "Mobile Bay, Dauphin Island, Perdido Pass. Live NOAA gauges. ADCNR, not LDWF.",
+    body: "Mobile Bay is the delta, clocked to Mobile State Docks. The wind often moves more water than the printed table. Dauphin Island is the sound side of that island, not a Mississippi desk. Perdido Pass at Orange Beach is Alabama water, not Pensacola and not a Florida Panhandle desk. Reds and trout are the bay. Southern flounder is 14 inches total length, five a day, and closed for the month of November. That date is ADCNR, not a Texas closure and not an LDWF date. Do not put a Louisiana bag on a Mobile fish.",
+  },
 } satisfies Record<PublicCoastId, RegionEssay>;
 
 /** Public coasts only. A hidden coast has no essay until it is published. */
@@ -260,6 +266,8 @@ const MONTH_THEATER_ROWS = {
       "Marsh reds on the warm afternoon. Harbor bulls if the wind lays down. A front is a plan.",
     azores:
       "Off-season. The fleet is not here yet. Tuna if a boat is running. Horta’s photograph is July.",
+    alabama:
+      "Norther month. Reds in the remaining water on a warm afternoon. Trout in the guts. Mobile Bay is a coat and a plan.",
   },
   2: {
     texas:
@@ -282,6 +290,8 @@ const MONTH_THEATER_ROWS = {
       "Last of the winter ponds. Reds start to show. A front is still a plan.",
     azores:
       "Still early. São Miguel is the second door if anyone is running. Horta waits.",
+    alabama:
+      "Last of the winter ponds. Reds start to show when the afternoon warms. A front is still a plan.",
   },
   3: {
     texas:
@@ -304,6 +314,8 @@ const MONTH_THEATER_ROWS = {
       "Marsh fills. Reds and trout both honest. The harbor starts to feel like itself.",
     azores:
       "Shoulder. São Miguel tuna if the water is right. Horta’s peak is still months away.",
+    alabama:
+      "The bay wakes up. Reds and trout both show. Dauphin Island starts to feel like spring.",
   },
   4: {
     texas:
@@ -326,6 +338,8 @@ const MONTH_THEATER_ROWS = {
       "Prime marsh. Reds in the creeks, trout on bait. Book Charleston now.",
     azores:
       "Early tuna on São Miguel. The Horta fleet starts to think about July.",
+    alabama:
+      "Prime. Reds in the delta, trout on bait, the passes still honest. This is the month people move for.",
   },
   5: {
     texas:
@@ -348,6 +362,8 @@ const MONTH_THEATER_ROWS = {
       "Still excellent early. Heat starts. First-light creeks. Kings on the beach.",
     azores:
       "The island warms. São Miguel still the honest early door. Horta is weeks out.",
+    alabama:
+      "Still honest if you beat the heat. First light on the delta, then deeper. Perdido Pass moves when the tide does.",
   },
   6: {
     texas:
@@ -370,6 +386,8 @@ const MONTH_THEATER_ROWS = {
       "Heat. First-light creeks. Kings and a cobia if you already know the water.",
     azores:
       "The fleet starts to gather. Late June is a maybe. July is the photograph.",
+    alabama:
+      "Too hot in the middle. First light on the delta. Sheepshead on the pilings. Do not fish the afternoon like the dawn.",
   },
   7: {
     texas:
@@ -392,6 +410,8 @@ const MONTH_THEATER_ROWS = {
       "Midsummer. Night and first-light reds. Mahi if the weed is in. Do not invent a Hatteras morning in Winyah.",
     azores:
       "Peak starts. Horta is why the week was booked. Princess Alice if the water is right.",
+    alabama:
+      "Bathtub water. Night and first-light reds. The passes still move. Midday is a truck day.",
   },
   8: {
     texas:
@@ -414,6 +434,8 @@ const MONTH_THEATER_ROWS = {
       "Same heat. Creeks at first light. The Strand if a storm missed you.",
     azores:
       "Peak. Horta and Princess Alice. This is the photograph month.",
+    alabama:
+      "Same heat, slightly shorter days. Reds on the first moving water. Flounder are a September story. Do not force them.",
   },
   9: {
     texas:
@@ -436,6 +458,8 @@ const MONTH_THEATER_ROWS = {
       "The marsh exhales. Reds come back up. Flounder start to talk. Verify SCDNR.",
     azores:
       "Last of the classic window. Horta still eats. Book this week in March.",
+    alabama:
+      "The bay exhales. Reds come back up. Flounder start to talk at the passes. Verify ADCNR before you keep one.",
   },
   10: {
     texas:
@@ -458,6 +482,8 @@ const MONTH_THEATER_ROWS = {
       "Reds, trout, and the flounder run. Measure everything. SCDNR, not NCDMF.",
     azores:
       "The fleet thins. Last honest billfish weeks. São Miguel is a plane change.",
+    alabama:
+      "Reds, trout, and the flounder run to the Gulf. Nights at Dauphin Island and Perdido Pass. The close is November. Measure every flatfish.",
   },
   11: {
     texas:
@@ -480,6 +506,8 @@ const MONTH_THEATER_ROWS = {
       "Cooler water. Marsh reds. A north swell is a plan, not a cancellation.",
     azores:
       "Off-season. The photograph was July. Tuna if a boat is still running.",
+    alabama:
+      "Flounder closed the entire month. ADCNR, not a Texas tag. Reds and trout are the fish. A norther empties the shoreline.",
   },
   12: {
     texas:
@@ -502,6 +530,8 @@ const MONTH_THEATER_ROWS = {
       "Winter marsh. Drum and reds. A front is still a plan. SCDNR, not an FWC calendar.",
     azores:
       "Off-season. Horta is a harbor and a plane. The fleet comes back in June.",
+    alabama:
+      "Flounder reopen on the first. Drum and sheepshead on the structure. A Christmas norther is a plan.",
   },
 } satisfies Record<number, Record<PublicCoastId, string>>;
 
@@ -602,6 +632,19 @@ export function closuresThisMonth(month: number, date = new Date()): ClosureNote
       title: "Louisiana flounder — last call",
       body: "The run is on. Typical close is Oct 15. Measure everything.",
       theaters: ["louisiana"],
+    });
+  }
+  if (alabamaFlounderClosed(date, "America/Chicago")) {
+    notes.push({
+      title: "Alabama flounder",
+      body: "Closed for the month of November. 14 in total length, 5 a day the rest of the year. ADCNR, not TPWD and not LDWF. Verify the week you keep one.",
+      theaters: ["alabama"],
+    });
+  } else if (month === 10) {
+    notes.push({
+      title: "Alabama flounder — last call",
+      body: "The run to the Gulf is on. The close is the month of November. Measure every flatfish. ADCNR, not TPWD.",
+      theaters: ["alabama"],
     });
   }
   if (seFloridaSnookClosed(date, "America/New_York")) {

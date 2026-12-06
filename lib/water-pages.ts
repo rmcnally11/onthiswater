@@ -37,6 +37,16 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     explainer:
       "Venice sits on the Mississippi birdfoot. Wind and the river move more water than the printed tide. This page reads that tide and the wind, and the morning is go or wait.",
   },
+  "mobile-bay": {
+    waterName: "Mobile Bay",
+    title: "Mobile Bay — tide, wind, go or wait",
+    description:
+      "Live tide and wind on Mobile Bay. The wind often moves more water than the tide table. This is Alabama water, not Venice and not Pensacola. Go or wait is the morning read.",
+    h1: "This morning on Mobile Bay.",
+    kicker: "Wind moves the bay",
+    explainer:
+      "Mobile Bay is a broad estuary off the Mobile-Tensaw delta. The wind often moves more water than the tide table. This page reads the live NOAA tide and that wind. Dauphin Island and Perdido Pass are their own water. Go or wait stays on this bay.",
+  },
   islamorada: {
     waterName: "Islamorada",
     title: "Islamorada — tide, wind, go or wait",

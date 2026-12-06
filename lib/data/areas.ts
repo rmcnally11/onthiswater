@@ -162,6 +162,57 @@ export const AREAS: Area[] = [
     leadSpecies: ["redfish", "speckled-trout", "flounder", "black-drum"],
   },
   {
+    id: "mobile-bay",
+    theater: "alabama",
+    name: "Mobile Bay",
+    shortName: "Mobile Bay",
+    lat: 30.705,
+    lon: -88.04,
+    timezone: "America/Chicago",
+    // NOAA CO-OPS 8737048 Mobile State Docks, Mobile River. MN 1.47 ft.
+    noaaStation: "8737048",
+    noaaTempStation: "8737048",
+    summary:
+      "Mobile Bay and the Mobile-Tensaw delta. NOAA 8737048 Mobile State Docks is the clock. Wind moves this bay. Not Venice and not Pensacola.",
+    tideCharacter: "marsh-current",
+    meanRangeFt: 1.5,
+    leadSpecies: ["redfish", "speckled-trout", "flounder", "sheepshead", "black-drum"],
+  },
+  {
+    id: "dauphin-island",
+    theater: "alabama",
+    name: "Dauphin Island",
+    shortName: "Dauphin",
+    lat: 30.25,
+    lon: -88.075,
+    timezone: "America/Chicago",
+    // NOAA CO-OPS 8735180 Dauphin Island, Mississippi Sound side. Not hydro station 8735181. MN 1.18 ft.
+    noaaStation: "8735180",
+    noaaTempStation: "8735180",
+    summary:
+      "Dauphin Island on the Mississippi Sound side. NOAA 8735180 is the clock. Not Mobile State Docks and not a Mississippi desk.",
+    tideCharacter: "pass-current",
+    meanRangeFt: 1.2,
+    leadSpecies: ["speckled-trout", "redfish", "flounder", "sheepshead"],
+  },
+  {
+    id: "perdido",
+    theater: "alabama",
+    name: "Perdido Pass",
+    shortName: "Perdido",
+    lat: 30.279,
+    lon: -87.555,
+    timezone: "America/Chicago",
+    // NOAA CO-OPS 8730667 Alabama Point, Perdido Pass / Orange Beach. Not Pensacola 8729840. MN 0.80 ft.
+    noaaStation: "8730667",
+    noaaTempStation: "8730667",
+    summary:
+      "Perdido Pass at Orange Beach. NOAA 8730667 Alabama Point is the clock. Not a Florida Panhandle desk.",
+    tideCharacter: "pass-current",
+    meanRangeFt: 0.8,
+    leadSpecies: ["redfish", "speckled-trout", "flounder", "sheepshead"],
+  },
+  {
     id: "biscayne",
     theater: "florida",
     name: "Miami / Biscayne Bay",
@@ -667,64 +718,8 @@ export const AREAS: Area[] = [
   },
 ];
 
-/**
- * Hidden Alabama waters. Not in `AREAS`, so morning, mail, compare, and the map
- * do not list them. Clocks are NOAA CO-OPS tide predictions, same datagetter
- * product as Louisiana and Texas. Mean range is the station MN, rounded.
- */
-export const HIDDEN_AREAS: Area[] = [
-  {
-    id: "mobile-bay",
-    theater: "alabama",
-    name: "Mobile Bay",
-    shortName: "Mobile Bay",
-    lat: 30.705,
-    lon: -88.04,
-    timezone: "America/Chicago",
-    // NOAA CO-OPS 8737048 Mobile State Docks, Mobile River. MN 1.47 ft.
-    noaaStation: "8737048",
-    noaaTempStation: "8737048",
-    summary:
-      "Mobile Bay and the Mobile-Tensaw delta. NOAA 8737048 Mobile State Docks is the clock. Wind moves this bay. Not Venice and not Pensacola.",
-    tideCharacter: "marsh-current",
-    meanRangeFt: 1.5,
-    leadSpecies: ["redfish", "speckled-trout", "flounder", "sheepshead", "black-drum"],
-  },
-  {
-    id: "dauphin-island",
-    theater: "alabama",
-    name: "Dauphin Island",
-    shortName: "Dauphin",
-    lat: 30.25,
-    lon: -88.075,
-    timezone: "America/Chicago",
-    // NOAA CO-OPS 8735180 Dauphin Island, Mississippi Sound side. Not hydro station 8735181. MN 1.18 ft.
-    noaaStation: "8735180",
-    noaaTempStation: "8735180",
-    summary:
-      "Dauphin Island on the Mississippi Sound side. NOAA 8735180 is the clock. Not Mobile State Docks and not a Mississippi desk.",
-    tideCharacter: "pass-current",
-    meanRangeFt: 1.2,
-    leadSpecies: ["speckled-trout", "redfish", "flounder", "sheepshead"],
-  },
-  {
-    id: "perdido",
-    theater: "alabama",
-    name: "Perdido Pass",
-    shortName: "Perdido",
-    lat: 30.279,
-    lon: -87.555,
-    timezone: "America/Chicago",
-    // NOAA CO-OPS 8730667 Alabama Point, Perdido Pass / Orange Beach. Not Pensacola 8729840. MN 0.80 ft.
-    noaaStation: "8730667",
-    noaaTempStation: "8730667",
-    summary:
-      "Perdido Pass at Orange Beach. NOAA 8730667 Alabama Point is the clock. Not a Florida Panhandle desk.",
-    tideCharacter: "pass-current",
-    meanRangeFt: 0.8,
-    leadSpecies: ["redfish", "speckled-trout", "flounder", "sheepshead"],
-  },
-];
+/** Waters kept off the public lists. Alabama moved into `AREAS`. */
+export const HIDDEN_AREAS: Area[] = [];
 
 export const AREA_BY_ID = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 export const AREA_IDS = AREAS.map((a) => a.id);

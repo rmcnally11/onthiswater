@@ -16,6 +16,7 @@ import type {
 import {
   SPECIES,
   SPECIES_BY_ID,
+  alabamaFlounderClosed,
   flounderClosed,
   louisianaFlounderClosed,
   snookClosedOn,
@@ -24,6 +25,7 @@ import {
 import {
   coastHasRiver,
   coastHasSalinity,
+  THEATERS,
   coastWindIsTide,
   theaterById,
   theaterIsPublic,
@@ -115,6 +117,7 @@ function isClosed(speciesId: string, area: Area, now: Date) {
     const season = theaterById(area.theater).flounderSeason;
     if (season === "texas") return flounderClosed(now, area.timezone);
     if (season === "louisiana") return louisianaFlounderClosed(now, area.timezone);
+    if (season === "alabama") return alabamaFlounderClosed(now, area.timezone);
     if (season !== null) {
       const unexpected: never = season;
       throw new Error(unexpected);
@@ -128,10 +131,12 @@ function isClosed(speciesId: string, area: Area, now: Date) {
 }
 
 /** Published `theaters` omit hidden coasts. A hidden coast still scores its species set. */
-function speciesOnCoast(species: Species, theater: Area["theater"]): boolean {
-  if (species.theaters.includes(theater)) return true;
+function speciesOnCoast(species: Species, theater: string): boolean {
+  if ((species.theaters as readonly string[]).includes(theater)) return true;
   if (theaterIsPublic(theater)) return false;
-  return speciesMembership(species.id).sets.includes(theaterById(theater).speciesSet);
+  const row = THEATERS.find((candidate) => candidate.id === theater);
+  if (!row) return false;
+  return speciesMembership(species.id).sets.includes(row.speciesSet);
 }
 
 export function scoreSpecies(
@@ -633,6 +638,8 @@ export function buildBriefing(
     if (flounderWarning && flounderClosed(now, area.timezone)) warnings.push(flounderWarning);
   } else if (season === "louisiana") {
     if (flounderWarning && louisianaFlounderClosed(now, area.timezone)) warnings.push(flounderWarning);
+  } else if (season === "alabama") {
+    if (flounderWarning && alabamaFlounderClosed(now, area.timezone)) warnings.push(flounderWarning);
   } else if (season !== null) {
     const unexpected: never = season;
     throw new Error(unexpected);
