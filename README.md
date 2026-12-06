@@ -99,6 +99,8 @@ There is no nightly rebuild of the gauges. The mailer asks the same `getBriefing
 
 **Louisiana:** Venice / Birdfoot · Grand Isle / Barataria · Calcasieu / Cameron
 
+**Alabama:** Mobile Bay · Dauphin Island · Perdido Pass / Orange Beach
+
 **Florida:** Biscayne (Miami) · Key Largo / Pennekamp · Islamorada · Florida Bay / Flamingo · Marathon · Key West · Boca Grande / Charlotte Harbor · Jupiter / Loxahatchee
 
 **Bahamas:** Andros · Abaco · Grand Bahama · Eleuthera
@@ -115,7 +117,7 @@ There is no nightly rebuild of the gauges. The mailer asks the same `getBriefing
 
 **Azores:** Horta / Faial · São Miguel / Ponta Delgada
 
-Bahamas, Mexico, Seychelles, and the Azores tides are a modeled lunar tide, labeled as such. There is no NOAA gauge on those coasts. Puerto Rico, North Carolina, and South Carolina use live NOAA CO-OPS.
+Bahamas, Mexico, Seychelles, and the Azores tides are a modeled lunar tide, labeled as such. There is no NOAA gauge on those coasts. Alabama, Puerto Rico, North Carolina, and South Carolina use live NOAA CO-OPS.
 
 ## Official sources we cite
 
@@ -137,6 +139,7 @@ Bahamas, Mexico, Seychelles, and the Azores tides are a modeled lunar tide, labe
 | [NPS Padre Island](https://www.nps.gov/pais/planyourvisit/drivingdownisland.htm) | PINS driving / camping |
 | [FWC](https://myfwc.com/fishing/saltwater/recreational/) | Florida bonefish, permit, snook, redfish |
 | [LDWF recreational saltwater](https://www.wlf.louisiana.gov/page/recreational-saltwater-finfish) | Louisiana bag, slot, and flounder season |
+| [ADCNR flounder](https://www.outdooralabama.com/flounder) | Alabama southern flounder: 14 in total length, 5 a day, closed for November |
 | [CONAPESCA](https://www.gob.mx/conapesca) | Mexico recreational license and harvest rules |
 | [DNER Puerto Rico](https://www.drna.pr.gov/) | Puerto Rico recreational license and reserves |
 | [Seychelles Fishing Authority](https://www.sfa.sc/) | Seychelles license and harvest rules |
