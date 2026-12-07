@@ -205,7 +205,6 @@ Search Console had the homepage indexed and `/water/galveston` as discovered, no
 A request with `date` or `activity` in the query sets `alternates.canonical` to that page's path with the query removed. `/morning/[area]/[date]` is indexable, with its own canonical, only from 7 days before today through 14 days after today in America/Chicago. Outside that window the robots tag is `noindex, follow`. `robots.txt` stays the original allow and the four disallows (`/api/`, `/card`, `/enter`, `/book`). It does not disallow morning years. That file is built once, so a year rule goes stale and would block January 1–14 after about December 18. The sitemap keeps the home page, `/newsletter`, the coast hubs, the undated `/morning/<area>` desks, the letter waters, calendar, compare, map, join, method, species, fundamentals, and published Field Letter Saturdays whose URL does not redirect. It does not list a dated morning or a query string. Section 27 still says which newsletter weeks answer 200. That 11-week list is not the sitemap.
 
 **Rule.** Do not put a `?date=` URL, a `?activity=` URL, or a `/morning/<area>/<date>` path in the sitemap. Do not disallow those paths in `robots.txt` either. A noindex morning stays crawlable, because Google has to fetch the page to read `noindex`.
-## 28. A Texas water title is the search (2026-12-07)
 
 ## 29. A Texas water title is the search (2026-12-07)
 
