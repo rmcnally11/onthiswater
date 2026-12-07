@@ -4,9 +4,11 @@ import { register } from "node:module";
 import type { Metadata } from "next";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
-import { farFutureMorningDisallows, morningDateRobots } from "@/lib/morning-index";
+import { morningDateRobots } from "@/lib/morning-index";
 import { sitemapLetterWeeks } from "@/lib/letter-issues";
 import { canonicalPathForQuery, hasDateOrActivityQuery } from "@/lib/seo";
+import { COAST_HUBS } from "@/lib/coast-hubs";
+import { AREAS } from "@/lib/data/areas";
 import { WATER_PAGES } from "@/lib/water-pages";
 
 const root = new URL("../", import.meta.url);
@@ -104,27 +106,25 @@ assert.deepEqual(morningDateRobots("2026-12-21", noon), { index: true, follow: t
 assert.deepEqual(morningDateRobots("2026-12-22", noon), { index: false, follow: true });
 assert.deepEqual(morningDateRobots("2027-06-01", noon), { index: false, follow: true });
 
-const earlyRules = farFutureMorningDisallows(noon);
-assert.equal(earlyRules[0], "/morning/*/2027-");
-assert.equal(earlyRules.includes("/morning/*/2026-"), false);
-const lateRules = farFutureMorningDisallows(new Date("2026-12-25T18:00:00Z"));
-assert.equal(lateRules.includes("/morning/*/2027-"), false);
-assert.equal(lateRules[0], "/morning/*/2028-");
-
 const robotsFile = robots();
 const rules = Array.isArray(robotsFile.rules) ? robotsFile.rules : [robotsFile.rules];
 const disallow = rules[0]?.disallow;
-assert.ok(Array.isArray(disallow));
-assert.deepEqual(disallow.slice(0, 4), ["/api/", "/card", "/enter", "/book"]);
-assert.deepEqual(disallow.slice(4), farFutureMorningDisallows());
+assert.deepEqual(disallow, ["/api/", "/card", "/enter", "/book"]);
+assert.equal(String(robotsFile.sitemap).endsWith("/sitemap.xml"), true);
 
 const urls = sitemap().map((row) => row.url);
 const paths = urls.map((url) => new URL(url).pathname);
 assert.ok(urls.every((url) => !url.includes("?")));
-assert.ok(paths.every((path) => !path.startsWith("/morning")));
-const expected = 4 + WATER_PAGES.length + sitemapLetterWeeks().length;
+assert.ok(paths.every((path) => !/^\/morning\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(path)));
+const expected =
+  9 + COAST_HUBS.length + AREAS.length + WATER_PAGES.length + sitemapLetterWeeks().length;
 assert.equal(paths.length, expected);
+assert.equal(AREAS.length, 43);
+assert.equal(COAST_HUBS.length, 12);
 assert.equal(WATER_PAGES.length, 16);
+assert.equal(paths.includes("/newsletter"), true);
+assert.equal(paths.includes("/morning/galveston"), true);
+assert.equal(paths.includes("/texas"), true);
 
 const llms = read("public/llms.txt");
 assert.match(llms, /conditions instrument for sight-fishing waters/);

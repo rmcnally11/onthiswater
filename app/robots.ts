@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/brand";
-import { farFutureMorningDisallows } from "@/lib/morning-index";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -8,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/card", "/enter", "/book", ...farFutureMorningDisallows()],
+        disallow: ["/api/", "/card", "/enter", "/book"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
