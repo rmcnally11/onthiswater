@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import sitemap from "@/app/sitemap";
+import { COAST_HUBS } from "@/lib/coast-hubs";
+import { AREAS } from "@/lib/data/areas";
 import { WATER_PAGES } from "@/lib/water-pages";
 import { contentLastMod } from "@/lib/archive-paths";
 import { sitemapLetterWeeks } from "@/lib/letter-issues";
@@ -14,21 +16,33 @@ assert.equal(new Set(urls).size, urls.length, "sitemap URLs are unique");
 assert.ok(urls.every((url) => url.startsWith("https://www.onthiswater.com/")));
 assert.ok(urls.every((url) => !url.startsWith("https://onthiswater.com/")));
 assert.ok(urls.every((url) => !url.includes("?")), "sitemap URLs have no query");
-assert.ok(paths.every((path) => !path.startsWith("/morning")), "sitemap has no morning URLs");
+assert.ok(
+  paths.every((path) => !/^\/morning\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(path)),
+  "sitemap has no dated morning URLs",
+);
 
 const expected = new Set<string>([
   "/",
   "/calendar",
+  "/join",
+  "/method",
+  "/species",
+  "/fundamentals",
+  "/newsletter",
   "/compare",
   "/map",
+  ...COAST_HUBS.map((hub) => `/${hub.slug}`),
+  ...AREAS.map((area) => `/morning/${area.id}`),
   ...WATER_PAGES.map((page) => page.path),
   ...sitemapLetterWeeks(now).map((week) => `/newsletter/${week}`),
 ]);
 
+assert.equal(COAST_HUBS.length, 12);
+assert.equal(AREAS.length, 43);
 assert.equal(paths.includes("/morning"), false);
 assert.equal(paths.includes(`/newsletter/${mostRecentSaturday(now)}`), false);
-assert.equal(paths.includes("/join"), false);
-assert.equal(paths.includes("/newsletter"), false);
+assert.equal(paths.includes("/newsletter"), true);
+assert.equal(paths.includes("/join"), true);
 
 for (const path of expected) assert.equal(paths.includes(path), true, path);
 

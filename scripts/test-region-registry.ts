@@ -206,15 +206,24 @@ const paths = sitemap().map((row) => new URL(row.url).pathname);
 const expectedSitemap = new Set<string>([
   "/",
   "/calendar",
+  "/join",
+  "/method",
+  "/species",
+  "/fundamentals",
+  "/newsletter",
   "/compare",
   "/map",
+  ...COAST_HUBS.map((hub) => `/${hub.slug}`),
+  ...AREAS.map((area) => `/morning/${area.id}`),
   ...WATER_PAGES.map((page) => page.path),
   ...sitemapLetterWeeks().map((week) => `/newsletter/${week}`),
 ]);
 assert.equal(paths.length, expectedSitemap.size);
 assert.deepEqual([...paths].sort(), [...expectedSitemap].sort());
-assert.equal(paths.some((path) => path.startsWith("/morning")), false);
+assert.equal(paths.some((path) => /^\/morning\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(path)), false);
 assert.equal(paths.some((path) => path.includes("?")), false);
+assert.equal(AREAS.length, 43);
+assert.equal(COAST_HUBS.length, 12);
 
 const due = desksDue(new Date("2026-10-17T15:00:00Z"), true).map((area) => area.id);
 assert.deepEqual(due, [...REGISTERED_AREA_IDS]);
