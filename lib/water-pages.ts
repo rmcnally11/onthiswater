@@ -11,6 +11,8 @@ export type WaterPage = {
   h1: string;
   kicker: string;
   explainer: string;
+  /** Skip the layout suffix. The title already ends with the brand. */
+  absoluteTitle?: boolean;
 };
 
 type WaterCopy = Omit<WaterPage, "id" | "path">;
@@ -19,7 +21,8 @@ type WaterCopy = Omit<WaterPage, "id" | "path">;
 const WATER_COPY: Record<DeskId, WaterCopy> = {
   galveston: {
     waterName: "Galveston Bay",
-    title: "Galveston Bay — tide, wind, go or wait",
+    title: "Galveston Fishing Report & Conditions | On This Water",
+    absoluteTitle: true,
     description:
       "Live tide and wind on Galveston Bay. The wind often moves more water than the tide table. Go or wait is the morning read.",
     h1: "This morning on Galveston Bay.",

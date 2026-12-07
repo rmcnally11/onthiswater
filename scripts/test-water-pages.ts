@@ -9,6 +9,9 @@ import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
 import { WATER_PAGES, type WaterPage } from "@/lib/water-pages";
+import { waterPageFaq } from "@/lib/water-faq";
+import { faqJsonLd } from "@/lib/seo";
+import { WaterFaq } from "../components/water-faq.tsx";
 
 const root = new URL("../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
@@ -67,7 +70,9 @@ assert.deepEqual(
   DESKS.map((desk) => desk.areaId),
 );
 
-const titles = WATER_PAGES.map((page) => `${page.title}${DESK_TITLE_SUFFIX}`);
+const titles = WATER_PAGES.map((page) =>
+  page.absoluteTitle ? page.title : `${page.title}${DESK_TITLE_SUFFIX}`,
+);
 assert.equal(new Set(titles).size, titles.length, "titles are unique");
 for (const title of titles) {
   assert.ok(title.length <= 60, `${title.length} ${title}`);
@@ -80,11 +85,20 @@ for (const page of WATER_PAGES) {
   assert.ok(area, page.id);
   assert.equal(page.path, `/water/${page.id}`);
   assert.equal(paths.includes(page.path), true, page.path);
-  assert.match(page.title, /^.+ — tide, wind, go or wait$/);
-  assert.equal(page.title.includes("On This Water"), false, page.title);
+  if (page.absoluteTitle) {
+    assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water", page.id);
+    assert.equal(page.id, "galveston");
+    assert.ok(page.title.length <= 60, page.title);
+  } else {
+    assert.match(page.title, /^.+ — tide, wind, go or wait$/);
+    assert.equal(page.title.includes("On This Water"), false, page.title);
+    assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
+  }
   assert.equal(page.title.includes(page.id), false, page.id);
   assert.notEqual(page.title, deskTitle(area), page.id);
-  assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
+  if (!page.absoluteTitle) {
+    assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
+  }
 
   const copy = visible(page);
   assert.doesNotMatch(copy, scoreDigits, page.id);
@@ -113,5 +127,47 @@ for (const page of WATER_PAGES) {
 assert.doesNotMatch(pageSource, scoreDigits);
 assert.doesNotMatch(pageSource, scoreWord);
 assert.doesNotMatch(read("lib/water-pages.ts"), scoreWord);
+assert.match(pageSource, /absoluteTitle: page.absoluteTitle/);
+assert.match(pageSource, /waterPageFaq/);
+assert.match(pageSource, /faqJsonLd/);
+assert.match(pageSource, /<WaterFaq /);
+
+const texasIds = WATER_PAGES.filter((page) => AREA_BY_ID[page.id]?.theater === "texas").map(
+  (page) => page.id,
+);
+assert.deepEqual(texasIds, ["galveston"]);
+
+for (const page of WATER_PAGES) {
+  const faq = waterPageFaq(page.id);
+  if (page.id !== "galveston") {
+    assert.equal(faq, null, page.id);
+    continue;
+  }
+  assert.ok(faq);
+  assert.ok(faq.length >= 3 && faq.length <= 4, String(faq.length));
+  const html = renderToStaticMarkup(createElement(WaterFaq, { items: faq }));
+  const ld = JSON.stringify(faqJsonLd(faq));
+  for (const item of faq) {
+    assert.equal(html.includes(item.question), true, item.question);
+    assert.equal(html.includes(item.answer), true, item.answer);
+    assert.equal(ld.includes(item.question), true, item.question);
+    assert.equal(ld.includes(item.answer), true, item.answer);
+  }
+  const copy = faq.map((item) => `${item.question}\n${item.answer}`).join("\n");
+  assert.doesNotMatch(copy, scoreWord);
+  assert.doesNotMatch(copy, /honey/i);
+  assert.doesNotMatch(copy, /rollover/i);
+  assert.doesNotMatch(copy, /\bjacks?\b/i);
+  assert.match(copy, /not a bite/);
+  assert.match(copy, /five minutes/);
+  assert.match(copy, /NOAA/);
+  assert.match(copy, /Wind/);
+  assert.match(copy, /tide/);
+  assert.match(copy, /moon/i);
+  assert.match(copy, /sky/i);
+}
+
+assert.doesNotMatch(read("lib/water-faq.ts"), scoreWord);
+assert.doesNotMatch(read("components/water-faq.tsx"), scoreWord);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);

@@ -4,13 +4,15 @@ import { MorningCard } from "@/app/(cards)/card/page";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
 import { HouseCardFrame } from "@/components/house-frame";
 import { JsonLd } from "@/components/json-ld";
+import { WaterFaq } from "@/components/water-faq";
 import { Waterline } from "@/components/viz/waterline";
 import { getMorningSnapshot } from "@/lib/briefing";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
 import { withFetchRevalidate } from "@/lib/external-fetch";
 import { CHARCOAL } from "@/lib/house";
-import { breadcrumbJsonLd, ogImageForArea, pageMeta } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo";
+import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
 
 // Five minutes, the same window as the stored gauge. This document does not
@@ -44,6 +46,7 @@ export async function generateMetadata({
     path: page.path,
     image: ogImageForArea(page.id),
     imageAlt: `${page.waterName} tide`,
+    absoluteTitle: page.absoluteTitle,
   });
 }
 
@@ -94,6 +97,7 @@ export default async function WaterLandingPage({
   ) : (
     quietCard(page.waterName)
   );
+  const faq = waterPageFaq(page.id);
 
   return (
     <div className="space-y-8">
@@ -104,6 +108,7 @@ export default async function WaterLandingPage({
           { name: page.waterName, path: page.path },
         ])}
       />
+      {faq ? <JsonLd data={faqJsonLd(faq)} /> : null}
       <div className="mx-auto max-w-3xl">
         <p className="kicker text-[color:var(--copper)]">{page.kicker}</p>
         <h1 className="page-title mt-3 text-[color:var(--cream)]">{page.h1}</h1>
@@ -112,6 +117,7 @@ export default async function WaterLandingPage({
       <div className="overflow-x-auto">{card}</div>
       <div className="mx-auto max-w-3xl space-y-8">
         <p className="max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]">{page.explainer}</p>
+        {faq ? <WaterFaq items={faq} /> : null}
         <AlmanacSubscribe placement="water-page" />
       </div>
     </div>

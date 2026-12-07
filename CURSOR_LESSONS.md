@@ -205,3 +205,12 @@ Search Console had the homepage indexed and `/water/galveston` as discovered, no
 A request with `date` or `activity` in the query sets `alternates.canonical` to that page's path with the query removed. `/morning/[area]/[date]` is indexable, with its own canonical, only from 7 days before today through 14 days after today in America/Chicago. Outside that window the robots tag is `noindex, follow`. `robots.txt` stays the original allow and the four disallows (`/api/`, `/card`, `/enter`, `/book`). It does not disallow morning years. That file is built once, so a year rule goes stale and would block January 1–14 after about December 18. The sitemap keeps the home page, `/newsletter`, the coast hubs, the undated `/morning/<area>` desks, the letter waters, calendar, compare, map, join, method, species, fundamentals, and published Field Letter Saturdays whose URL does not redirect. It does not list a dated morning or a query string. Section 27 still says which newsletter weeks answer 200. That 11-week list is not the sitemap.
 
 **Rule.** Do not put a `?date=` URL, a `?activity=` URL, or a `/morning/<area>/<date>` path in the sitemap. Do not disallow those paths in `robots.txt` either. A noindex morning stays crawlable, because Google has to fetch the page to read `noindex`.
+
+## 29. A Texas water title is the search (2026-12-07)
+
+The Galveston letter water title is `Galveston Fishing Report & Conditions | On This Water`, set absolute so the layout suffix is not added again. The visible questions on that page and the FAQPage JSON-LD are the same strings. They name wind, tide, sky, and the moon, and that the page updates about every five minutes. They do not name a spot, a score, or a bite.
+
+Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not `/water` pages. Only Galveston is a Texas letter water.
+
+**Rule.** A Texas `/water` title uses that pattern and `absoluteTitle`. The FAQ copy and the JSON-LD come from one list. Do not add a score, a honey hole, Rollover Pass, or a jack to it.
+
