@@ -90,7 +90,9 @@ assert.doesNotMatch(robots, /siteOrigin/);
 assert.doesNotMatch(robots, /https:\/\/onthiswater\.com/);
 
 const sitemap = readFileSync(path.join(root, "app/sitemap.ts"), "utf8");
-assert.match(sitemap, /morning\/\$\{area/);
+assert.match(sitemap, /newsletter\/\$\{saturday\}/);
+assert.match(sitemap, /\/morning\/\$\{area\.id\}/);
+assert.doesNotMatch(sitemap, /\/morning\/\$\{area\.id\}\//);
 assert.match(sitemap, /SITE_URL/);
 assert.match(sitemap, /contentLastMod/);
 assert.doesNotMatch(sitemap, /vercel\.app/);

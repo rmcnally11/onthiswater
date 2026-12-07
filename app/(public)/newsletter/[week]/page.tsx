@@ -7,7 +7,8 @@ import { letterWeekMeta } from "@/lib/letter-copy";
 import { getNewsletter, letterWeekId, loadLetterTomorrows, withCoastWaters } from "@/lib/newsletter";
 import { indexableLetterArchives } from "@/lib/archive-paths";
 import { letterArticleJsonLd, letterBreadcrumbJsonLd, pageMeta } from "@/lib/seo";
-import { isPastYmd, isYmd, ymdInZone } from "@/lib/time";
+import { isRealLetterIssue } from "@/lib/letter-issues";
+import { isPastYmd, isYmd } from "@/lib/time";
 
 // Dynamic segments otherwise render per request and send `private, no-store`.
 // A passed Saturday is cached 30 days. This week's URL is redirected to /newsletter.
@@ -17,39 +18,6 @@ export const dynamic = "error";
 
 function pastIssue(week: string) {
   return isYmd(week) && isPastYmd(week, letterWeekId());
-}
-
-/** Civil weekday of a real YYYY-MM-DD. Invalid dates (Feb 31) are not a weekday. */
-function saturdayYmd(week: string) {
-  if (!isYmd(week)) return false;
-  const [year, month, day] = week.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day &&
-    date.getUTCDay() === 6
-  );
-}
-
-/**
- * First public Field Letter. The week route shipped 2026-08-24; that
- * Monday's issue is the Saturday of August 17–23. 2026-08-15 was not
- * a published issue.
- */
-const FIRST_PUBLISHED_LETTER = "2026-08-22";
-
-/**
- * A Saturday from the first published Field Letter through today in
- * America/Chicago. This week's Saturday is included; proxy.ts still
- * redirects that URL to /newsletter. The 11-week sitemap is a shorter
- * list and is not this check. Junk, other weekdays, earlier dates, and
- * future dates are not issues.
- */
-function isRealLetterIssue(week: string) {
-  if (!saturdayYmd(week)) return false;
-  if (week < FIRST_PUBLISHED_LETTER) return false;
-  return week <= ymdInZone(new Date(), "America/Chicago");
 }
 
 export function generateStaticParams() {

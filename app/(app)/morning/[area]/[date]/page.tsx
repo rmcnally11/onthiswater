@@ -7,6 +7,7 @@ import { deskTitle } from "@/lib/desk-title";
 import { withFetchRevalidate, withHistoricalFetches } from "@/lib/external-fetch";
 import { morningLine } from "@/lib/morning";
 import { indexableMorningArchives } from "@/lib/archive-paths";
+import { morningDateRobots } from "@/lib/morning-index";
 import { ogImageForArea, pageMeta } from "@/lib/seo";
 import { formatYmdLong, isPastYmd, ymdInZone } from "@/lib/time";
 
@@ -42,12 +43,14 @@ export async function generateMetadata({
   const path = `/morning/${area.id}/${date}`;
   const when = formatYmdLong(date, area.timezone);
   const title = deskTitle(area, when);
+  const robots = morningDateRobots(date);
   const fallback = pageMeta({
     title,
     description: `This morning on ${area.shortName}, ${when}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
     path,
     image: ogImageForArea(area.id),
     imageAlt: `${area.name} tide`,
+    robots,
   });
   if (!pastMorning(area.id, date)) {
     return withFetchRevalidate(300, async () => {
@@ -59,6 +62,7 @@ export async function generateMetadata({
           path,
           image: ogImageForArea(area.id),
           imageAlt: `${area.name} tide`,
+          robots,
         });
       } catch {
         return fallback;
@@ -74,6 +78,7 @@ export async function generateMetadata({
         path,
         image: ogImageForArea(area.id),
         imageAlt: `${area.name} tide`,
+        robots,
       });
     } catch {
       return fallback;

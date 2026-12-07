@@ -18,6 +18,7 @@ import {
   faqJsonLd,
   HOME_DESCRIPTION,
   HOME_TITLE,
+  hasDateOrActivityQuery,
   ogImageForArea,
   organizationJsonLd,
   pageMeta,
@@ -62,16 +63,18 @@ function homeQueryTitle(area: Area, date: string | null) {
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ area?: string; date?: string }>;
+  searchParams: Promise<{ area?: string; date?: string; activity?: string }>;
 }): Promise<Metadata> {
   const q = await searchParams;
   const area = q.area ? AREA_BY_ID[q.area] : null;
   const date = parseBriefDate(q.date);
+  // ?date= and ?activity= are this same page. The canonical stays on /.
+  const path = hasDateOrActivityQuery(q) ? "/" : area ? `/morning/${area.id}` : "/";
   if (area && date) {
     return pageMeta({
       title: homeQueryTitle(area, date),
       description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
-      path: `/morning/${area.id}/${date}`,
+      path,
       image: ogImageForArea(area.id),
       imageAlt: `${area.shortName} tide`,
     });
@@ -80,7 +83,7 @@ export async function generateMetadata({
     return pageMeta({
       title: homeQueryTitle(area, null),
       description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
-      path: `/morning/${area.id}`,
+      path,
       image: ogImageForArea(area.id),
       imageAlt: `${area.shortName} tide`,
     });

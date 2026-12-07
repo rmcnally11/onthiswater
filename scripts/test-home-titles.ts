@@ -158,7 +158,7 @@ for (const area of AREAS) {
   assert.equal(undatedMeta.openGraph?.description, blurb, area.id);
   assert.equal(datedMeta.openGraph?.description, blurb, area.id);
   assert.equal(undatedMeta.alternates?.canonical, `${SITE}/morning/${area.id}`, area.id);
-  assert.equal(datedMeta.alternates?.canonical, `${SITE}/morning/${area.id}/${YMD}`, area.id);
+  assert.equal(datedMeta.alternates?.canonical, `${SITE}/`, area.id);
   assert.equal(imageUrl(undatedMeta), `/api/og/tide?area=${area.id}`, area.id);
   assert.equal(imageUrl(datedMeta), `/api/og/tide?area=${area.id}`, area.id);
   assert.equal(imageAlt(undatedMeta), `${area.shortName} tide`, area.id);

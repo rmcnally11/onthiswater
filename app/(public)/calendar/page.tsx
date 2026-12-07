@@ -8,22 +8,26 @@ import { Waterline } from "@/components/viz/waterline";
 import { readWaterPref, resolveDeskForTheater } from "@/lib/prefs";
 import { tideGauge } from "@/lib/data/tide-gauges";
 import { AREA_BY_ID } from "@/lib/data/areas";
-import { ogImageForArea, pageMeta } from "@/lib/seo";
+import { canonicalPathForQuery, ogImageForArea, pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ area?: string }>;
+  searchParams: Promise<{ area?: string; date?: string; activity?: string }>;
 }): Promise<Metadata> {
   const q = await searchParams;
   const area = q.area ? AREA_BY_ID[q.area] : null;
   const name = area?.shortName ?? "this water";
+  const path = canonicalPathForQuery(
+    area ? `/calendar?area=${area.id}&theater=${area.theater}` : "/calendar",
+    q,
+  );
   return pageMeta({
     title: `Best dry days on ${name}`,
     description: `Two months of 1–10 scores for ${area?.name ?? "your water"}. Rain and thunderstorms tax the score. A soaker cannot win the ribbon.`,
-    path: area ? `/calendar?area=${area.id}&theater=${area.theater}` : "/calendar",
+    path,
     image: ogImageForArea(area?.id ?? "galveston"),
     imageAlt: `${name} calendar`,
   });

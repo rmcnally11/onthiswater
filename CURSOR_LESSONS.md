@@ -197,3 +197,11 @@ In the href, `&` is `&`.
 A real published week is a permalink. The sitemap window is not the 404 window.
 
 `LETTER_ARCHIVE_WEEKS` is 11. That list is what the sitemap emits. `/newsletter/[week]` answers 200 for every Saturday from the first public issue, `/newsletter/2026-08-22` (week of August 17–23; the route shipped 2026-08-24), through today in America/Chicago. `/newsletter/2026-09-12` and `/newsletter/2026-09-05` 404d after they aged out of those 11 weeks. They are still issues. `/newsletter/2026-08-15` was never an issue. Junk, other weekdays, and future dates stay 404. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
+
+## 28. A dated query is not a second page (2026-12-07)
+
+Search Console had the homepage indexed and `/water/galveston` as discovered, not indexed. The sitemap was handing Google hundreds of dated `/morning/[area]/[date]` URLs, and homepage `?date=` / `?activity=` URLs were their own crawl targets.
+
+A request with `date` or `activity` in the query sets `alternates.canonical` to that page's path with the query removed. `/morning/[area]/[date]` is indexable, with its own canonical, only from 7 days before today through 14 days after today in America/Chicago. Outside that window the robots tag is `noindex, follow`. `robots.txt` stays the original allow and the four disallows (`/api/`, `/card`, `/enter`, `/book`). It does not disallow morning years. That file is built once, so a year rule goes stale and would block January 1–14 after about December 18. The sitemap keeps the home page, `/newsletter`, the coast hubs, the undated `/morning/<area>` desks, the letter waters, calendar, compare, map, join, method, species, fundamentals, and published Field Letter Saturdays whose URL does not redirect. It does not list a dated morning or a query string. Section 27 still says which newsletter weeks answer 200. That 11-week list is not the sitemap.
+
+**Rule.** Do not put a `?date=` URL, a `?activity=` URL, or a `/morning/<area>/<date>` path in the sitemap. Do not disallow those paths in `robots.txt` either. A noindex morning stays crawlable, because Google has to fetch the page to read `noindex`.

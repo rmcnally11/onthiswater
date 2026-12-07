@@ -111,6 +111,9 @@ jobs:
       - name: test:sitemap
         run: npm run test:sitemap
 
+      - name: test:seo-crawl
+        run: node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-seo-crawl.ts
+
       - name: test:water-pages
         run: npm run test:water-pages
 

@@ -33,6 +33,7 @@ import { calendarDigestText, morningDigestHtml, morningDigestText } from "@/lib/
 import { daysUntilRollover, regsStamp } from "@/lib/regs";
 import { salinityCoast } from "@/lib/salinity";
 import { timezoneForTheater } from "@/lib/time";
+import { sitemapLetterWeeks } from "@/lib/letter-issues";
 import { WATER_PAGES } from "@/lib/water-pages";
 import type { Briefing, Conditions } from "@/lib/types";
 
@@ -202,10 +203,27 @@ for (const hub of COAST_HUBS) {
 }
 
 const paths = sitemap().map((row) => new URL(row.url).pathname);
-assert.equal(paths.length, 693);
-for (const hub of HUBS) assert.equal(paths.includes(`/${hub.slug}`), true, hub.slug);
-for (const areaId of REGISTERED_AREA_IDS) assert.equal(paths.includes(`/morning/${areaId}`), true, areaId);
-for (const waterId of WATER_IDS) assert.equal(paths.includes(`/water/${waterId}`), true, waterId);
+const expectedSitemap = new Set<string>([
+  "/",
+  "/calendar",
+  "/join",
+  "/method",
+  "/species",
+  "/fundamentals",
+  "/newsletter",
+  "/compare",
+  "/map",
+  ...COAST_HUBS.map((hub) => `/${hub.slug}`),
+  ...AREAS.map((area) => `/morning/${area.id}`),
+  ...WATER_PAGES.map((page) => page.path),
+  ...sitemapLetterWeeks().map((week) => `/newsletter/${week}`),
+]);
+assert.equal(paths.length, expectedSitemap.size);
+assert.deepEqual([...paths].sort(), [...expectedSitemap].sort());
+assert.equal(paths.some((path) => /^\/morning\/[^/]+\/\d{4}-\d{2}-\d{2}$/.test(path)), false);
+assert.equal(paths.some((path) => path.includes("?")), false);
+assert.equal(AREAS.length, 43);
+assert.equal(COAST_HUBS.length, 12);
 
 const due = desksDue(new Date("2026-10-17T15:00:00Z"), true).map((area) => area.id);
 assert.deepEqual(due, [...REGISTERED_AREA_IDS]);
