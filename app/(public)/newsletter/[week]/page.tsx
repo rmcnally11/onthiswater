@@ -33,17 +33,23 @@ function saturdayYmd(week: string) {
 }
 
 /**
- * Saturdays from the oldest archived issue through today. This week's
- * Saturday is included; proxy.ts still redirects that URL to /newsletter.
- * Junk, other weekdays, earlier dates, and future dates are not issues.
+ * First public Field Letter. The week route shipped 2026-08-24; that
+ * Monday's issue is the Saturday of August 17–23. 2026-08-15 was not
+ * a published issue.
+ */
+const FIRST_PUBLISHED_LETTER = "2026-08-22";
+
+/**
+ * A Saturday from the first published Field Letter through today in
+ * America/Chicago. This week's Saturday is included; proxy.ts still
+ * redirects that URL to /newsletter. The 11-week sitemap is a shorter
+ * list and is not this check. Junk, other weekdays, earlier dates, and
+ * future dates are not issues.
  */
 function isRealLetterIssue(week: string) {
   if (!saturdayYmd(week)) return false;
-  const now = new Date();
-  const archives = indexableLetterArchives(now);
-  const first = archives[archives.length - 1];
-  if (!first || week < first) return false;
-  return week <= ymdInZone(now, "America/Chicago");
+  if (week < FIRST_PUBLISHED_LETTER) return false;
+  return week <= ymdInZone(new Date(), "America/Chicago");
 }
 
 export function generateStaticParams() {

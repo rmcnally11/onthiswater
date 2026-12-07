@@ -102,7 +102,7 @@ The Saturday letter linked each desk to `/?area=<desk>&theater=<coast>`. The hom
 
 Dynamic routes must 404 on slugs that aren't real content; never 200 + index on junk.
 
-`/newsletter/not-a-week` and `/newsletter/2019-03-05` answered HTTP 200 with `robots: index, follow`. The 2019 date also emitted Article JSON-LD claiming that day was published. Each of those requests ran the letter function for about 8 seconds. `app/(public)/newsletter/[week]/page.tsx` calls `notFound()` from `generateMetadata` and the page unless the slug is a Saturday from the oldest `indexableLetterArchives()` date through today. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
+`/newsletter/not-a-week` and `/newsletter/2019-03-05` answered HTTP 200 with `robots: index, follow`. The 2019 date also emitted Article JSON-LD claiming that day was published. Each of those requests ran the letter function for about 8 seconds. `app/(public)/newsletter/[week]/page.tsx` calls `notFound()` from `generateMetadata` and the page unless the slug is a real Saturday. This week's Saturday still redirects to `/newsletter` in `proxy.ts`. The sitemap window is not that floor. See section 27.
 
 ## 13. Personalized dynamic pages still cache upstream fetches; never chain independent awaits (2026-11-28)
 
@@ -191,3 +191,9 @@ In the href, `&` is `&`.
 ## 26. Alabama is a public coast (2026-12-06)
 
 2026-12-06: Alabama is a public coast: hub `/alabama`, letter desk Mobile Bay at `/water/mobile-bay`, an ADCNR stamp, and real month lines. Section 25 described the hidden row.
+
+## 27. A published week is a permalink (2026-12-07)
+
+A real published week is a permalink. The sitemap window is not the 404 window.
+
+`LETTER_ARCHIVE_WEEKS` is 11. That list is what the sitemap emits. `/newsletter/[week]` answers 200 for every Saturday from the first public issue, `/newsletter/2026-08-22` (week of August 17–23; the route shipped 2026-08-24), through today in America/Chicago. `/newsletter/2026-09-12` and `/newsletter/2026-09-05` 404d after they aged out of those 11 weeks. They are still issues. `/newsletter/2026-08-15` was never an issue. Junk, other weekdays, and future dates stay 404. This week's Saturday still redirects to `/newsletter` in `proxy.ts`.
