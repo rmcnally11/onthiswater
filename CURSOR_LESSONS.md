@@ -207,6 +207,8 @@ A request with `date` or `activity` in the query sets `alternates.canonical` to 
 **Rule.** Do not put a `?date=` URL, a `?activity=` URL, or a `/morning/<area>/<date>` path in the sitemap. Do not disallow those paths in `robots.txt` either. A noindex morning stays crawlable, because Google has to fetch the page to read `noindex`.
 ## 28. A Texas water title is the search (2026-12-07)
 
+## 29. A Texas water title is the search (2026-12-07)
+
 The Galveston letter water title is `Galveston Fishing Report & Conditions | On This Water`, set absolute so the layout suffix is not added again. The visible questions on that page and the FAQPage JSON-LD are the same strings. They name wind, tide, sky, and the moon, and that the page updates about every five minutes. They do not name a spot, a score, or a bite.
 
 Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not `/water` pages. Only Galveston is a Texas letter water.
