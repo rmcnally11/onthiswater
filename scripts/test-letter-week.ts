@@ -122,40 +122,64 @@ const first = archives[archives.length - 1];
 assert.ok(valid);
 assert.ok(first);
 const friday = addDaysYmd(valid, -1);
-const beforeLaunch = addDaysYmd(first, -7);
 const future = addDaysYmd(mostRecentSaturday(), 7);
 const current = mostRecentSaturday();
 
-assert.equal(generateStaticParams().some((row) => row.week === valid), true);
-assert.equal(archives.includes(current), false, "this week stays off the sitemap");
+// First public permalink. The week route shipped 2026-08-24; that issue is
+// the Saturday of August 17–23. The Saturday before it was never published.
+const firstPublished = "2026-08-22";
+const beforePublished = "2026-08-15";
+// Search Console 404s from 2026-12-06, plus the oldest week still in the
+// 11-week sitemap. These stay issues after they leave that list.
+const permalinks = ["2026-09-19", "2026-09-12", "2026-09-05", firstPublished];
 
-const missing = ["not-a-week", "2019-03-05", friday, "2026-11-27", beforeLaunch, future];
+assert.equal(generateStaticParams().some((row) => row.week === valid), true);
+assert.deepEqual(
+  generateStaticParams().map((row) => row.week),
+  archives,
+  "static params stay the sitemap window",
+);
+assert.equal(archives.includes(current), false, "this week stays off the sitemap");
+assert.equal(archives.includes("2026-09-12"), false, "Sep 12 has left the sitemap");
+assert.equal(archives.includes("2026-09-05"), false, "Sep 5 has left the sitemap");
+assert.equal(archives.includes(firstPublished), false, "Aug 22 stays off the sitemap");
+
+const missing = ["not-a-week", "2019-03-05", friday, "2026-11-27", beforePublished, future];
 for (const week of missing) {
   await expectNotFound(() => generateMetadata(params(week)));
   await expectNotFound(() => WeekLetterPage(params(week)));
 }
 
-for (const week of archives) {
+async function expectIssue(week: string) {
   const meta = await generateMetadata(params(week));
   assert.equal(meta.title, `Saturday ${week}`);
   assert.deepEqual(meta.robots, { index: true, follow: true });
   assert.match(String(meta.alternates?.canonical), new RegExp(`/newsletter/${week}$`));
 }
 
+for (const week of archives) await expectIssue(week);
+for (const week of permalinks) await expectIssue(week);
+
 const currentMeta = await generateMetadata(params(current));
 assert.equal(currentMeta.title, `Saturday ${current}`);
 assert.deepEqual(currentMeta.robots, { index: true, follow: true });
 
 installLetterCache();
-const rendered: unknown = await WeekLetterPage(params(valid));
-let issue: { weekId?: string; frozen?: boolean } | undefined;
-let weekPath: boolean | undefined;
-walk(rendered, (props) => {
-  if (props.issue?.weekId) issue = props.issue;
-  if (typeof props.weekPath === "boolean") weekPath = props.weekPath;
-});
-assert.equal(issue?.weekId, valid);
-assert.equal(issue?.frozen, true);
-assert.equal(weekPath, true);
 
-console.log(`ok letter week ${valid} (${archives.length} archived)`);
+async function expectRendered(week: string) {
+  const rendered: unknown = await WeekLetterPage(params(week));
+  let issue: { weekId?: string; frozen?: boolean } | undefined;
+  let weekPath: boolean | undefined;
+  walk(rendered, (props) => {
+    if (props.issue?.weekId) issue = props.issue;
+    if (typeof props.weekPath === "boolean") weekPath = props.weekPath;
+  });
+  assert.equal(issue?.weekId, week);
+  assert.equal(issue?.frozen, true);
+  assert.equal(weekPath, true);
+}
+
+await expectRendered(valid);
+for (const week of permalinks) await expectRendered(week);
+
+console.log(`ok letter week ${valid} (${archives.length} archived, ${permalinks.length} permalinks)`);
