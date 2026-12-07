@@ -22,6 +22,26 @@ export function canonicalUrl(path: string) {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+/** `?date=` or `?activity=` is the same document as the path. An empty value still counts. */
+export function hasDateOrActivityQuery(query: {
+  date?: string | string[];
+  activity?: string | string[];
+}) {
+  const present = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value.length > 0 : value !== undefined;
+  return present(query.date) || present(query.activity);
+}
+
+/** Drop the query when a dated or activity variant is on the URL. Other queries stay. */
+export function canonicalPathForQuery(
+  path: string,
+  query: { date?: string | string[]; activity?: string | string[] },
+) {
+  if (!hasDateOrActivityQuery(query)) return path;
+  const base = path.split("?")[0] || "/";
+  return base.startsWith("/") ? base : `/${base}`;
+}
+
 export function pageMeta(opts: {
   title: string;
   description: string;
@@ -30,6 +50,7 @@ export function pageMeta(opts: {
   imageAlt?: string;
   absoluteTitle?: boolean;
   index?: boolean;
+  robots?: { index: boolean; follow: boolean };
 }): Metadata {
   const url = canonicalUrl(opts.path);
   const image = opts.image ?? DEFAULT_OG_IMAGE;
@@ -40,7 +61,9 @@ export function pageMeta(opts: {
     title,
     description: opts.description,
     alternates: { canonical: url },
-    robots: opts.index === false ? { index: false, follow: false } : { index: true, follow: true },
+    robots:
+      opts.robots ??
+      (opts.index === false ? { index: false, follow: false } : { index: true, follow: true }),
     openGraph: {
       title: opts.title,
       description: opts.description,
