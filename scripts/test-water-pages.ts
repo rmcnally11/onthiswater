@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import sitemap from "@/app/sitemap";
 import { AlmanacSubscribe, almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
 import { AREA_BY_ID } from "@/lib/data/areas";
-import { DESK_TITLE_SUFFIX, deskTitle } from "@/lib/desk-title";
+import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
 import { WATER_PAGES, type WaterPage } from "@/lib/water-pages";
@@ -70,13 +70,8 @@ assert.deepEqual(
   DESKS.map((desk) => desk.areaId),
 );
 
-const titles = WATER_PAGES.map((page) =>
-  page.absoluteTitle ? page.title : `${page.title}${DESK_TITLE_SUFFIX}`,
-);
+const titles = WATER_PAGES.map((page) => page.title);
 assert.equal(new Set(titles).size, titles.length, "titles are unique");
-for (const title of titles) {
-  assert.ok(title.length <= 60, `${title.length} ${title}`);
-}
 
 const paths = sitemap().map((row) => new URL(row.url).pathname);
 
@@ -85,20 +80,15 @@ for (const page of WATER_PAGES) {
   assert.ok(area, page.id);
   assert.equal(page.path, `/water/${page.id}`);
   assert.equal(paths.includes(page.path), true, page.path);
-  if (page.absoluteTitle) {
-    assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water", page.id);
-    assert.equal(page.id, "galveston");
-    assert.ok(page.title.length <= 60, page.title);
-  } else {
-    assert.match(page.title, /^.+ — tide, wind, go or wait$/);
-    assert.equal(page.title.includes("On This Water"), false, page.title);
-    assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
+  assert.equal(page.absoluteTitle, true, page.id);
+  assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
+  assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);
+  assert.ok(page.title.length <= 60, `${page.title.length} ${page.title}`);
+  if (page.id === "galveston") {
+    assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water");
   }
   assert.equal(page.title.includes(page.id), false, page.id);
   assert.notEqual(page.title, deskTitle(area), page.id);
-  if (!page.absoluteTitle) {
-    assert.ok(`${page.title}${DESK_TITLE_SUFFIX}`.length <= 60, page.id);
-  }
 
   const copy = visible(page);
   assert.doesNotMatch(copy, scoreDigits, page.id);
