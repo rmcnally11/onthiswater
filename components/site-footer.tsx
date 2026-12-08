@@ -48,6 +48,17 @@ export function SiteFooter() {
         . Tide and wind live here.
       </p>
       <p className="mt-3 text-xs text-[color:var(--cream)]/75">
+        <a
+          href="https://the-good-pirates-almanac.myshopify.com/collections/all?utm_source=onthiswater&utm_medium=site&utm_campaign=shop&utm_content=footer"
+          rel="nofollow noopener"
+          target="_blank"
+          className="font-medium text-[color:var(--copper)] underline decoration-[color:var(--copper)]/40 underline-offset-2"
+        >
+          The Almanac shop
+        </a>
+        : caps, shirts and a few things for the dock.
+      </p>
+      <p className="mt-3 text-xs text-[color:var(--cream)]/75">
         {legend}{" "}
         Verify TPWD, FWC, Bahamas, FKNMS, and NPS rules before you fish. Your book is yours, on this
         phone.
