@@ -214,3 +214,4 @@ Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not
 
 **Rule.** A Texas `/water` title uses that pattern and `absoluteTitle`. The FAQ copy and the JSON-LD come from one list. Do not add a score, a honey hole, Rollover Pass, or a jack to it.
 
+2026-12-08: /water titles follow the #86 "<Place> Fishing Report & Conditions" pattern, and descriptions and H1s keep the go-or-wait read.
