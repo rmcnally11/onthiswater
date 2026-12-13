@@ -27,7 +27,9 @@ export async function resolve(specifier, context, nextResolve) {
 `;
 await register(`data:text/javascript,${encodeURIComponent(nextResolver)}`);
 
-const { generateMetadata, homeQueryKeepsShortTitle } = await import("../app/(public)/page.tsx");
+const { generateMetadata, homeQueryKeepsShortTitle, areaQueryDescription } = await import(
+  "../app/(public)/page.tsx"
+);
 
 const YMD = "2026-09-30";
 const ISO = /\d{4}-\d{2}-\d{2}/;
@@ -66,10 +68,6 @@ function oldUndated(area: Area) {
 
 function oldDated(area: Area) {
   return `${area.shortName}, ${YMD} — tide and wind`;
-}
-
-function description(area: Area) {
-  return `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`;
 }
 
 const bare = await metaFor();
@@ -152,11 +150,12 @@ for (const area of AREAS) {
     assert.doesNotMatch(undated, ISO, area.id);
   }
 
-  const blurb = description(area);
-  assert.equal(undatedMeta.description, blurb, area.id);
-  assert.equal(datedMeta.description, blurb, area.id);
-  assert.equal(undatedMeta.openGraph?.description, blurb, area.id);
-  assert.equal(datedMeta.openGraph?.description, blurb, area.id);
+  const undatedBlurb = areaQueryDescription(area, null);
+  const datedBlurb = areaQueryDescription(area, YMD);
+  assert.equal(undatedMeta.description, undatedBlurb, area.id);
+  assert.equal(datedMeta.description, datedBlurb, area.id);
+  assert.equal(undatedMeta.openGraph?.description, undatedBlurb, area.id);
+  assert.equal(datedMeta.openGraph?.description, datedBlurb, area.id);
   assert.equal(undatedMeta.alternates?.canonical, `${SITE}/morning/${area.id}`, area.id);
   assert.equal(datedMeta.alternates?.canonical, `${SITE}/`, area.id);
   assert.equal(imageUrl(undatedMeta), `/api/og/tide?area=${area.id}`, area.id);
@@ -167,8 +166,8 @@ for (const area of AREAS) {
   assert.equal(datedMeta.openGraph?.title, dated, area.id);
   assert.equal(undatedMeta.twitter?.title, undated, area.id);
   assert.equal(datedMeta.twitter?.title, dated, area.id);
-  assert.equal(undatedMeta.twitter?.description, blurb, area.id);
-  assert.equal(datedMeta.twitter?.description, blurb, area.id);
+  assert.equal(undatedMeta.twitter?.description, undatedBlurb, area.id);
+  assert.equal(datedMeta.twitter?.description, datedBlurb, area.id);
   if (ISO.test(dated)) isoDated.push(area.id);
 }
 

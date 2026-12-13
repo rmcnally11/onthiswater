@@ -220,3 +220,4 @@ Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not
 
 2026-12-08: The shop appears only as one footer line, never in titles, H1s, the FAQ, JSON-LD, water cards, card images or the header.
 
+2026-12-10: Area-view meta descriptions name tides in the searcher's words and say 'modeled' where there is no NOAA gauge (13 of 43 waters).

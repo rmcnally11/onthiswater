@@ -23,6 +23,7 @@
     "test:join-ref": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-join-ref.ts",
     "test:signup-attribution": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-signup-attribution.ts",
     "test:header-cta": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-header-cta.ts",
+    "test:area-description": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-area-description.ts",
     "test:og-tide": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-og-tide.ts",
     "test:time": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-time-format.ts",
     "test:decode": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-safe-decode.ts",

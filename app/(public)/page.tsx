@@ -60,6 +60,18 @@ function homeQueryTitle(area: Area, date: string | null) {
   return `${place}, ${when} — tide and wind`;
 }
 
+/** `/?area=` snippet. Every area, dated or not, stays within 160 characters. */
+export function areaQueryDescription(
+  area: Pick<Area, "shortName" | "noaaStation" | "timezone">,
+  date: string | null,
+) {
+  const when = date ? formatYmdLong(date, area.timezone) : "today";
+  const gauge = area.noaaStation
+    ? "From the live NOAA gauge."
+    : "Tides modeled from the moon. No NOAA gauge here.";
+  return `${area.shortName} tides ${when}: high and low times, rise or fall, wind. ${gauge} Scores are 1–10, not a bite.`;
+}
+
 export async function generateMetadata({
   searchParams,
 }: {
@@ -73,7 +85,7 @@ export async function generateMetadata({
   if (area && date) {
     return pageMeta({
       title: homeQueryTitle(area, date),
-      description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
+      description: areaQueryDescription(area, date),
       path,
       image: ogImageForArea(area.id),
       imageAlt: `${area.shortName} tide`,
@@ -82,7 +94,7 @@ export async function generateMetadata({
   if (area) {
     return pageMeta({
       title: homeQueryTitle(area, null),
-      description: `This morning on ${area.shortName}. Live NOAA tides and wind. Scores are 1–10, not a bite.`,
+      description: areaQueryDescription(area, null),
       path,
       image: ogImageForArea(area.id),
       imageAlt: `${area.shortName} tide`,
