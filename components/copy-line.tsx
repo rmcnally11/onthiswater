@@ -52,19 +52,31 @@ export function CopyLine({
         type="button"
         variant="outline"
         size="sm"
-        className="touch-manipulation border-[color:var(--line)] text-[color:var(--cream)]"
+        className="grid touch-manipulation border-[color:var(--line)] text-[color:var(--cream)]"
         onClick={copy}
       >
-        {copied ? "Copied" : label}
+        <span className="invisible col-start-1 row-start-1" aria-hidden>
+          {label}
+        </span>
+        <span className="invisible col-start-1 row-start-1" aria-hidden>
+          Copied
+        </span>
+        <span className="col-start-1 row-start-1">{copied ? "Copied" : label}</span>
       </Button>
       {url ? (
         <Button
           type="button"
           size="sm"
-          className="touch-manipulation bg-[color:var(--sea)] text-white hover:bg-[color:var(--sea)]/90"
+          className="grid touch-manipulation bg-[color:var(--sea)] text-white hover:bg-[color:var(--sea)]/90"
           onClick={share}
         >
-          {shared ? "Shared" : "Share"}
+          <span className="invisible col-start-1 row-start-1" aria-hidden>
+            Share
+          </span>
+          <span className="invisible col-start-1 row-start-1" aria-hidden>
+            Shared
+          </span>
+          <span className="col-start-1 row-start-1">{shared ? "Shared" : "Share"}</span>
         </Button>
       ) : (
         <a

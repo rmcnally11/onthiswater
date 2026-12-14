@@ -75,7 +75,9 @@ function OpenBook() {
           onChange={(e) => setPhrase(e.target.value)}
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
-        {error ? <p className="text-sm text-rose-300">{error}</p> : null}
+        <p className="min-h-5 text-sm text-rose-300" role="status">
+          {error ?? ""}
+        </p>
         <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper)] text-[color:var(--ink)]">
           Open the book
         </Button>
@@ -112,7 +114,9 @@ function OpenBook() {
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
       </div>
-      {error ? <p className="text-sm text-rose-300">{error}</p> : null}
+      <p className="min-h-5 text-sm text-rose-300" role="status">
+        {error ?? ""}
+      </p>
       <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper)] text-[color:var(--ink)]">
         Open the book
       </Button>
@@ -186,12 +190,20 @@ function LogFromBook({ areaId, activity }: { areaId: string; activity: string })
           type="button"
           onClick={pull}
           disabled={busy}
-          className="min-h-12 bg-[color:var(--sea)] text-[color:var(--ink)] hover:bg-[color:var(--sea)]/90"
+          className="grid min-h-12 bg-[color:var(--sea)] text-[color:var(--ink)] hover:bg-[color:var(--sea)]/90"
         >
-          {busy ? "Pulling the gauges…" : "Snapshot this morning"}
+          <span className="invisible col-start-1 row-start-1" aria-hidden>
+            Snapshot this morning
+          </span>
+          <span className="invisible col-start-1 row-start-1" aria-hidden>
+            Pulling the gauges…
+          </span>
+          <span className="col-start-1 row-start-1">{busy ? "Pulling the gauges…" : "Snapshot this morning"}</span>
         </Button>
       </div>
-      {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
+      <p className="mt-3 min-h-5 text-sm text-rose-300" role="status">
+        {error ?? ""}
+      </p>
       {briefing ? (
         <div className="mt-5 border-t border-[color:var(--line)] pt-5">
           <LogCatchForm context={logContextFromBriefing(briefing)} />
@@ -213,10 +225,7 @@ export function BookPortal({
   const { book, ready, unlocked, removeCatch, wipe, replace } = useBook();
   const [confirmWipe, setConfirmWipe] = useState(false);
 
-  if (!ready) {
-    return <div className="h-48 animate-pulse rounded-3xl bg-[color:var(--panel)]" />;
-  }
-  if (!book.handle || !unlocked) return <OpenBook />;
+  if (!ready || !book.handle || !unlocked) return <OpenBook />;
 
   const mine = book.catches;
   const here = mine.filter((c) => c.snapshot.areaId === areaId);

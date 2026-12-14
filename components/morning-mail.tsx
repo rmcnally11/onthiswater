@@ -307,15 +307,22 @@ export function MorningMail({
       <Button
         type="submit"
         disabled={status === "loading" || desks.length === 0 || cadence.length === 0}
-        className="mt-5 h-11 bg-[color:var(--copper)] px-5 text-white hover:bg-[color:var(--copper)]/90"
+        className="mt-5 grid h-11 bg-[color:var(--copper)] px-5 text-white hover:bg-[color:var(--copper)]/90"
       >
-        {status === "loading" ? "Saving…" : "Join the list"}
+        <span className="invisible col-start-1 row-start-1" aria-hidden>
+          Join the list
+        </span>
+        <span className="invisible col-start-1 row-start-1" aria-hidden>
+          Saving…
+        </span>
+        <span className="col-start-1 row-start-1">{status === "loading" ? "Saving…" : "Join the list"}</span>
       </Button>
-      {note ? (
-        <p className={`mt-3 text-sm ${status === "err" ? "text-[color:var(--copper)]" : "text-[color:var(--cream)]/70"}`} role="status">
-          {note}
-        </p>
-      ) : null}
+      <p
+        className={`mt-3 min-h-10 text-sm ${status === "err" ? "text-[color:var(--copper)]" : "text-[color:var(--cream)]/70"}`}
+        role="status"
+      >
+        {note ?? ""}
+      </p>
     </form>
   );
 }
