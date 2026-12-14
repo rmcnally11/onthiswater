@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { BookPortal } from "@/components/book-portal";
 import { FilterBar } from "@/components/filters";
+import { filterQuery } from "@/lib/filter-query";
 import { parseActivity } from "@/lib/briefing";
 import { readWaterPref, resolveDeskForTheater } from "@/lib/prefs";
 import { decodeBookField } from "@/lib/safe-decode";
@@ -34,9 +34,22 @@ export default async function BookPage({
 
     return (
       <div className="space-y-6">
-        <Suspense>
-          <FilterBar areaId={desk.area.id} activity={activity} theater={theater ?? desk.theater} />
-        </Suspense>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var raw=localStorage.getItem("otw-book-v1");var book=raw?JSON.parse(raw):null;var open=sessionStorage.getItem("otw-book-open");var unlocked=!!(book&&(!book.lockHash||open===book.lockHash));document.documentElement.dataset.otwBook=book&&book.handle?(unlocked?"saved":"locked"):"new";}catch(e){document.documentElement.dataset.otwBook="new";}})();',
+          }}
+        />
+        <FilterBar
+          areaId={desk.area.id}
+          activity={activity}
+          theater={theater ?? desk.theater}
+          search={filterQuery({
+            area: area ?? undefined,
+            activity: activityParam ?? undefined,
+            theater: theater ?? undefined,
+          })}
+        />
         <BookPortal areaId={desk.area.id} theater={desk.theater} activity={activity} />
       </div>
     );

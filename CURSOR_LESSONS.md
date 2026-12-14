@@ -221,3 +221,13 @@ Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not
 2026-12-08: The shop appears only as one footer line, never in titles, H1s, the FAQ, JSON-LD, water cards, card images or the header.
 
 2026-12-10: Area-view meta descriptions name tides in the searcher's words and say 'modeled' where there is no NOAA gauge (13 of 43 waters).
+
+## 31. The fallback face has to exist (2026-12-14)
+
+next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times New Roman)`, with size-adjust on those faces. This Linux Chrome has neither face, and Android does not ship Arial, so the adjust never applied. The page drew an unadjusted fallback, then Geist, and lines and chips reflowed. One size-adjust cannot match Geist capitals and lowercase. The faces that ship are `OTW Sans Fallback`: U+0000–0040 and U+005B–10FFFF at 104%, A–Z at 95%, `local("Arial"), local("Liberation Sans")`, with next/font's ascent and descent. `OTW Mono Fallback` keeps next/font's mono ratios on `local("Arial"), local("Liberation Sans")`. `OTW Serif Fallback` keeps the Newsreader ratios on `local("Times New Roman"), local("Liberation Serif")`. Tune those percentages against the live chip row at 1440, not a replica: 108% on the lowercase range made Boca Grande leave its row, and 90% on capitals put SOUTH CAROLINA on the wrong row.
+
+`/?area=galveston` at 1440 was a second shift. `FilterBar` called `useSearchParams()`, which suspends the client subtree. The desktop bar is `hidden md:block` (theater chips, area chips, method chips, about 140px) and the `<Suspense>` around it had no fallback, so the bar was absent from the first HTML and appeared above the briefing after load. Pass the query string in from the server page. `usePathname` does not suspend.
+
+`/book` flashed "Name your book" for a returning visitor. `if (!ready || !book.handle || !unlocked) return <OpenBook />` mounts the form while `ready` is still false. `OpenBook` also called `useBook()` itself, so a second store starts unread and flashes the form again. While the store is loading, render a placeholder the size of the screen that is about to show. A blocking script reads `otw-book-v1` and sets `data-otw-book` before those shells paint: `saved` keeps the book chrome, `new` keeps a form-sized card with the words unpainted, `locked` keeps the lock card. Mount `OpenBook` only once `ready` is true and there is no handle or the book is still locked, and pass `book`, `openBook`, and `unlock` in. Do not give `OpenBook` its own `useBook()`.
+
+**Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.

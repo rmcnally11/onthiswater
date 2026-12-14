@@ -20,6 +20,7 @@ const CHROME = process.env.CHROME ?? "/usr/bin/google-chrome";
 const WIDTHS = [390, 1440];
 const ROUTES = [
   "/",
+  "/?area=galveston",
   "/calendar",
   "/for-the-letter",
   "/join",

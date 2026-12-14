@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { parseActivity } from "@/lib/briefing";
 import { FilterBar } from "@/components/filters";
+import { filterQuery } from "@/lib/filter-query";
 import { CalendarBody, CalendarSkeleton } from "@/components/calendar-body";
 import { clockParts } from "@/lib/time";
 import { Waterline } from "@/components/viz/waterline";
@@ -80,9 +81,17 @@ export default async function CalendarPage({
         </p>
         <Waterline className="mt-3" />
       </div>
-      <Suspense>
-        <FilterBar areaId={area.id} activity={activity} theater={q.theater ?? area.theater} />
-      </Suspense>
+      <FilterBar
+        areaId={area.id}
+        activity={activity}
+        theater={q.theater ?? area.theater}
+        search={filterQuery({
+          area: q.area,
+          activity: q.activity,
+          theater: q.theater,
+          month: q.month,
+        })}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a
           className="rounded-full border border-[color:var(--line)] px-3 py-1 text-xs text-[color:var(--cream)]/70 hover:text-[color:var(--cream)]"

@@ -1,7 +1,7 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getBriefing, parseActivity } from "@/lib/briefing";
 import { readWaterPref, resolveDesk } from "@/lib/prefs";
+import { filterQuery } from "@/lib/filter-query";
 import { MapPageClient } from "@/components/map-page";
 import type { SpotPick } from "@/lib/types";
 import { pageMeta } from "@/lib/seo";
@@ -28,13 +28,12 @@ export default async function MapPage({
     briefed = [];
   }
   return (
-    <Suspense>
-      <MapPageClient
-        areaId={desk.area.id}
-        activity={q.activity ?? desk.activity}
-        theater={q.theater ?? desk.theater}
-        briefed={briefed}
-      />
-    </Suspense>
+    <MapPageClient
+      areaId={desk.area.id}
+      activity={q.activity ?? desk.activity}
+      theater={q.theater ?? desk.theater}
+      search={filterQuery({ area: q.area, activity: q.activity, theater: q.theater })}
+      briefed={briefed}
+    />
   );
 }

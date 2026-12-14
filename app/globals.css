@@ -231,6 +231,22 @@ html.antialiased {
   --font-newsreader: "Newsreader", "OTW Serif Fallback";
 }
 
+/* /book: one shell is in the first layout. The page script sets data-otw-book before these paint. */
+html:not([data-otw-book]) .otw-book-saved,
+html:not([data-otw-book]) .otw-book-locked,
+html[data-otw-book="new"] .otw-book-saved,
+html[data-otw-book="new"] .otw-book-locked {
+  display: none;
+}
+html[data-otw-book="saved"] .otw-book-new,
+html[data-otw-book="saved"] .otw-book-locked {
+  display: none;
+}
+html[data-otw-book="locked"] .otw-book-new,
+html[data-otw-book="locked"] .otw-book-saved {
+  display: none;
+}
+
 /* Type scale — Sept 2026. Faces stay. Sizes lock. */
 .kicker {
   font-family: var(--font-geist-sans), system-ui, sans-serif;

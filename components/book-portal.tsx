@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { logContextFromBriefing } from "@/lib/book";
 import { LogCatchForm } from "@/components/log-catch";
 import { Waterline } from "@/components/viz/waterline";
-import { hashLock, type CatchEntry } from "@/lib/book";
+import { hashLock, type BookState, type CatchEntry } from "@/lib/book";
 import { useBook } from "@/lib/book-store";
 import { briefHref, calendarHref } from "@/lib/hrefs";
 import { cn } from "@/lib/utils";
@@ -37,14 +37,25 @@ function Snapshot({ entry }: { entry: CatchEntry }) {
   return <p className="text-sm text-[color:var(--cream)]/60">{bits.join(" · ")}</p>;
 }
 
-function OpenBook() {
-  const { book, openBook, unlock } = useBook();
+function OpenBook({
+  book,
+  openBook,
+  unlock,
+  quiet = false,
+}: {
+  book: BookState;
+  openBook: (handle: string, lockHash: string | null) => void;
+  unlock: (hash: string) => boolean;
+  /** Same box as the real form, with the words unpainted, while the store is loading. */
+  quiet?: "new" | "locked" | false;
+}) {
   const [handle, setHandle] = useState(book.handle);
   const [phrase, setPhrase] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (quiet) return;
     setError(null);
     if (book.lockHash) {
       const hash = await hashLock(phrase);
@@ -60,25 +71,34 @@ function OpenBook() {
     openBook(name, lockHash);
   }
 
-  if (book.handle && book.lockHash) {
+  if (quiet === "locked" || (book.handle && book.lockHash)) {
     return (
-      <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-6">
+      <form
+        onSubmit={submit}
+        aria-hidden={quiet ? true : undefined}
+        className="mx-auto max-w-md space-y-4 rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-6"
+      >
         <p className="kicker text-[color:var(--copper)]">Your book</p>
-        <h1 className="font-heading text-3xl text-[color:var(--cream)]">{book.handle}’s book is locked</h1>
-        <p className="text-sm text-[color:var(--cream)]/60">
+        <h1 className={cn("font-heading text-3xl", quiet ? "text-transparent" : "text-[color:var(--cream)]")}>
+          {quiet === "locked" ? "Your book is locked" : `${book.handle}’s book is locked`}
+        </h1>
+        <p className={cn("text-sm", quiet ? "text-transparent" : "text-[color:var(--cream)]/60")}>
           Same phrase you set on this phone. We do not have it. There is no reset.
         </p>
-        <Label className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/50">Phrase</Label>
+        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
+          Phrase
+        </Label>
         <Input
           type="password"
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
+          disabled={!!quiet}
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
         <p className="min-h-5 text-sm text-rose-300" role="status">
           {error ?? ""}
         </p>
-        <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper)] text-[color:var(--ink)]">
+        <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
           Open the book
         </Button>
       </form>
@@ -86,38 +106,46 @@ function OpenBook() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-md space-y-4 rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-6">
+    <form
+      onSubmit={submit}
+      aria-hidden={quiet ? true : undefined}
+      className="mx-auto max-w-md space-y-4 rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-6"
+    >
       <p className="kicker text-[color:var(--copper)]">Your book</p>
-      <h1 className="font-heading text-3xl text-[color:var(--cream)]">Name your book</h1>
-      <p className="text-sm text-[color:var(--cream)]/60">
+      <h1 className={cn("font-heading text-3xl", quiet ? "text-transparent" : "text-[color:var(--cream)]")}>Name your book</h1>
+      <p className={cn("text-sm", quiet ? "text-transparent" : "text-[color:var(--cream)]/60")}>
         This lives on this phone. Not a cloud login. Export a copy if you change phones. We do not
         store your fish.
       </p>
       <div className="space-y-1.5">
-        <Label className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/50">Your name on the water</Label>
+        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
+          Your name on the water
+        </Label>
         <Input
           value={handle}
           onChange={(e) => setHandle(e.target.value)}
-          placeholder="e.g. Bobby"
+          placeholder={quiet ? "" : "e.g. Bobby"}
+          disabled={!!quiet}
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
       </div>
       <div className="space-y-1.5">
-        <Label className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/50">
+        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
           Lock (optional)
         </Label>
         <Input
           type="password"
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
-          placeholder="Four characters if you want a lock"
+          placeholder={quiet ? "" : "Four characters if you want a lock"}
+          disabled={!!quiet}
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
       </div>
       <p className="min-h-5 text-sm text-rose-300" role="status">
         {error ?? ""}
       </p>
-      <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper)] text-[color:var(--ink)]">
+      <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
         Open the book
       </Button>
     </form>
@@ -213,6 +241,46 @@ function LogFromBook({ areaId, activity }: { areaId: string; activity: string })
   );
 }
 
+function BookPending({ areaId, activity }: { areaId: string; activity: string }) {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading your book">
+      <header>
+        <p className="kicker text-[color:var(--copper)]">Your book</p>
+        <h1 className="page-title mt-3">
+          <span className="inline-block h-[1.1em] w-48 animate-pulse rounded-md bg-[color:var(--cream)]/10" />
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-[color:var(--cream)]/65">
+          Your fish, and the wind and the tide at that hour. The calendar marks days that rhyme with a
+          page you already wrote. Same glass. Not a promise you will catch again. This book is on
+          this phone — we did not put it on a server.
+        </p>
+        <Waterline className="mt-3" />
+      </header>
+      <LogFromBook areaId={areaId} activity={activity} />
+      <section className="rounded-3xl border border-[color:var(--line)] bg-[color:var(--panel)] p-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-[color:var(--copper)]">Pages</p>
+            <p className="mt-1 text-sm text-[color:var(--cream)]/50">Empty. Write the first fish.</p>
+          </div>
+          <span className="text-sm text-[color:var(--sea)] underline decoration-[color:var(--sea)]/40">
+            Calendar for this water
+          </span>
+        </div>
+        <p className="mt-6 text-sm text-[color:var(--cream)]/45">
+          From Today, tap “Write this morning in the book” after you land one. Or snapshot the
+          gauges above.
+        </p>
+      </section>
+      <div className="flex flex-wrap gap-3">
+        <span className="h-8 w-36 animate-pulse rounded-lg bg-[color:var(--panel)]" />
+        <span className="h-8 w-20 animate-pulse rounded-lg bg-[color:var(--panel)]" />
+        <span className="h-4 w-40 animate-pulse self-center rounded bg-[color:var(--panel)]" />
+      </div>
+    </div>
+  );
+}
+
 export function BookPortal({
   areaId,
   theater,
@@ -222,10 +290,25 @@ export function BookPortal({
   theater: string;
   activity: string;
 }) {
-  const { book, ready, unlocked, removeCatch, wipe, replace } = useBook();
+  const { book, ready, unlocked, openBook, unlock, removeCatch, wipe, replace } = useBook();
   const [confirmWipe, setConfirmWipe] = useState(false);
 
-  if (!ready || !book.handle || !unlocked) return <OpenBook />;
+  if (!ready) {
+    return (
+      <>
+        <div className="otw-book-saved">
+          <BookPending areaId={areaId} activity={activity} />
+        </div>
+        <div className="otw-book-new">
+          <OpenBook book={book} openBook={openBook} unlock={unlock} quiet="new" />
+        </div>
+        <div className="otw-book-locked">
+          <OpenBook book={book} openBook={openBook} unlock={unlock} quiet="locked" />
+        </div>
+      </>
+    );
+  }
+  if (!book.handle || !unlocked) return <OpenBook book={book} openBook={openBook} unlock={unlock} />;
 
   const mine = book.catches;
   const here = mine.filter((c) => c.snapshot.areaId === areaId);
