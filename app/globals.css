@@ -181,6 +181,72 @@
   animation: nav-busy-slide 1.05s ease-in-out infinite;
 }
 
+/*
+  next/font's metric fallback is local(Arial) and local(Times New Roman).
+  Those faces are missing on this machine and on Android, so the override
+  never applies and Geist swaps in wider: a paragraph gains a line, and a
+  flex row of coast chips reflows. One size-adjust cannot match both.
+  Measured against the loaded Geist on this Chrome: 104% on the
+  lowercase block matches the coast-chip and nav widths without
+  adding a line to the calendar paragraph, and 95% on A–Z keeps
+  SOUTH CAROLINA on the same row.
+*/
+@font-face {
+  font-family: "OTW Sans Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  unicode-range: U+0000-0040, U+005B-10FFFF;
+  size-adjust: 104%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OTW Sans Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  unicode-range: U+0041-005A;
+  size-adjust: 95%;
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OTW Mono Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 134.59%;
+  ascent-override: 74.67%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "OTW Serif Fallback";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 105.48%;
+  ascent-override: 69.68%;
+  descent-override: 25.12%;
+  line-gap-override: 0%;
+}
+html.antialiased {
+  --font-geist-sans: "Geist", "OTW Sans Fallback";
+  --font-geist-mono: "Geist Mono", "OTW Mono Fallback";
+  --font-newsreader: "Newsreader", "OTW Serif Fallback";
+}
+
+/* /book: one shell is in the first layout. The page script sets data-otw-book before these paint. */
+html:not([data-otw-book]) .otw-book-saved,
+html:not([data-otw-book]) .otw-book-locked,
+html[data-otw-book="new"] .otw-book-saved,
+html[data-otw-book="new"] .otw-book-locked {
+  display: none;
+}
+html[data-otw-book="saved"] .otw-book-new,
+html[data-otw-book="saved"] .otw-book-locked {
+  display: none;
+}
+html[data-otw-book="locked"] .otw-book-new,
+html[data-otw-book="locked"] .otw-book-saved {
+  display: none;
+}
+
 /* Type scale — Sept 2026. Faces stay. Sizes lock. */
 .kicker {
   font-family: var(--font-geist-sans), system-ui, sans-serif;

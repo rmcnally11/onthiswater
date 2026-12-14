@@ -31,11 +31,13 @@ export function MapPageClient({
   areaId,
   activity,
   theater,
+  search = "",
   briefed = [],
 }: {
   areaId: string;
   activity: string;
   theater?: string;
+  search?: string;
   briefed?: import("@/lib/types").SpotPick[];
 }) {
   const [layers, setLayers] = useState<{
@@ -107,7 +109,7 @@ export function MapPageClient({
         </p>
         <Waterline className="mt-3" />
       </div>
-      <FilterBar areaId={areaId} activity={activity} theater={theater} />
+      <FilterBar areaId={areaId} activity={activity} theater={theater} search={search} />
       <div className="relative">
         <CoastMap
           key={`${areaId}-${activity}`}

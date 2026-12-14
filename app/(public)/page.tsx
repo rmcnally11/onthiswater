@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { Area } from "@/lib/types";
 import { getBriefing, parseActivity, parseBriefDate } from "@/lib/briefing";
 import { FilterBar } from "@/components/filters";
+import { filterQuery } from "@/lib/filter-query";
 import { BriefingPanel } from "@/components/briefing-panel";
 import { AllWaterLoader, AllWaterSkeleton } from "@/components/all-water-board";
 import { UpcomingLoader, UpcomingSkeleton } from "@/components/upcoming-loader";
@@ -125,9 +126,12 @@ export default async function Home({
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={webAppJsonLd()} />
         <JsonLd data={faqJsonLd()} />
-        <Suspense>
-          <FilterBar areaId={undefined} activity={q.activity ?? activity} theater="all" />
-        </Suspense>
+        <FilterBar
+          areaId={undefined}
+          activity={q.activity ?? activity}
+          theater="all"
+          search={filterQuery({ activity: q.activity, theater: q.theater, date: q.date })}
+        />
         <Suspense fallback={<AllWaterSkeleton />}>
           <AllWaterLoader activity={activity} date={date} />
         </Suspense>
@@ -160,13 +164,17 @@ export default async function Home({
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={webAppJsonLd()} />
       <JsonLd data={faqJsonLd()} />
-      <Suspense>
-        <FilterBar
-          areaId={briefing?.area.id ?? desk.area.id}
-          activity={q.activity ?? desk.activity}
-          theater={q.theater ?? desk.theater}
-        />
-      </Suspense>
+      <FilterBar
+        areaId={briefing?.area.id ?? desk.area.id}
+        activity={q.activity ?? desk.activity}
+        theater={q.theater ?? desk.theater}
+        search={filterQuery({
+          area: q.area,
+          activity: q.activity,
+          theater: q.theater,
+          date: q.date,
+        })}
+      />
       {error || !briefing ? (
         <div className="space-y-6">
           <PrintSheet />

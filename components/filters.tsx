@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { AREAS, getArea } from "@/lib/data/areas";
 import { letterDeskForTheater } from "@/lib/desks";
@@ -23,11 +23,10 @@ const THEATERS: { id: TheaterId | "all"; label: string }[] = [
   ...THEATER_META.map((t) => ({ id: t.id, label: t.label })),
 ];
 
-function useFilterHref() {
+function useFilterHref(search: string) {
   const pathname = usePathname();
-  const params = useSearchParams();
   return (next: Record<string, string | undefined>) => {
-    const p = new URLSearchParams(params.toString());
+    const p = new URLSearchParams(search);
     for (const [k, v] of Object.entries(next)) {
       if (!v || v === "all") p.delete(k);
       else p.set(k, v);
@@ -41,14 +40,17 @@ export function FilterBar({
   areaId,
   activity,
   theater,
+  search = "",
 }: {
   areaId?: string;
   activity: string;
   theater?: string;
+  /** Current query, so the bar can render on the server without useSearchParams. */
+  search?: string;
 }) {
-  const href = useFilterHref();
+  const href = useFilterHref(search);
   const pathname = usePathname();
-  const params = useSearchParams();
+  const date = new URLSearchParams(search).get("date");
   const visibleAreas = AREAS.filter((a) => !theater || theater === "all" || a.theater === theater);
   const allWaterClearsDesk = pathname === "/";
 
@@ -95,12 +97,12 @@ export function FilterBar({
             </a>
           ))}
         </div>
-        {params.get("date") ? (
+        {date ? (
           <a
             href={href({ date: undefined })}
             className="inline-flex cursor-pointer rounded-md border border-[color:var(--copper)] bg-[color:var(--copper)]/10 px-2.5 py-1 text-xs text-[color:var(--cream)]"
           >
-            Forecast {params.get("date")} · back to this morning
+            Forecast {date} · back to this morning
           </a>
         ) : null}
         <div className="flex flex-wrap gap-1.5">
@@ -137,6 +139,7 @@ export function FilterBar({
         activity={activity}
         theater={theater}
         allWaterClearsDesk={allWaterClearsDesk}
+        search={search}
       />
     </>
   );
@@ -147,14 +150,16 @@ function MobileFilterSheet({
   activity,
   theater,
   allWaterClearsDesk,
+  search,
 }: {
   areaId?: string;
   activity: string;
   theater?: string;
   allWaterClearsDesk: boolean;
+  search: string;
 }) {
-  const href = useFilterHref();
-  const params = useSearchParams();
+  const href = useFilterHref(search);
+  const date = new URLSearchParams(search).get("date");
   const area = areaId ? getArea(areaId) : null;
   const theaterId = theater ?? "all";
   const theaterLabel = THEATERS.find((t) => t.id === theaterId)?.label ?? "All water";
@@ -197,12 +202,12 @@ function MobileFilterSheet({
           <SheetDescription className="text-[color:var(--cream)]/50">
             Coast, then the water, then the method. Same morning. Bigger taps.
           </SheetDescription>
-          {params.get("date") ? (
+          {date ? (
             <a
               href={href({ date: undefined })}
               className="mx-4 mb-2 touch-manipulation rounded-xl border border-[color:var(--copper)] bg-[color:var(--copper)]/10 px-3 py-3 text-sm"
             >
-              Forecast {params.get("date")} · back to this morning
+              Forecast {date} · back to this morning
             </a>
           ) : null}
         </SheetHeader>
