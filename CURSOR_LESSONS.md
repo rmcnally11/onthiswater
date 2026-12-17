@@ -231,3 +231,9 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 `/book` flashed "Name your book" for a returning visitor. `if (!ready || !book.handle || !unlocked) return <OpenBook />` mounts the form while `ready` is still false. `OpenBook` also called `useBook()` itself, so a second store starts unread and flashes the form again. While the store is loading, render a placeholder the size of the screen that is about to show. A blocking script reads `otw-book-v1` and sets `data-otw-book` before those shells paint: `saved` keeps the book chrome, `new` keeps a form-sized card with the words unpainted, `locked` keeps the lock card. Mount `OpenBook` only once `ready` is true and there is no handle or the book is still locked, and pass `book`, `openBook`, and `unlock` in. Do not give `OpenBook` its own `useBook()`.
 
 **Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.
+
+## 32. Pin both Next packages past the December 2026 security release (2026-12-17)
+
+Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.0` and `<= 16.5.1`, including high GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, and GHSA-7v27-pfr2-q832. `next` and `eslint-config-next` are exact pins, so `npm audit fix` leaves them where they are (section 7). Bump both pins together. 16.5.3 is the current patch on that line and adds no security note past 16.5.2.
+
+**Rule.** Both pins move together, and both stay above 16.5.1. Do not use `npm audit fix --force`.
