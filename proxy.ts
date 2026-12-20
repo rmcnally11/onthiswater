@@ -96,6 +96,20 @@ function morningQueryRedirect(request: NextRequest) {
   return remember(request, NextResponse.redirect(dest, 308));
 }
 
+/** Expired homepage `?date=` landings go to today's live undated view. */
+function pastHomeDateRedirect(request: NextRequest) {
+  if (request.nextUrl.pathname !== "/") return null;
+  const date = request.nextUrl.searchParams.get("date");
+  if (!isYmd(date)) return null;
+  const area = request.nextUrl.searchParams.get("area");
+  const timeZone = AREA_BY_ID[area ?? ""]?.timezone ?? "America/Chicago";
+  const todayYmd = ymdInZone(new Date(), timeZone);
+  if (!isPastYmd(date, todayYmd)) return null;
+  const dest = request.nextUrl.clone();
+  dest.searchParams.delete("date");
+  return remember(request, NextResponse.redirect(dest, 308));
+}
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (bookRequestStatus(pathname, search) === "not-found") {
@@ -117,6 +131,9 @@ export function proxy(request: NextRequest) {
 
   const today = todayMorningRedirect(request);
   if (today) return today;
+
+  const pastHome = pastHomeDateRedirect(request);
+  if (pastHome) return pastHome;
 
   const issue = pathname.match(/^\/newsletter\/(\d{4}-\d{2}-\d{2})$/);
   if (issue && isYmd(issue[1]) && !isPastYmd(issue[1], mostRecentSaturday())) {

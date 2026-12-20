@@ -237,3 +237,5 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.0` and `<= 16.5.1`, including high GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, and GHSA-7v27-pfr2-q832. `next` and `eslint-config-next` are exact pins, so `npm audit fix` leaves them where they are (section 7). Bump both pins together. 16.5.3 is the current patch on that line and adds no security note past 16.5.2.
 
 **Rule.** Both pins move together, and both stay above 16.5.1. Do not use `npm audit fix --force`.
+
+2026-12-20: Expired `/?date=` homepage queries 308-redirect in `proxy.ts` to the live undated view; `/morning/<desk>/<past>` remains the historical archive.
