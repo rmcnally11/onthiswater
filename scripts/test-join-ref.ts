@@ -41,6 +41,9 @@ assert.equal(joinHref(joinRefForPath("/join")), "/join");
 assert.equal(joinHref(""), "/join");
 assert.equal(joinHref(null), "/join");
 
+const joinForm = readFileSync(new URL("../components/morning-mail.tsx", import.meta.url), "utf8");
+assert.match(joinForm, /aria-label=\{`All \$\{meta\?\.label \?\? theater\}`\}/);
+
 const tagged = subscribePayload({
   name: "Ada",
   email: "ada@example.com",

@@ -101,7 +101,7 @@ export function LongRecord({
   areaId,
   month,
   compact = false,
-  bayLink = "home",
+  bayLink = "morning",
 }: {
   areaId?: string;
   month: number;

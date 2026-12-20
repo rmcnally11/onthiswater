@@ -367,7 +367,7 @@ const SPECIES_ROWS: SpeciesRow[] = [
     why: "Gulf wrecks and snapper banks. Texas and Louisiana live on this fish in a short federal window. Not a Galveston grass headline. Not a Keys yellowtail.",
     regulation:
       "Gulf recreational season is set each year by NOAA and the states. Texas, Louisiana, and Florida Gulf bags are not the same as Atlantic. Verify NOAA HMS/reef fish and TPWD / LDWF / FWC the morning you leave the inlet. Do not invent an open day.",
-    regulationUrl: "https://www.fisheries.noaa.gov/southeast/recreational-fishing/gulf-mexico-recreational-red-snapper-management",
+    regulationUrl: "https://www.fisheries.noaa.gov/southeast/sustainable-fisheries/recreational-red-snapper-management-gulf-america",
   },
   {
     id: "lane-snapper",

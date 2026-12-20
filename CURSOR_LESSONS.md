@@ -232,6 +232,22 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 
 **Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.
 
+## 33. Weekly upkeep, 2026-12-20
+
+The HTML letter already linked each desk to `/morning/<desk>`. `/api/letter` still emitted `https://onthiswater.com/?area=<desk>&theater=<coast>` from `letterDeskFields`. A bot that posts the JSON href sends Google the query string. Check the API field, not only the rendered letter. Season chips and the Texas long-record bays had the same query href. The long-record default was `bayLink = "home"`.
+
+A redirect that still lands on 200 is not a dead link, but a moved official page should be rewritten to the URL that answered 200. NOAA red snapper, Bahamas fishing, and Palm Beach parks had moved. The public My Maps links used `/maps/d/u/0/edit`, which redirects to the viewer.
+
+On `/join`, the coast checkbox label is `All Texas` until some waters are off, then it becomes `1 of 7`. A screen reader then loses the coast name. Keep `aria-label="All Texas"` on that checkbox.
+
+`npm audit fix` patched `cross-spawn`, `minimatch`, `semver`, and `typescript-eslint` with no `package.json` change. PR #94 later landed `next` and `eslint-config-next` 16.5.3 on main, and this branch took that bump in the merge. Do not run `npm audit fix --force`. The leftover high finding is `@vercel/blob` 2.9.0, and the only fix offered is 3.0.0.
+
+A local production server logs one 404 for `/_vercel/insights/script.js`. That file is not on this machine. It is not a missing site asset.
+
+Lychee checks a repeated URL once. The later copies are `Error (cached)` with no status code. On 2026-12-20 the Actions runner got `Connection refused` from `tpwd.texas.gov`. The first copy was a warning. The cached copies failed the job. `scripts/lychee-gate.mjs` now treats a cached error as a warning when the same URL already warned as a network error. A cached 404 still fails. Do not add `tpwd.texas.gov` to `exclude` for this.
+
+`vercel.json` skips a preview when the tip commit changes only markdown. Put the lessons commit before the last code commit, or the preview stays on the previous deploy.
+
 ## 32. Pin both Next packages past the December 2026 security release (2026-12-17)
 
 Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.0` and `<= 16.5.1`, including high GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, and GHSA-7v27-pfr2-q832. `next` and `eslint-config-next` are exact pins, so `npm audit fix` leaves them where they are (section 7). Bump both pins together. 16.5.3 is the current patch on that line and adds no security note past 16.5.2.

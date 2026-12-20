@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ForTheLetterPage from "../app/(public)/for-the-letter/page.tsx";
@@ -7,6 +8,7 @@ import { siteOrigin } from "../lib/brand.ts";
 import { AREA_BY_ID } from "../lib/data/areas.ts";
 import { texasRecordBays } from "../lib/data/long-record.ts";
 import { DESKS } from "../lib/desks.ts";
+import { letterDeskFields } from "../lib/letter-copy.ts";
 import type { NewsletterIssue } from "../lib/newsletter.ts";
 import type { Briefing } from "../lib/types.ts";
 
@@ -157,5 +159,32 @@ for (const bay of texasRecordBays()) {
   );
 }
 
+const fundamentalsSource = readFileSync(new URL("../components/fundamentals-board.tsx", import.meta.url), "utf8");
+const longRecordSource = readFileSync(new URL("../components/long-record.tsx", import.meta.url), "utf8");
+assert.equal(fundamentalsSource.includes("/?area="), false, "fundamentals still links a query-string desk");
+assert.match(longRecordSource, /bayLink = "morning"/);
+assert.equal(longRecordSource.includes('bayLink = "home"'), false);
+
 const uniqueMorning = new Set(morningHrefs.map((href) => href.split("?")[0]));
 assert.ok(uniqueMorning.size >= 21, `expected at least 21 morning desks, got ${uniqueMorning.size}`);
+
+for (const desk of DESKS) {
+  const fields = letterDeskFields(
+    {
+      theater: desk.theater,
+      areaId: desk.areaId,
+      desk: desk.desk,
+      kicker: desk.kicker,
+      briefing: desk.areaId === "islamorada" ? flyBriefing() : null,
+      error: null,
+      seasonal: "November on this coast.",
+    },
+    origin,
+  );
+  assert.equal(
+    fields.href,
+    `${origin}/morning/${desk.areaId}`,
+    `API letter href for ${desk.areaId} should be the canonical morning path`,
+  );
+  assert.equal(fields.href.includes("/?area="), false, fields.href);
+}

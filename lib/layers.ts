@@ -568,7 +568,7 @@ const ACCESS: OfficialPoint[] = [
     lon: -80.082,
     kind: "access",
     source: "Palm Beach County Parks",
-    sourceUrl: "https://discover.pbcgov.org/parks/",
+    sourceUrl: "https://discover.pbc.gov/parks/",
     detail: "Loxahatchee / Jupiter Inlet. County ramp. The inlet is in sight.",
   },
   {
@@ -578,7 +578,7 @@ const ACCESS: OfficialPoint[] = [
     lon: -80.056,
     kind: "access",
     source: "Palm Beach County Parks",
-    sourceUrl: "https://discover.pbcgov.org/parks/",
+    sourceUrl: "https://discover.pbc.gov/parks/",
     detail: "Public pier. Snook and a beach tarpon if they swing close.",
   },
   {
