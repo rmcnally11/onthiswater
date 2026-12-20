@@ -36,6 +36,33 @@ const pastMorning = proxy(new NextRequest("https://onthiswater.com/morning/galve
 assert.equal(pastMorning.status, 200);
 assert.equal(cookieHeader(pastMorning), "");
 
+const pastHomeDate = proxy(
+  new NextRequest(
+    "https://onthiswater.com/?area=galveston&theater=texas&activity=fly&date=2020-01-01",
+  ),
+);
+assert.equal(pastHomeDate.status, 308, "pastHomeDateRedirect sends an expired homepage date to the live view");
+assert.match(
+  pastHomeDate.headers.get("location") ?? "",
+  /\/\?area=galveston&theater=texas&activity=fly$/,
+);
+assert.doesNotMatch(pastHomeDate.headers.get("location") ?? "", /[?&]date=/);
+
+const futureHomeDate = proxy(
+  new NextRequest("https://onthiswater.com/?area=galveston&theater=texas&date=2099-01-01"),
+);
+assert.equal(futureHomeDate.status, 200, "a future homepage date stays on the page");
+
+const todayHomeDate = proxy(
+  new NextRequest(`https://onthiswater.com/?area=galveston&theater=texas&date=${galvestonToday}`),
+);
+assert.equal(todayHomeDate.status, 200, "today's homepage date stays on the page");
+
+const pastAllWaterDate = proxy(new NextRequest("https://onthiswater.com/?date=2020-01-01"));
+assert.equal(pastAllWaterDate.status, 308, "pastHomeDateRedirect sends an all-water past date to /");
+assert.match(pastAllWaterDate.headers.get("location") ?? "", /\/$/);
+assert.doesNotMatch(pastAllWaterDate.headers.get("location") ?? "", /[?&]date=/);
+
 const hub = proxy(new NextRequest("https://onthiswater.com/texas"));
 assert.equal(hub.status, 200);
 assert.equal(cookieHeader(hub), "");
