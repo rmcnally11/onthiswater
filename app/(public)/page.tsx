@@ -36,6 +36,10 @@ const HOME_PLACE: Partial<Record<string, string>> = {
   aransas: "Rockport / Aransas / Copano, TX",
 };
 
+/** Bonefish signed off this undated `/?area=hilton-head` document title. */
+export const HILTON_HEAD_AREA_TITLE =
+  "Hilton Head tides today — wind, go or wait — On This Water";
+
 /**
  * Keep the short title when `shortName` already contains the region, or the
  * area is on the keep list. A state code counts only as its own token, so
@@ -52,6 +56,7 @@ export function homeQueryKeepsShortTitle(area: Pick<Area, "id" | "shortName" | "
 
 /** Place and region from `deskTitle` when the short name hides it. The suffix stays. */
 function homeQueryTitle(area: Area, date: string | null) {
+  if (!date && area.id === "hilton-head") return HILTON_HEAD_AREA_TITLE;
   const keep = homeQueryKeepsShortTitle(area);
   const place =
     HOME_PLACE[area.id] ??
@@ -59,6 +64,11 @@ function homeQueryTitle(area: Area, date: string | null) {
   if (!date) return `${place} this morning — tide, wind, go or wait`;
   const when = keep ? date : formatYmdLong(date, area.timezone);
   return `${place}, ${when} — tide and wind`;
+}
+
+/** The signed-off Hilton Head title already ends with the brand. */
+function homeQueryUsesAbsoluteTitle(area: Area, date: string | null) {
+  return !date && area.id === "hilton-head";
 }
 
 /** `/?area=` snippet. Every area, dated or not, stays within 160 characters. */
@@ -99,6 +109,7 @@ export async function generateMetadata({
       path,
       image: ogImageForArea(area.id),
       imageAlt: `${area.shortName} tide`,
+      absoluteTitle: homeQueryUsesAbsoluteTitle(area, null),
     });
   }
   return pageMeta({

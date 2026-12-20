@@ -27,17 +27,17 @@ export async function resolve(specifier, context, nextResolve) {
 `;
 await register(`data:text/javascript,${encodeURIComponent(nextResolver)}`);
 
-const { generateMetadata, homeQueryKeepsShortTitle, areaQueryDescription } = await import(
-  "../app/(public)/page.tsx"
-);
+const { generateMetadata, homeQueryKeepsShortTitle, areaQueryDescription, HILTON_HEAD_AREA_TITLE } =
+  await import("../app/(public)/page.tsx");
 
 const YMD = "2026-09-30";
 const ISO = /\d{4}-\d{2}-\d{2}/;
 const SITE = "https://www.onthiswater.com";
 
 function textTitle(meta: Metadata) {
-  assert.equal(typeof meta.title, "string");
-  return meta.title as string;
+  if (typeof meta.title === "string") return meta.title;
+  assert.ok(meta.title && typeof meta.title === "object" && "absolute" in meta.title);
+  return String(meta.title.absolute);
 }
 
 function imageUrl(meta: Metadata) {
@@ -122,6 +122,22 @@ assert.equal(textTitle(await metaFor("galveston", YMD)), oldDated(galveston));
 assert.equal(textTitle(await metaFor("vieques", YMD)), oldDated(vieques));
 assert.doesNotMatch(textTitle(await metaFor("mahe", YMD)), ISO);
 
+assert.equal(
+  HILTON_HEAD_AREA_TITLE,
+  "Hilton Head tides today — wind, go or wait — On This Water",
+);
+const hiltonUndatedMeta = await metaFor("hilton-head");
+assert.deepEqual(hiltonUndatedMeta.title, { absolute: HILTON_HEAD_AREA_TITLE });
+assert.equal(textTitle(hiltonUndatedMeta), HILTON_HEAD_AREA_TITLE);
+assert.equal(hiltonUndatedMeta.openGraph?.title, HILTON_HEAD_AREA_TITLE);
+assert.equal(hiltonUndatedMeta.twitter?.title, HILTON_HEAD_AREA_TITLE);
+const hiltonDatedMeta = await metaFor("hilton-head", YMD);
+assert.equal(typeof hiltonDatedMeta.title, "string");
+assert.equal(
+  textTitle(hiltonDatedMeta),
+  `Hilton Head / Port Royal, SC, ${formatYmdLong(YMD, "America/New_York")} — tide and wind`,
+);
+
 const isoDated: string[] = [];
 
 for (const area of AREAS) {
@@ -139,10 +155,18 @@ for (const area of AREAS) {
     assert.equal(dated.startsWith("Rockport"), true);
   }
 
-  if (keep) {
+  if (area.id === "hilton-head") {
+    assert.deepEqual(undatedMeta.title, { absolute: HILTON_HEAD_AREA_TITLE }, area.id);
+    assert.equal(undated, HILTON_HEAD_AREA_TITLE, area.id);
+    assert.equal(dated, `${place}, ${when} — tide and wind`, area.id);
+    assert.doesNotMatch(dated, ISO, area.id);
+    assert.doesNotMatch(undated, ISO, area.id);
+  } else if (keep) {
+    assert.equal(typeof undatedMeta.title, "string", area.id);
     assert.equal(undated, oldUndated(area), area.id);
     assert.equal(dated, oldDated(area), area.id);
   } else {
+    assert.equal(typeof undatedMeta.title, "string", area.id);
     assert.equal(undated, `${place} this morning — tide, wind, go or wait`, area.id);
     assert.equal(dated, `${place}, ${when} — tide and wind`, area.id);
     assert.match(undated, new RegExp(region.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), area.id);

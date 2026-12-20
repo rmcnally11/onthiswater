@@ -233,3 +233,5 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 **Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.
 
 2026-12-20: Expired `/?date=` homepage queries 308-redirect in `proxy.ts` to the live undated view; `/morning/<desk>/<past>` remains the historical archive.
+
+2026-12-20: The undated `/?area=hilton-head` document title is exactly `Hilton Head tides today — wind, go or wait — On This Water`. Set it absolute so the layout suffix is not added again. Dated Hilton Head area titles, `/morning/hilton-head`, and `/water/hilton-head` keep their existing titles.
