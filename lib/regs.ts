@@ -42,7 +42,7 @@ const STAMPS = {
     book: "Bahamas flats and bonefish rules",
     span: "current Bahamas guidance",
     rollsOn: "2026-09-01",
-    url: "https://www.bahamas.com/fishing",
+    url: "https://www.bahamas.com/plan-your-trip/fishing",
     note: "Catch-and-release is the culture on the bonefish flats. No NOAA gauge. No invented holes.",
   },
   mexico: {

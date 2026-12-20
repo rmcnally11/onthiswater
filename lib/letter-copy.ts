@@ -1,3 +1,4 @@
+import { morningHref } from "@/lib/hrefs";
 import type { Briefing } from "@/lib/types";
 import { pressureTrendWord } from "@/lib/pressure";
 import { skyCopy } from "@/lib/wx";
@@ -225,7 +226,7 @@ export function letterDeskFields(desk: LetterDesk, origin: string) {
     kicker: forLetter(desk.kicker),
     theater: desk.theater,
     areaId: desk.areaId,
-    href: `${root}/?area=${desk.areaId}&theater=${desk.theater}`,
+    href: `${root}${morningHref({ areaId: desk.areaId })}`,
     shortName: briefing?.area.shortName ?? null,
     headline: briefing ? forLetter(briefing.headline) : null,
     conditions: deskWords(briefing, desk.error),

@@ -7,6 +7,7 @@ import { siteOrigin } from "../lib/brand.ts";
 import { AREA_BY_ID } from "../lib/data/areas.ts";
 import { texasRecordBays } from "../lib/data/long-record.ts";
 import { DESKS } from "../lib/desks.ts";
+import { letterDeskFields } from "../lib/letter-copy.ts";
 import type { NewsletterIssue } from "../lib/newsletter.ts";
 import type { Briefing } from "../lib/types.ts";
 
@@ -159,3 +160,24 @@ for (const bay of texasRecordBays()) {
 
 const uniqueMorning = new Set(morningHrefs.map((href) => href.split("?")[0]));
 assert.ok(uniqueMorning.size >= 21, `expected at least 21 morning desks, got ${uniqueMorning.size}`);
+
+for (const desk of DESKS) {
+  const fields = letterDeskFields(
+    {
+      theater: desk.theater,
+      areaId: desk.areaId,
+      desk: desk.desk,
+      kicker: desk.kicker,
+      briefing: desk.areaId === "islamorada" ? flyBriefing() : null,
+      error: null,
+      seasonal: "November on this coast.",
+    },
+    origin,
+  );
+  assert.equal(
+    fields.href,
+    `${origin}/morning/${desk.areaId}`,
+    `API letter href for ${desk.areaId} should be the canonical morning path`,
+  );
+  assert.equal(fields.href.includes("/?area="), false, fields.href);
+}

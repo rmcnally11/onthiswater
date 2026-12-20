@@ -6,9 +6,9 @@ Inshore and offshore conditions for the **Texas coast**, **Louisiana**, **Florid
 
 GitHub: [rmcnally11/onthiswater](https://github.com/rmcnally11/onthiswater). Live site: [onthiswater.com](https://onthiswater.com) (Vercel project `onthiswater`). Substack bots: [SUBSTACK.md](./SUBSTACK.md). Twitter / X bots: [TWITTER.md](./TWITTER.md) (morning and calendar screenshots of `/card`). Live rules: [/for-the-letter](https://onthiswater.com/for-the-letter). Your three My Maps are imported as cream pins:
 
-- [GULF ATLAS! - FISH](https://www.google.com/maps/d/u/0/edit?mid=1eqN2MMRViRbG4xwKDcL0Tzotogjcktw&usp=sharing)
-- [FL Keys — zones, wrecks, humps, bridges](https://www.google.com/maps/d/u/0/edit?mid=1nn7DQ_IHmDLXRUFsatM4hj9zIqmaUg4&usp=sharing)
-- [Texas corridors / jetties / flats](https://www.google.com/maps/d/u/0/edit?mid=18vm3y2qy_rT3-xeMZcJ1w_cv4i5FyxI&usp=sharing)
+- [GULF ATLAS! - FISH](https://www.google.com/maps/d/viewer?mid=1eqN2MMRViRbG4xwKDcL0Tzotogjcktw&usp=sharing)
+- [FL Keys — zones, wrecks, humps, bridges](https://www.google.com/maps/d/viewer?mid=1nn7DQ_IHmDLXRUFsatM4hj9zIqmaUg4&usp=sharing)
+- [Texas corridors / jetties / flats](https://www.google.com/maps/d/viewer?mid=18vm3y2qy_rT3-xeMZcJ1w_cv4i5FyxI&usp=sharing)
 
 This is a conditions instrument, not a bite guarantee and not a chart for navigation.
 

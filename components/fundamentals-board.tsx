@@ -9,6 +9,7 @@ import { THEATER_META } from "@/lib/data/theaters";
 import { cookieValue } from "@/lib/cookie-jar";
 import { COASTS_COOKIE } from "@/lib/coasts";
 import { fundamentalsSelection, type FundamentalsSelection } from "@/lib/fundamentals-query";
+import { morningHref } from "@/lib/hrefs";
 import {
   MONTH_NAMES,
   WATER_TYPES,
@@ -252,7 +253,7 @@ export function FundamentalsBoard({ nowMonth }: { nowMonth: number }) {
               {typeAreas.map((a) => (
                 <a
                   key={a.id}
-                  href={`/?area=${a.id}&theater=${a.theater}`}
+                  href={morningHref({ areaId: a.id })}
                   className="rounded-full border border-[color:var(--line)] px-3 py-1 text-xs text-[color:var(--cream)]/70 hover:text-[color:var(--cream)]"
                 >
                   {a.shortName}
@@ -389,7 +390,7 @@ export function FundamentalsBoard({ nowMonth }: { nowMonth: number }) {
                     {localAreas.map((a, i) => (
                       <span key={a.id}>
                         {i > 0 ? ", " : ""}
-                        <a className="underline decoration-[color:var(--sea)]/40" href={`/?area=${a.id}&theater=${a.theater}`}>
+                        <a className="underline decoration-[color:var(--sea)]/40" href={morningHref({ areaId: a.id })}>
                           {a.shortName}
                         </a>
                       </span>

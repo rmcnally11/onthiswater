@@ -236,6 +236,7 @@ export function MorningMail({
                       className="size-3.5 accent-[color:var(--copper)]"
                       checked={allOn}
                       onChange={() => toggleTheater(theater)}
+                      aria-label={`All ${meta?.label ?? theater}`}
                     />
                     {allOn ? `All ${meta?.label}` : selected ? `${selected} of ${waters.length}` : `All ${meta?.label}`}
                   </label>
