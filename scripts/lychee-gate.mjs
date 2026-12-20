@@ -67,7 +67,6 @@ function isCachedError(status) {
 // with no status code. If the first copy was a network error, that cached
 // line is the same miss and stays a warning. A cached 404 still fails,
 // because the first copy kept its code or had no transport sibling.
-// A markdown-only tip skips the Vercel preview, so this note stays in code.
 function classifyErrorRows(rows) {
   const firstKind = new Map();
   for (const row of rows) {
