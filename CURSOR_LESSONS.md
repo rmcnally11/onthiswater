@@ -247,4 +247,5 @@ A local production server logs one 404 for `/_vercel/insights/script.js`. That f
 Lychee checks a repeated URL once. The later copies are `Error (cached)` with no status code. On 2026-12-20 the Actions runner got `Connection refused` from `tpwd.texas.gov`. The first copy was a warning. The cached copies failed the job. `scripts/lychee-gate.mjs` now treats a cached error as a warning when the same URL already warned as a network error. A cached 404 still fails. Do not add `tpwd.texas.gov` to `exclude` for this.
 
 `vercel.json` skips a preview when the tip commit changes only markdown. Put the lessons commit before the last code commit, or the preview stays on the previous deploy.
+
 2026-12-20: Expired `/?date=` homepage queries 308-redirect in `proxy.ts` to the live undated view; `/morning/<desk>/<past>` remains the historical archive.
