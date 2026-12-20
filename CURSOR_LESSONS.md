@@ -231,3 +231,15 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 `/book` flashed "Name your book" for a returning visitor. `if (!ready || !book.handle || !unlocked) return <OpenBook />` mounts the form while `ready` is still false. `OpenBook` also called `useBook()` itself, so a second store starts unread and flashes the form again. While the store is loading, render a placeholder the size of the screen that is about to show. A blocking script reads `otw-book-v1` and sets `data-otw-book` before those shells paint: `saved` keeps the book chrome, `new` keeps a form-sized card with the words unpainted, `locked` keeps the lock card. Mount `OpenBook` only once `ready` is true and there is no handle or the book is still locked, and pass `book`, `openBook`, and `unlock` in. Do not give `OpenBook` its own `useBook()`.
 
 **Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.
+
+## 32. Weekly upkeep, 2026-12-20
+
+The HTML letter already linked each desk to `/morning/<desk>`. `/api/letter` still emitted `https://onthiswater.com/?area=<desk>&theater=<coast>` from `letterDeskFields`. A bot that posts the JSON href sends Google the query string. Check the API field, not only the rendered letter. Season chips and the Texas long-record bays had the same query href. The long-record default was `bayLink = "home"`.
+
+A redirect that still lands on 200 is not a dead link, but a moved official page should be rewritten to the URL that answered 200. NOAA red snapper, Bahamas fishing, and Palm Beach parks had moved. The public My Maps links used `/maps/d/u/0/edit`, which redirects to the viewer.
+
+On `/join`, the coast checkbox label is `All Texas` until some waters are off, then it becomes `1 of 7`. A screen reader then loses the coast name. Keep `aria-label="All Texas"` on that checkbox.
+
+`npm audit fix` patched `cross-spawn`, `minimatch`, `semver`, and `typescript-eslint` with no `package.json` change. Do not bump `next` while draft PR #94 is open. Do not run `npm audit fix --force`. The leftover high finding is `@vercel/blob` 2.9.0, and the only fix offered is 3.0.0.
+
+A local production server logs one 404 for `/_vercel/insights/script.js`. That file is not on this machine. It is not a missing site asset.
