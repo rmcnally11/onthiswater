@@ -13,7 +13,7 @@ const TEXAS_WATER_FAQ: Record<string, WaterFaqItem[]> = {
         "Wind, tide, sky, and the moon on Galveston Bay. The wind often moves more water than the tide table. That is a condition read, not a bite.",
     },
     {
-      question: "Where does the tide come from?",
+      question: "Galveston Bay tide and wind today?",
       answer:
         "A live NOAA tide on Galveston Bay, set next to the wind. The page shows the tide curve, the stage, and the next high and low.",
     },
@@ -22,8 +22,9 @@ const TEXAS_WATER_FAQ: Record<string, WaterFaqItem[]> = {
       answer: "About every five minutes. It keeps the latest read of this morning on the bay.",
     },
     {
-      question: "Does it name a place to fish?",
-      answer: "No. It reads the bay. It does not point you at a spot.",
+      question: "Where to fish Galveston this weekend?",
+      answer:
+        "No. This page does not name a place or a spot. It reads the conditions on Galveston Bay for the morning: wind, tide, sky, and the moon. That is a condition read, not a bite.",
     },
   ],
 };

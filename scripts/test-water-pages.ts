@@ -155,6 +155,14 @@ for (const page of WATER_PAGES) {
   assert.match(copy, /tide/);
   assert.match(copy, /moon/i);
   assert.match(copy, /sky/i);
+  assert.equal(
+    faq.some((item) => item.question === "Where to fish Galveston this weekend?"),
+    true,
+  );
+  assert.equal(
+    faq.some((item) => item.question === "Galveston Bay tide and wind today?"),
+    true,
+  );
 }
 
 assert.doesNotMatch(read("lib/water-faq.ts"), scoreWord);
