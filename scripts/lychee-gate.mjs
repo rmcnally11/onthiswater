@@ -58,6 +58,31 @@ function classifyStatus(status) {
   return "failure";
 }
 
+function isCachedError(status) {
+  const text = typeof status?.text === "string" ? status.text.trim() : "";
+  return /^error \(cached\)$/i.test(text) && !(typeof status?.code === "number" && Number.isInteger(status.code));
+}
+
+// Lychee checks a repeated URL once. The later copies are "Error (cached)"
+// with no status code. If the first copy was a network error, that cached
+// line is the same miss and stays a warning. A cached 404 still fails,
+// because the first copy kept its code or had no transport sibling.
+function classifyErrorRows(rows) {
+  const firstKind = new Map();
+  for (const row of rows) {
+    if (isCachedError(row.status)) continue;
+    if (!firstKind.has(row.url)) firstKind.set(row.url, classifyStatus(row.status));
+  }
+  return rows.map((row) => {
+    if (isCachedError(row.status)) {
+      const sibling = firstKind.get(row.url);
+      if (sibling === "warning" || sibling === "ok") return "warning";
+      return "failure";
+    }
+    return classifyStatus(row.status);
+  });
+}
+
 function walk(map, bucket) {
   if (map == null) return { rows: [], problem: null };
   if (typeof map !== "object" || Array.isArray(map)) {
@@ -134,8 +159,9 @@ function classify(report) {
   if (errors.problem) {
     failures.push({ source: "", url: "", reason: errors.problem, code: null });
   }
-  for (const row of errors.rows) {
-    const kind = classifyStatus(row.status);
+  const errorKinds = classifyErrorRows(errors.rows);
+  for (const [index, row] of errors.rows.entries()) {
+    const kind = errorKinds[index];
     const item = itemFrom(row);
     if (kind === "warning") warnings.push(item);
     else if (kind === "failure") failures.push(item);
@@ -421,6 +447,49 @@ function selfTest() {
       { ok: false, failures: 1, warnings: 0 },
     ),
     assertCase("no links", classify(report({ total: 0 })), { ok: false, failures: 1, warnings: 0 }),
+    assertCase(
+      "cached network error stays a warning",
+      classify(
+        report({
+          errors: 2,
+          error_map: {
+            "lib/layers.ts": [
+              entry("https://example.com/refused", {
+                text: "Network error: Connection refused - server may be down or port blocked",
+                details: "Connection refused",
+              }),
+            ],
+            "README.md": [
+              entry("https://example.com/refused", {
+                text: "Error (cached)",
+                details: "Error (cached)",
+              }),
+            ],
+          },
+        }),
+      ),
+      { ok: true, failures: 0, warnings: 2, warningIncludes: "Error (cached)" },
+    ),
+    assertCase(
+      "cached 404 still fails",
+      classify(
+        report({
+          errors: 2,
+          error_map: {
+            "lib/layers.ts": [
+              entry("https://example.com/missing", http(404, "Rejected status code: 404 Not Found")),
+            ],
+            "README.md": [
+              entry("https://example.com/missing", {
+                text: "Error (cached)",
+                details: "Error (cached)",
+              }),
+            ],
+          },
+        }),
+      ),
+      { ok: false, failures: 2, warnings: 0, failureCode: 404 },
+    ),
   ];
 
   if (checks.some((ok) => !ok)) {
