@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ForTheLetterPage from "../app/(public)/for-the-letter/page.tsx";
@@ -157,6 +158,12 @@ for (const bay of texasRecordBays()) {
     `long-record bay ${bay.id} should be /morning/${bay.id}`,
   );
 }
+
+const fundamentalsSource = readFileSync(new URL("../components/fundamentals-board.tsx", import.meta.url), "utf8");
+const longRecordSource = readFileSync(new URL("../components/long-record.tsx", import.meta.url), "utf8");
+assert.equal(fundamentalsSource.includes("/?area="), false, "fundamentals still links a query-string desk");
+assert.match(longRecordSource, /bayLink = "morning"/);
+assert.equal(longRecordSource.includes('bayLink = "home"'), false);
 
 const uniqueMorning = new Set(morningHrefs.map((href) => href.split("?")[0]));
 assert.ok(uniqueMorning.size >= 21, `expected at least 21 morning desks, got ${uniqueMorning.size}`);
