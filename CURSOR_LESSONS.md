@@ -232,6 +232,12 @@ next/font's Geist fallback is `local(Arial)` and Newsreader's is `local(Times Ne
 
 **Rule.** Do not render `OpenBook` while `ready` is false. Do not call `useSearchParams` in a bar that has to be in the first HTML. Do not leave the size-adjust fallback on a `local()` face this browser does not have.
 
+## 32. Pin both Next packages past the December 2026 security release (2026-12-17)
+
+Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.0` and `<= 16.5.1`, including high GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, and GHSA-7v27-pfr2-q832. `next` and `eslint-config-next` are exact pins, so `npm audit fix` leaves them where they are (section 7). Bump both pins together. 16.5.3 is the current patch on that line and adds no security note past 16.5.2.
+
+**Rule.** Both pins move together, and both stay above 16.5.1. Do not use `npm audit fix --force`.
+
 2026-12-20: Expired `/?date=` homepage queries 308-redirect in `proxy.ts` to the live undated view; `/morning/<desk>/<past>` remains the historical archive.
 
 2026-12-20: The undated `/?area=hilton-head` document title is exactly `Hilton Head tides today — wind, go or wait — On This Water`. Set it absolute so the layout suffix is not added again. Dated Hilton Head area titles, `/morning/hilton-head`, and `/water/hilton-head` keep their existing titles.
