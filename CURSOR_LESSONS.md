@@ -247,5 +247,12 @@ A local production server logs one 404 for `/_vercel/insights/script.js`. That f
 Lychee checks a repeated URL once. The later copies are `Error (cached)` with no status code. On 2026-12-20 the Actions runner got `Connection refused` from `tpwd.texas.gov`. The first copy was a warning. The cached copies failed the job. `scripts/lychee-gate.mjs` now treats a cached error as a warning when the same URL already warned as a network error. A cached 404 still fails. Do not add `tpwd.texas.gov` to `exclude` for this.
 
 `vercel.json` skips a preview when the tip commit changes only markdown. Put the lessons commit before the last code commit, or the preview stays on the previous deploy.
+## 32. Pin both Next packages past the December 2026 security release (2026-12-17)
+
+Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.0` and `<= 16.5.1`, including high GHSA-4f2j-f7g9-g3gf, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, and GHSA-7v27-pfr2-q832. `next` and `eslint-config-next` are exact pins, so `npm audit fix` leaves them where they are (section 7). Bump both pins together. 16.5.3 is the current patch on that line and adds no security note past 16.5.2.
+
+**Rule.** Both pins move together, and both stay above 16.5.1. Do not use `npm audit fix --force`.
 
 2026-12-20: Expired `/?date=` homepage queries 308-redirect in `proxy.ts` to the live undated view; `/morning/<desk>/<past>` remains the historical archive.
+
+2026-12-20: The undated `/?area=hilton-head` document title is exactly `Hilton Head tides today — wind, go or wait — On This Water`. Set it absolute so the layout suffix is not added again. Dated Hilton Head area titles, `/morning/hilton-head`, and `/water/hilton-head` keep their existing titles.
