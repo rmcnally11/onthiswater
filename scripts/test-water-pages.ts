@@ -136,12 +136,19 @@ for (const page of WATER_PAGES) {
   assert.ok(faq);
   assert.ok(faq.length >= 3 && faq.length <= 4, String(faq.length));
   const html = renderToStaticMarkup(createElement(WaterFaq, { items: faq }));
-  const ld = JSON.stringify(faqJsonLd(faq));
-  for (const item of faq) {
+  const ldDoc = faqJsonLd(faq);
+  const ld = JSON.stringify(ldDoc);
+  const visibleAnswers = [...html.matchAll(/<dd\b[^>]*>([\s\S]*?)<\/dd>/g)].map((match) => match[1]);
+  assert.equal(visibleAnswers.length, faq.length, "visible FAQ answers");
+  assert.equal(ldDoc.mainEntity.length, faq.length, "JSON-LD FAQ answers");
+  for (const [index, item] of faq.entries()) {
     assert.equal(html.includes(item.question), true, item.question);
     assert.equal(html.includes(item.answer), true, item.answer);
     assert.equal(ld.includes(item.question), true, item.question);
     assert.equal(ld.includes(item.answer), true, item.answer);
+    assert.equal(visibleAnswers[index], item.answer, item.question);
+    assert.equal(ldDoc.mainEntity[index]?.acceptedAnswer.text, item.answer, item.question);
+    assert.equal(visibleAnswers[index], ldDoc.mainEntity[index]?.acceptedAnswer.text, item.question);
   }
   const copy = faq.map((item) => `${item.question}\n${item.answer}`).join("\n");
   assert.doesNotMatch(copy, scoreWord);
@@ -159,6 +166,12 @@ for (const page of WATER_PAGES) {
     faq.some((item) => item.question === "Where to fish Galveston this weekend?"),
     true,
   );
+  const weekend = faq.find((item) => item.question === "Where to fish Galveston this weekend?");
+  assert.ok(weekend);
+  assert.equal(weekend.answer.startsWith("No"), false, weekend.answer);
+  assert.match(weekend.answer, /wind/);
+  assert.match(weekend.answer, /tide/);
+  assert.match(weekend.answer, /go or wait/);
   assert.equal(
     faq.some((item) => item.question === "Galveston Bay tide and wind today?"),
     true,
