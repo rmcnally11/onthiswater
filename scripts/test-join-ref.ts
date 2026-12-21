@@ -76,8 +76,8 @@ assert.equal(joinPage.includes("searchParams"), false);
 assert.equal(joinPage.includes("cookies("), false);
 assert.match(joinMail, /window\.location\.search/);
 assert.equal(joinMail.includes("useSearchParams"), false);
-assert.match(readFileSync(new URL("../components/briefing-panel.tsx", import.meta.url), "utf8"), /desk-\$\{area\.id\}/);
-assert.match(readFileSync(new URL("../components/letter-issue.tsx", import.meta.url), "utf8"), /place="newsletter"/);
+assert.match(readFileSync(new URL("../components/briefing-panel.tsx", import.meta.url), "utf8"), /<JoinStrip areaId=\{area\.id\} \/>/);
+assert.match(readFileSync(new URL("../components/letter-issue.tsx", import.meta.url), "utf8"), /<JoinStrip className="mx-auto max-w-3xl" \/>/);
 assert.match(readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8"), /joinRefForPath/);
 assert.match(readFileSync(new URL("../components/site-footer.tsx", import.meta.url), "utf8"), /joinRefForPath/);
 

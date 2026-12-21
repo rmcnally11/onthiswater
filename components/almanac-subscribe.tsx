@@ -21,13 +21,14 @@ export const ALMANAC_PLACEMENTS = [
 export type AlmanacPlacement = (typeof ALMANAC_PLACEMENTS)[number];
 
 /** Plain subscribe URL. One utm_content per placement. `&` stays `&`. */
-export function almanacSubscribeHref(placement: AlmanacPlacement): string {
+export function almanacSubscribeHref(placement: AlmanacPlacement, areaId?: string): string {
   const params = new URLSearchParams({
     utm_source: "onthiswater",
     utm_medium: "site",
     utm_campaign: "subscribe-block",
     utm_content: placement,
   });
+  if (areaId) params.set("utm_term", areaId);
   return `${SUBSCRIBE_ORIGIN}?${params.toString()}`;
 }
 
