@@ -24,7 +24,7 @@ const TEXAS_WATER_FAQ: Record<string, WaterFaqItem[]> = {
     {
       question: "Where to fish Galveston this weekend?",
       answer:
-        "For the weekend, this page gives the live wind, tide, and go or wait read for Galveston, updated each morning. On Saturday and Sunday the morning read is on this page, and the Saturday Field Letter is the Saturday note. The page reads conditions, not spots.",
+        "For the weekend, this page gives the live wind, tide, and go or wait read for Galveston, updated each morning, Saturday and Sunday included. The Saturday Field Letter brings the same read to your inbox. The page reads conditions, not spots.",
     },
   ],
 };
