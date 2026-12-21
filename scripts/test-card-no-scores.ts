@@ -497,19 +497,29 @@ assert.equal(joinSource.includes("JoinStrip"), false);
 assert.equal(joinHrefs.includes(joinStripHref), false);
 
 const stripSource = readFileSync(new URL("../components/join-strip.tsx", import.meta.url), "utf8");
-assert.match(stripSource, /almanacSubscribeHref\("join-strip"\)/);
+assert.match(stripSource, /almanacSubscribeHref\("join-strip", areaId\)/);
 assert.match(stripSource, /Get the Saturday letter free/);
 assert.match(stripSource, /The Good Pirate&apos;s Almanac/);
 assert.match(stripSource, /The Saturday Field Letter, free in your inbox\./);
-assert.match(stripSource, /place\?: string/);
+assert.match(stripSource, /areaId\?: string/);
 assert.match(stripSource, /data-testid="join-strip"/);
 assert.match(stripSource, /w-full sm:w-auto/);
 assert.equal(stripSource.includes("joinHref"), false);
 assert.equal(stripSource.includes("JoinLink"), false);
 assert.equal(stripSource.includes('href="/join"'), false);
 assert.equal(stripSource.includes("'/join"), false);
+assert.equal(stripSource.includes("does not use it"), false);
 
-const stripHtml = renderToStaticMarkup(createElement(JoinStrip, { place: "home" }));
+assert.equal(
+  almanacSubscribeHref("join-strip"),
+  `${subscribeOrigin}?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=join-strip`,
+);
+assert.equal(
+  almanacSubscribeHref("join-strip", "grand-isle").endsWith("utm_content=join-strip&utm_term=grand-isle"),
+  true,
+);
+
+const stripHtml = renderToStaticMarkup(createElement(JoinStrip));
 const stripHrefs = decodedHrefs(stripHtml);
 assert.deepEqual(stripHrefs, [joinStripHref]);
 assert.equal(
@@ -521,6 +531,25 @@ assert.match(stripHtml, /aria-labelledby="almanac-join-strip-heading"/);
 assert.match(stripHtml, /id="almanac-join-strip-heading"/);
 assert.match(stripHtml, /Get the Saturday letter free/);
 assert.match(stripHtml, /Saturday Field Letter/);
+assert.match(stripHtml, /The Saturday Field Letter, free in your inbox\./);
+assert.doesNotMatch(stripHtml, /of 10|Scores are 1/i);
+
+const galvestonStrip = renderToStaticMarkup(createElement(JoinStrip, { areaId: "galveston" }));
+assert.match(galvestonStrip, /reads Galveston/);
+assert.equal(
+  decodedHrefs(galvestonStrip)[0]?.endsWith("utm_content=join-strip&utm_term=galveston"),
+  true,
+);
+assert.doesNotMatch(galvestonStrip, /of 10|Scores are 1/i);
+
+const grandIsleStrip = renderToStaticMarkup(createElement(JoinStrip, { areaId: "grand-isle" }));
+assert.match(grandIsleStrip, /Grand Isle/);
+assert.match(grandIsleStrip, /Venice/);
+assert.equal(
+  decodedHrefs(grandIsleStrip)[0]?.endsWith("utm_content=join-strip&utm_term=grand-isle"),
+  true,
+);
+assert.doesNotMatch(grandIsleStrip, /of 10|Scores are 1/i);
 
 const footerSource = readFileSync(new URL("../components/site-footer.tsx", import.meta.url), "utf8");
 assert.match(footerSource, /joinHref\(joinRefForPath\(pathname\)\)/);

@@ -1,12 +1,30 @@
 import { almanacSubscribeHref } from "@/components/almanac-subscribe";
+import { letterDeskForArea } from "@/lib/coasts";
+import { AREA_BY_ID } from "@/lib/data/areas";
+import { theaterLabel } from "@/lib/data/theaters";
 import { cn } from "@/lib/utils";
+
+const GENERIC_LINE = "The Saturday Field Letter, free in your inbox.";
+
+function joinStripLine(areaId?: string) {
+  if (!areaId) return GENERIC_LINE;
+  const area = AREA_BY_ID[areaId];
+  const deskId = letterDeskForArea(areaId);
+  if (!area || !deskId) return GENERIC_LINE;
+  if (deskId === areaId) {
+    return `The Saturday Field Letter reads ${area.shortName}. Free in your inbox.`;
+  }
+  const desk = AREA_BY_ID[deskId];
+  if (!desk) return GENERIC_LINE;
+  return `${area.shortName} isn't a letter desk. Saturday's letter reads ${theaterLabel(area.theater)} from ${desk.shortName}. Free in your inbox.`;
+}
 
 export function JoinStrip({
   className,
+  areaId,
 }: {
   className?: string;
-  /** Callers still pass a desk or page ref. This button does not use it. */
-  place?: string;
+  areaId?: string;
 }) {
   const headingId = "almanac-join-strip-heading";
   return (
@@ -21,11 +39,11 @@ export function JoinStrip({
       <div className="min-w-0">
         <p id={headingId} className="kicker text-[color:var(--copper)]">The Good Pirate&apos;s Almanac</p>
         <p className="mt-2 text-sm leading-relaxed text-[color:var(--cream)]/75">
-          The Saturday Field Letter, free in your inbox.
+          {joinStripLine(areaId)}
         </p>
       </div>
       <a
-        href={almanacSubscribeHref("join-strip")}
+        href={almanacSubscribeHref("join-strip", areaId)}
         className="inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--copper)] px-3.5 py-1.5 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90 w-full sm:w-auto"
       >
         Get the Saturday letter free
