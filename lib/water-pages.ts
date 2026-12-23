@@ -218,7 +218,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
     title: "Sabine Lake fishing report: tide & wind",
     absoluteTitle: true,
     description:
-      "Live wind, tide, and go or wait read for Sabine Lake, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+      "Live wind, tide, and go or wait read for Sabine Lake, updated each morning. This page reads conditions on that water, not a bite.",
     h1: "This morning on Sabine Lake.",
     kicker: "River and wind",
     explainer:
@@ -229,7 +229,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
     title: "Matagorda Bay fishing report: tide & wind",
     absoluteTitle: true,
     description:
-      "Live wind, tide, and go or wait read for Matagorda Bay, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+      "Live wind, tide, and go or wait read for Matagorda Bay, updated each morning. This page reads conditions on that water, not a bite.",
     h1: "This morning on Matagorda Bay.",
     kicker: "Wind on a long bay",
     explainer:
@@ -237,7 +237,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
   },
   aransas: {
     waterName: "Aransas / Copano / Redfish",
-    title: "Aransas / Copano / Redfish fishing report: tide & wind",
+    title: "Aransas Bay fishing report: tide & wind",
     absoluteTitle: true,
     description:
       "Live wind, tide, and go or wait read for Aransas / Copano / Redfish, updated each morning. This page reads conditions on that water, not a bite.",
@@ -251,7 +251,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
     title: "Corpus Christi Bay fishing report: tide & wind",
     absoluteTitle: true,
     description:
-      "Live wind, tide, and go or wait read for Corpus Christi Bay, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+      "Live wind, tide, and go or wait read for Corpus Christi Bay, updated each morning. This page reads conditions on that water, not a bite.",
     h1: "This morning on Corpus Christi Bay.",
     kicker: "Pass and bay",
     explainer:
@@ -259,7 +259,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
   },
   baffin: {
     waterName: "Upper Laguna / Baffin",
-    title: "Upper Laguna / Baffin fishing report: tide & wind",
+    title: "Baffin Bay fishing report: tide & wind",
     absoluteTitle: true,
     description:
       "Live wind, tide, and go or wait read for Upper Laguna / Baffin, updated each morning. This page reads conditions on that water, not a bite.",
@@ -273,7 +273,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
     title: "Lower Laguna Madre fishing report: tide & wind",
     absoluteTitle: true,
     description:
-      "Live wind, tide, and go or wait read for Lower Laguna Madre, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+      "Live wind, tide, and go or wait read for Lower Laguna Madre, updated each morning. This page reads conditions on that water, not a bite.",
     h1: "This morning on Lower Laguna Madre.",
     kicker: "Clear and shallow",
     explainer:
