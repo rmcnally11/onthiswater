@@ -8,7 +8,7 @@ import { AREA_BY_ID } from "@/lib/data/areas";
 import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
-import { WATER_PAGES, type WaterPage } from "@/lib/water-pages";
+import { TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
 import { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
@@ -64,11 +64,11 @@ function visible(page: WaterPage) {
   return [page.waterName, page.title, page.description, page.h1, page.kicker, page.explainer].join("\n");
 }
 
-assert.equal(WATER_PAGES.length, DESKS.length);
-assert.equal(WATER_PAGES.length, LETTER_DESK_IDS.length);
+assert.equal(WATER_PAGES.length, DESKS.length + TEXAS_BAY_WATER_IDS.length);
+assert.equal(LETTER_DESK_IDS.length, DESKS.length);
 assert.deepEqual(
   WATER_PAGES.map((page) => page.id),
-  DESKS.map((desk) => desk.areaId),
+  [...DESKS.map((desk) => desk.areaId), ...TEXAS_BAY_WATER_IDS],
 );
 
 const titles = WATER_PAGES.map((page) => page.title);
@@ -82,9 +82,25 @@ for (const page of WATER_PAGES) {
   assert.equal(page.path, `/water/${page.id}`);
   assert.equal(paths.includes(page.path), true, page.path);
   assert.equal(page.absoluteTitle, true, page.id);
-  assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
-  assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);
-  assert.ok(page.title.length <= 60, `${page.title.length} ${page.title}`);
+  const texasBay = (TEXAS_BAY_WATER_IDS as readonly string[]).includes(page.id);
+  if (texasBay) {
+    const searchPlace =
+      page.id === "aransas" ? "Aransas Bay" : page.id === "baffin" ? "Baffin Bay" : page.waterName;
+    assert.equal(page.title, `${searchPlace} fishing report: tide & wind`, page.title);
+    assert.ok(page.title.length < 60, `${page.title.length} ${page.title}`);
+    assert.ok(page.description.length >= 120 && page.description.length <= 160, page.description);
+    assert.match(page.description, /live wind, tide, and go or wait read/i);
+    assert.match(page.description, /updated each morning/);
+    assert.equal(
+      page.description.endsWith("This page reads conditions on that water, not a bite."),
+      true,
+      page.description,
+    );
+  } else {
+    assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
+    assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);
+    assert.ok(page.title.length <= 60, `${page.title.length} ${page.title}`);
+  }
   if (page.id === "galveston") {
     assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water");
   }
@@ -126,7 +142,7 @@ assert.match(pageSource, /<WaterFaq /);
 const texasIds = WATER_PAGES.filter((page) => AREA_BY_ID[page.id]?.theater === "texas").map(
   (page) => page.id,
 );
-assert.deepEqual(texasIds, ["galveston"]);
+assert.deepEqual(texasIds, ["galveston", ...TEXAS_BAY_WATER_IDS]);
 
 for (const page of WATER_PAGES) {
   const faq = waterPageFaq(page.id);
