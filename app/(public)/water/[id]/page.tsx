@@ -15,6 +15,28 @@ import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo
 import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
 
+const NON_NOAA_WATER_IDS = new Set(["andros", "ascension", "alphonse", "horta", "sao-miguel"]);
+
+type WaterTempBriefing = {
+  conditions?: {
+    waterTempF?: number | null;
+    waterTempSource?: string | null;
+  } | null;
+} | null;
+
+/** Live NOAA water temp for a letter water. Null when the gauge did not answer. */
+export function waterTempNowLine(
+  briefing: WaterTempBriefing | undefined,
+  waterId: string,
+): string | null {
+  if (NON_NOAA_WATER_IDS.has(waterId)) return null;
+  if (briefing == null) return null;
+  const tempF = briefing.conditions?.waterTempF;
+  if (tempF == null || !Number.isFinite(tempF)) return null;
+  const source = briefing.conditions?.waterTempSource?.trim() || "NOAA gauge";
+  return `Water temperature now: ${tempF.toFixed(1)}°F (${source})`;
+}
+
 // Five minutes, the same window as the stored gauge. This document does not
 // read cookies, headers, draft mode, or the query, so the CDN can store it.
 // `dynamic = "error"` keeps a stray request API from turning the response
@@ -98,6 +120,7 @@ export default async function WaterLandingPage({
     quietCard(page.waterName)
   );
   const faq = waterPageFaq(page.id);
+  const waterTempLine = waterTempNowLine(briefing, page.id);
 
   return (
     <div className="space-y-8">
@@ -116,7 +139,14 @@ export default async function WaterLandingPage({
       </div>
       <div className="overflow-x-auto">{card}</div>
       <div className="mx-auto max-w-3xl space-y-8">
-        <p className="max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]">{page.explainer}</p>
+        <div>
+          {waterTempLine ? (
+            <p className="mb-2 max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]/80">
+              {waterTempLine}
+            </p>
+          ) : null}
+          <p className="max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]">{page.explainer}</p>
+        </div>
         {faq ? <WaterFaq items={faq} /> : null}
         <AlmanacSubscribe placement="water-page" />
       </div>

@@ -60,7 +60,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     title: "Mobile Bay Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
-      "Live tide and wind on Mobile Bay. The wind often moves more water than the tide table. This is Alabama water, not Venice and not Pensacola. Go or wait is the morning read.",
+      "Live tide, wind, and live water temp on Mobile Bay. Wind often moves more water than the tide table. Alabama water, not Venice or Pensacola. Go or wait.",
     h1: "This morning on Mobile Bay.",
     kicker: "Wind moves the bay",
     explainer:
@@ -137,7 +137,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     title: "Morehead City Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
-      "Live tide and wind at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "Live tide, wind, and live water temp at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Morehead City.",
     kicker: "Inlet and wind",
     explainer:
@@ -148,7 +148,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     title: "Wilmington Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
-      "Live tide and wind at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "Live tide, wind, and live water temp at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide. Go or wait is the morning read.",
     h1: "This morning on Wilmington.",
     kicker: "Cape Fear tide",
     explainer:
@@ -159,7 +159,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     title: "Charleston Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
-      "Live tide and wind on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
+      "Live tide, wind, and live water temp on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
     h1: "This morning on Charleston.",
     kicker: "A moving tide",
     explainer:
@@ -170,7 +170,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
     title: "Hilton Head Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
-      "Live tide and wind on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
+      "Live tide, wind, and live water temp on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
     h1: "This morning on Hilton Head.",
     kicker: "A large tide",
     explainer:

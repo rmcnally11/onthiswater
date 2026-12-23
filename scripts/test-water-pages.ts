@@ -9,6 +9,7 @@ import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
 import { TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
+import { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
@@ -196,5 +197,64 @@ for (const page of WATER_PAGES) {
 
 assert.doesNotMatch(read("lib/water-faq.ts"), scoreWord);
 assert.doesNotMatch(read("components/water-faq.tsx"), scoreWord);
+
+const moreheadTemp = {
+  conditions: { waterTempF: 54.87, waterTempSource: "NOAA 8656483" },
+};
+assert.equal(
+  waterTempNowLine(moreheadTemp, "morehead-city"),
+  "Water temperature now: 54.9°F (NOAA 8656483)",
+);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: 61, waterTempSource: null } }, "galveston"),
+  "Water temperature now: 61.0°F (NOAA gauge)",
+);
+assert.equal(waterTempNowLine(null, "morehead-city"), null);
+assert.equal(waterTempNowLine(undefined, "galveston"), null);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: null, waterTempSource: "NOAA 8656483" } }, "morehead-city"),
+  null,
+);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: undefined, waterTempSource: "NOAA 8656483" } }, "galveston"),
+  null,
+);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: Number.NaN, waterTempSource: "NOAA 8656483" } }, "mobile-bay"),
+  null,
+);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: Number.POSITIVE_INFINITY, waterTempSource: "NOAA 8656483" } }, "wilmington"),
+  null,
+);
+
+const nonNoaaIds = ["andros", "ascension", "alphonse", "horta", "sao-miguel"] as const;
+const fakeGauge = { conditions: { waterTempF: 78.4, waterTempSource: "NOAA 8656483" } };
+for (const id of nonNoaaIds) {
+  assert.equal(waterTempNowLine(fakeGauge, id), null, id);
+  assert.equal(AREA_BY_ID[id]?.noaaStation, null, id);
+}
+
+const waterTempClaim = /water temp/i;
+const liveWaterTemp = /live water temp|live NOAA water temperature/i;
+const describedIds = ["morehead-city", "mobile-bay", "wilmington", "charleston", "hilton-head"] as const;
+for (const id of describedIds) {
+  const page = WATER_PAGES.find((row) => row.id === id);
+  assert.ok(page, id);
+  assert.match(page.description, liveWaterTemp, page.description);
+  assert.ok(page.description.length <= 160, `${id} ${page.description.length}: ${page.description}`);
+}
+for (const page of WATER_PAGES) {
+  if ((nonNoaaIds as readonly string[]).includes(page.id)) {
+    assert.doesNotMatch(page.description, waterTempClaim, page.description);
+    assert.doesNotMatch(page.description, /water temperature/i, page.description);
+  }
+}
+
+assert.match(pageSource, /waterTempNowLine/);
+assert.match(pageSource, /Water temperature now:/);
+assert.match(pageSource, /°F/);
+assert.doesNotMatch(pageSource, /animate-/);
+assert.doesNotMatch(pageSource, /kicker.*[Ww]ater temperature/);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);
