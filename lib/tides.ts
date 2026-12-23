@@ -74,18 +74,26 @@ function anomalySeries(
   return out.slice(-18);
 }
 
+function noPredictions(error: unknown) {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /no predictions data was found/i.test(msg);
+}
+
 export async function loadTides(
   area: Area,
   now = new Date(),
   opts: { observe?: boolean } = {},
 ): Promise<TideAnalysis> {
   const observe = opts.observe ?? true;
+  let fallback: TideAnalysis["fallback"];
   if (area.noaaStation) {
     try {
       const [hilo, hourly, observed, series] = await Promise.all([
         fetchHiLo(area.noaaStation, now, 4),
         fetchHourly(area.noaaStation, now, 4),
-        observe ? fetchLatest(area.noaaStation, "water_level") : Promise.resolve(null),
+        observe
+          ? fetchLatest(area.noaaStation, "water_level").then((latest) => latest.reading)
+          : Promise.resolve(null),
         observe
           ? fetchHourlyObserved(area.noaaStation, new Date(now.getTime() - 18 * 3600000), 1).catch(() => [])
           : Promise.resolve([]),
@@ -111,8 +119,8 @@ export async function loadTides(
           .map((h) => ({ time: h.time, height: h.height, type: h.type })),
         source: "noaa",
       };
-    } catch {
-      // fall through to model
+    } catch (error) {
+      fallback = noPredictions(error) ? "no_predictions" : "fetch_failed";
     }
   }
 
@@ -136,5 +144,6 @@ export async function loadTides(
     rangeTodayFt: heights.length ? Math.max(...heights) - Math.min(...heights) : area.meanRangeFt,
     nextHiLo: hilo.slice(0, 8),
     source: "modeled",
+    fallback,
   };
 }

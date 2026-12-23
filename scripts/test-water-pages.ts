@@ -316,10 +316,11 @@ const galvestonTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(galvestonTides.source, "noaa");
 assert.ok(galvestonTides.hourly.length >= 2);
 const galvestonTemp = await fetchLatest("8771450", "water_temperature");
-assert.equal(galvestonTemp?.value, 62.2);
+assert.equal(galvestonTemp.failed, false);
+assert.equal(galvestonTemp.reading?.value, 62.2);
 assert.equal(
   waterTempNowLine(
-    { conditions: { waterTempF: galvestonTemp?.value ?? null, waterTempSource: "NOAA 8771450" } },
+    { conditions: { waterTempF: galvestonTemp.reading?.value ?? null, waterTempSource: "NOAA 8771450" } },
     "galveston",
   ),
   "Water temperature now: 62.2°F (NOAA 8771450)",
@@ -327,11 +328,13 @@ assert.equal(
 
 const baffinTides = await loadTides(AREA_BY_ID.baffin, now);
 assert.equal(baffinTides.source, "modeled", "Baffin has no tide predictions");
+assert.equal(baffinTides.fallback, "no_predictions");
 const baffinTemp = await fetchLatest("8776604", "water_temperature");
-assert.equal(baffinTemp?.value, 70.9);
+assert.equal(baffinTemp.failed, false);
+assert.equal(baffinTemp.reading?.value, 70.9);
 assert.equal(
   waterTempNowLine(
-    { conditions: { waterTempF: baffinTemp?.value ?? null, waterTempSource: "NOAA 8776604" } },
+    { conditions: { waterTempF: baffinTemp.reading?.value ?? null, waterTempSource: "NOAA 8776604" } },
     "baffin",
   ),
   "Water temperature now: 70.9°F (NOAA 8776604)",
@@ -356,19 +359,58 @@ globalThis.fetch = (async () => {
 }) as typeof fetch;
 const missedTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(missedTides.source, "modeled");
+assert.equal(missedTides.fallback, "fetch_failed");
 const missedTemp = await fetchLatest("8771450", "water_temperature");
-assert.equal(missedTemp, null);
+assert.equal(missedTemp.failed, true);
+assert.equal(missedTemp.reading, null);
 assert.equal(
-  waterTempNowLine({ conditions: { waterTempF: missedTemp?.value ?? null, waterTempSource: null } }, "galveston"),
+  waterTempNowLine({ conditions: { waterTempF: missedTemp.reading?.value ?? null, waterTempSource: null } }, "galveston"),
   null,
 );
+
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  if (url.includes("product=water_temperature")) {
+    return jsonResponse(fixture("noaa-galveston-temp-empty.json"));
+  }
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+const emptyTemp = await fetchLatest("8771450", "water_temperature");
+assert.equal(emptyTemp.failed, false);
+assert.equal(emptyTemp.reading, null);
+
+let tempAttempts = 0;
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  if (url.includes("product=water_temperature")) {
+    tempAttempts += 1;
+    if (tempAttempts === 1) throw new Error("fetch failed");
+    return jsonResponse(fixture("noaa-galveston-temp.json"));
+  }
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+const retriedTemp = await fetchLatest("8771450", "water_temperature");
+assert.equal(retriedTemp.failed, false);
+assert.equal(retriedTemp.reading?.value, 62.2);
+assert.equal(tempAttempts, 2);
+
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  if (url.includes("product=water_temperature")) {
+    return jsonResponse(fixture("noaa-temp-error.json"), 400);
+  }
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+const errorTemp = await fetchLatest("8771450", "water_temperature");
+assert.equal(errorTemp.failed, true);
 
 globalThis.fetch = originalFetch;
 
 function morningSnap(
-  areaId: "galveston" | "andros",
+  areaId: "galveston" | "andros" | "baffin",
   source: "noaa" | "modeled",
   waterTempF: number | null,
+  extra: { fallback?: "no_predictions" | "fetch_failed"; waterTempFailed?: boolean } = {},
 ): MorningSnapshot {
   const area = AREA_BY_ID[areaId];
   return {
@@ -380,7 +422,8 @@ function morningSnap(
       area,
       conditions: {
         waterTempF,
-        tides: { source },
+        waterTempFailed: extra.waterTempFailed ?? false,
+        tides: { source, fallback: extra.fallback },
         weather: { windMph: 8 },
       },
     } as MorningSnapshot["briefing"],
@@ -388,13 +431,15 @@ function morningSnap(
 }
 
 assert.equal(snapshotReady(morningSnap("galveston", "noaa", 62.2)), true);
-assert.equal(snapshotReady(morningSnap("galveston", "modeled", 62.2)), false);
+assert.equal(snapshotReady(morningSnap("galveston", "modeled", 62.2, { fallback: "fetch_failed" })), false);
 assert.equal(snapshotReady(morningSnap("galveston", "noaa", null)), true);
+assert.equal(snapshotReady(morningSnap("galveston", "noaa", null, { waterTempFailed: true })), false);
+assert.equal(snapshotReady(morningSnap("baffin", "modeled", 70.9, { fallback: "no_predictions" })), true);
 assert.equal(snapshotReady(morningSnap("andros", "modeled", null)), true);
 
 const missStore = memorySnapshotStore();
 const missedHour = await readOrCreate(missStore, "galveston-miss", async () =>
-  morningSnap("galveston", "modeled", null),
+  morningSnap("galveston", "modeled", null, { fallback: "fetch_failed" }),
 );
 assert.equal(missedHour.briefing.conditions.tides.source, "modeled");
 const recoveredHour = await readOrCreate(missStore, "galveston-miss", async () =>
@@ -403,9 +448,42 @@ const recoveredHour = await readOrCreate(missStore, "galveston-miss", async () =
 assert.equal(recoveredHour.briefing.conditions.tides.source, "noaa");
 assert.equal(recoveredHour.briefing.conditions.waterTempF, 62.2);
 const keptHour = await readOrCreate(missStore, "galveston-miss", async () =>
-  morningSnap("galveston", "modeled", null),
+  morningSnap("galveston", "modeled", null, { fallback: "fetch_failed" }),
 );
 assert.equal(keptHour.briefing.conditions.tides.source, "noaa");
 assert.equal(keptHour.briefing.conditions.waterTempF, 62.2);
+
+const tempFailStore = memorySnapshotStore();
+const tempMiss = await readOrCreate(tempFailStore, "galveston-temp-miss", async () =>
+  morningSnap("galveston", "noaa", null, { waterTempFailed: true }),
+);
+assert.equal(tempMiss.briefing.conditions.waterTempF, null);
+const tempStored = await tempFailStore.read("galveston-temp-miss");
+assert.equal(tempStored, null);
+const tempRecovered = await readOrCreate(tempFailStore, "galveston-temp-miss", async () =>
+  morningSnap("galveston", "noaa", 62.2),
+);
+assert.equal(tempRecovered.briefing.conditions.waterTempF, 62.2);
+
+const emptyTempStore = memorySnapshotStore();
+await readOrCreate(emptyTempStore, "galveston-temp-empty", async () =>
+  morningSnap("galveston", "noaa", null),
+);
+const emptyStored = await emptyTempStore.read("galveston-temp-empty");
+assert.equal(emptyStored?.briefing.conditions.tides.source, "noaa");
+assert.equal(emptyStored?.briefing.conditions.waterTempF, null);
+
+const baffinStore = memorySnapshotStore();
+await readOrCreate(baffinStore, "baffin-hour", async () =>
+  morningSnap("baffin", "modeled", 70.9, { fallback: "no_predictions" }),
+);
+const baffinStored = await baffinStore.read("baffin-hour");
+assert.equal(baffinStored?.briefing.conditions.tides.fallback, "no_predictions");
+
+const tideFailStore = memorySnapshotStore();
+await readOrCreate(tideFailStore, "galveston-tide-miss", async () =>
+  morningSnap("galveston", "modeled", 62.2, { fallback: "fetch_failed" }),
+);
+assert.equal(await tideFailStore.read("galveston-tide-miss"), null);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);

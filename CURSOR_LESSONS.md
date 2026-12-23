@@ -265,3 +265,5 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 2026-12-23: Before adding a data fetch, check whether the page already fetches the number searchers want and just hides it.
 
 2026-12-23: A NOAA `/water` miss is not a stored hour. Retry CO-OPS and do not cache a modeled tide for a station that has a gauge.
+
+2026-12-23: Store a NOAA hour when the temp station answered with no reading, and when the gauge answered that it has no predictions. Do not store a failed temp read.
