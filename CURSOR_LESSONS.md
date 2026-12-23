@@ -263,3 +263,5 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 2026-12-21: `JoinStrip` `place` was unused. `scripts/test-join-ref.ts` grepped `desk-${area.id}` on the briefing strip and `place="newsletter"` on the letter. Dropping that prop fails CI until those greps name the new call.
 
 2026-12-23: Before adding a data fetch, check whether the page already fetches the number searchers want and just hides it.
+
+2026-12-23: A NOAA `/water` miss is not a stored hour. Retry CO-OPS and do not cache a modeled tide for a station that has a gauge.

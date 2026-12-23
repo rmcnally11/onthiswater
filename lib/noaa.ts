@@ -1,17 +1,47 @@
 import { USER_AGENT } from "@/lib/brand";
-import { fetchExternal } from "@/lib/external-fetch";
+import { fetchExternal, UpstreamTimeout } from "@/lib/external-fetch";
 import { noaaDateSpan, parseNoaaGmt } from "@/lib/time";
 
 const APP = USER_AGENT;
 const BASE = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
 
-async function getJson(url: string, timeoutMs = 2800) {
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function retryable(error: unknown) {
+  if (error instanceof UpstreamTimeout) return true;
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /fetch failed|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
+}
+
+function noaaErrorMessage(json: unknown) {
+  if (!json || typeof json !== "object" || !("error" in json)) return null;
+  const error = (json as { error?: { message?: unknown } }).error;
+  return typeof error?.message === "string" ? error.message : "NOAA error";
+}
+
+async function getJsonOnce(url: string, timeoutMs: number) {
   const res = await fetchExternal(url, {
     headers: { "User-Agent": APP },
     timeoutMs,
   });
-  if (!res.ok) throw new Error(`NOAA ${res.status}`);
-  return res.json();
+  const json = await res.json().catch(() => null);
+  const message = noaaErrorMessage(json);
+  if (!res.ok) throw new Error(message ? `NOAA ${res.status}: ${message}` : `NOAA ${res.status}`);
+  if (message) throw new Error(message);
+  if (!json || typeof json !== "object") throw new Error("NOAA json");
+  return json;
+}
+
+async function getJson(url: string, timeoutMs = 2800) {
+  try {
+    return await getJsonOnce(url, timeoutMs);
+  } catch (error) {
+    if (!retryable(error)) throw error;
+    await sleep(200);
+    return await getJsonOnce(url, timeoutMs);
+  }
 }
 
 function qs(params: Record<string, string>) {
