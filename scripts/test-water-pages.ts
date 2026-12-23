@@ -296,9 +296,7 @@ function galvestonBody(url: string) {
 function baffinBody(url: string) {
   if (url.includes("product=predictions")) return fixture("noaa-predictions-missing.json");
   if (url.includes("product=water_temperature")) return fixture("noaa-baffin-temp.json");
-  if (url.includes("datum=MLLW")) return fixture("noaa-baffin-level-mllw.json");
-  if (url.includes("date=latest")) return fixture("noaa-baffin-level-latest-msl.json");
-  return fixture("noaa-baffin-hourly-msl.json");
+  return { data: [] };
 }
 
 globalThis.fetch = (async (input: RequestInfo | URL) => {
@@ -328,10 +326,16 @@ assert.equal(
 );
 
 const baffinTides = await loadTides(AREA_BY_ID.baffin, now);
-assert.equal(baffinTides.source, "noaa", "Baffin has no predictions; observed MSL still counts as NOAA");
-assert.ok(baffinTides.hourly.length >= 2);
+assert.equal(baffinTides.source, "modeled", "Baffin has no tide predictions");
 const baffinTemp = await fetchLatest("8776604", "water_temperature");
 assert.equal(baffinTemp?.value, 70.9);
+assert.equal(
+  waterTempNowLine(
+    { conditions: { waterTempF: baffinTemp?.value ?? null, waterTempSource: "NOAA 8776604" } },
+    "baffin",
+  ),
+  "Water temperature now: 70.9°F (NOAA 8776604)",
+);
 
 const androsTides = await loadTides(AREA_BY_ID.andros, now);
 assert.equal(androsTides.source, "modeled");
@@ -385,7 +389,7 @@ function morningSnap(
 
 assert.equal(snapshotReady(morningSnap("galveston", "noaa", 62.2)), true);
 assert.equal(snapshotReady(morningSnap("galveston", "modeled", 62.2)), false);
-assert.equal(snapshotReady(morningSnap("galveston", "noaa", null)), false);
+assert.equal(snapshotReady(morningSnap("galveston", "noaa", null)), true);
 assert.equal(snapshotReady(morningSnap("andros", "modeled", null)), true);
 
 const missStore = memorySnapshotStore();

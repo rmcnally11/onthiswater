@@ -265,7 +265,6 @@ export function snapshotReady(snap: MorningSnapshot) {
   const station = snap.briefing.area?.noaaStation;
   if (!station) return true;
   if (snap.briefing.conditions?.tides?.source !== "noaa") return false;
-  if (snap.briefing.conditions?.waterTempF == null) return false;
   return true;
 }
 

@@ -50,22 +50,6 @@ function qs(params: Record<string, string>) {
   return u.toString();
 }
 
-function datumRejected(error: unknown) {
-  const msg = error instanceof Error ? error.message : String(error ?? "");
-  return /datum/i.test(msg);
-}
-
-async function getJsonWithDatum(params: Record<string, string>, timeoutMs = 2800) {
-  try {
-    return await getJson(qs({ ...params, datum: params.datum ?? "MLLW" }), timeoutMs);
-  } catch (error) {
-    if ((params.datum ?? "MLLW") === "MLLW" && datumRejected(error)) {
-      return await getJson(qs({ ...params, datum: "MSL" }), timeoutMs);
-    }
-    throw error;
-  }
-}
-
 export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = 2800) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 86400000), days + 1);
   const json = await getJson(
@@ -118,18 +102,20 @@ export async function fetchHourly(station: string, start: Date, days = 3) {
 
 export async function fetchHourlyObserved(station: string, start: Date, days = 1) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
-  const json = await getJsonWithDatum({
-    product: "water_level",
-    application: APP,
-    begin_date: begin,
-    end_date: end,
-    datum: "MLLW",
-    station,
-    time_zone: "gmt",
-    units: "english",
-    interval: "h",
-    format: "json",
-  });
+  const json = await getJson(
+    qs({
+      product: "water_level",
+      application: APP,
+      begin_date: begin,
+      end_date: end,
+      datum: "MLLW",
+      station,
+      time_zone: "gmt",
+      units: "english",
+      interval: "h",
+      format: "json",
+    }),
+  );
   const rows = (json.data ?? []) as { t: string; v: string }[];
   return rows
     .map((r) => ({
@@ -187,18 +173,18 @@ export async function fetchAirPressure(station: string, at = new Date()) {
 
 export async function fetchLatest(station: string, product: string) {
   try {
-    const params = {
-      date: "latest",
-      station,
-      product,
-      datum: "MLLW",
-      time_zone: "gmt",
-      units: "english",
-      format: "json",
-      application: APP,
-    };
-    const json =
-      product === "water_level" ? await getJsonWithDatum(params) : await getJson(qs(params));
+    const json = await getJson(
+      qs({
+        date: "latest",
+        station,
+        product,
+        datum: "MLLW",
+        time_zone: "gmt",
+        units: "english",
+        format: "json",
+        application: APP,
+      }),
+    );
     const row = json.data?.[0];
     if (!row) return null;
     return {
