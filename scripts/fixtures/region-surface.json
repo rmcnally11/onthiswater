@@ -370,7 +370,7 @@
       "path": "/water/mobile-bay",
       "waterName": "Mobile Bay",
       "title": "Mobile Bay Fishing Report & Conditions | On This Water",
-      "description": "Live tide and wind on Mobile Bay. The wind often moves more water than the tide table. This is Alabama water, not Venice and not Pensacola. Go or wait is the morning read.",
+      "description": "Live tide, wind, and live water temp on Mobile Bay. Wind often moves more water than the tide table. Alabama water, not Venice or Pensacola. Go or wait.",
       "h1": "This morning on Mobile Bay.",
       "kicker": "Wind moves the bay",
       "explainer": "Mobile Bay is a broad estuary off the Mobile-Tensaw delta. The wind often moves more water than the tide table. This page reads the live NOAA tide and that wind. Dauphin Island and Perdido Pass are their own water. Go or wait stays on this bay."
@@ -440,7 +440,7 @@
       "path": "/water/morehead-city",
       "waterName": "Morehead City",
       "title": "Morehead City Fishing Report & Conditions | On This Water",
-      "description": "Live tide and wind at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "description": "Live tide, wind, and live water temp at Morehead City and Beaufort Inlet. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
       "h1": "This morning on Morehead City.",
       "kicker": "Inlet and wind",
       "explainer": "Morehead City watches the tide through Beaufort Inlet and the wind outside. This page reads both. Go or wait is the morning on this water."
@@ -450,7 +450,7 @@
       "path": "/water/wilmington",
       "waterName": "Wilmington",
       "title": "Wilmington Fishing Report & Conditions | On This Water",
-      "description": "Live tide and wind at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide and the wind. Go or wait is the morning read.",
+      "description": "Live tide, wind, and live water temp at Wilmington and Wrightsville, on the Cape Fear. This page reads the NOAA tide. Go or wait is the morning read.",
       "h1": "This morning on Wilmington.",
       "kicker": "Cape Fear tide",
       "explainer": "Wilmington and Wrightsville sit on the Cape Fear. This page reads the NOAA tide and the wind over that water. Go or wait is the pair."
@@ -460,7 +460,7 @@
       "path": "/water/charleston",
       "waterName": "Charleston",
       "title": "Charleston Fishing Report & Conditions | On This Water",
-      "description": "Live tide and wind on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
+      "description": "Live tide, wind, and live water temp on Charleston harbor. The creeks want a moving tide. Go or wait is the morning read.",
       "h1": "This morning on Charleston.",
       "kicker": "A moving tide",
       "explainer": "Charleston has a harbor tide, and the creeks want it moving. This page reads the NOAA tide and the wind. Go or wait is about that water."
@@ -470,7 +470,7 @@
       "path": "/water/hilton-head",
       "waterName": "Hilton Head",
       "title": "Hilton Head Fishing Report & Conditions | On This Water",
-      "description": "Live tide and wind on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
+      "description": "Live tide, wind, and live water temp on Hilton Head and Port Royal Sound. This page reads that large tide and the wind. Go or wait is the morning read.",
       "h1": "This morning on Hilton Head.",
       "kicker": "A large tide",
       "explainer": "Hilton Head looks over Port Royal Sound, where the tide range is large. This page reads that tide and the wind. The morning is go or wait."
