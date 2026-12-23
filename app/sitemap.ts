@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { AREAS } from "@/lib/data/areas";
 import { COAST_HUBS } from "@/lib/coast-hubs";
-import { WATER_PAGES } from "@/lib/water-pages";
+import { TEXAS_BAY_WATER_IDS, WATER_PAGES } from "@/lib/water-pages";
 import { SITE_URL } from "@/lib/brand";
 import { contentLastMod } from "@/lib/archive-paths";
 import { sitemapLetterWeeks } from "@/lib/letter-issues";
@@ -35,8 +35,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: hub.slug === "texas" || hub.slug === "keys" ? 0.9 : 0.8,
   }));
 
-  const landings: MetadataRoute.Sitemap = WATER_PAGES.map((page) => ({
-    url: `${origin}${page.path}`,
+  // Base /water/<id> only. No ?date, ?activity, or dated /morning variants.
+  const landingPaths = new Set(WATER_PAGES.map((page) => page.path));
+  for (const id of TEXAS_BAY_WATER_IDS) landingPaths.add(`/water/${id}`);
+
+  const landings: MetadataRoute.Sitemap = [...landingPaths].map((path) => ({
+    url: `${origin}${path}`,
     changeFrequency: "hourly" as const,
     priority: 0.8,
   }));
