@@ -2,8 +2,22 @@ import { DESKS } from "@/lib/desks";
 
 type DeskId = (typeof DESKS)[number]["areaId"];
 
+/** Texas bay /water landings that are not Saturday-letter desks. */
+export const TEXAS_BAY_WATER_IDS = [
+  "sabine",
+  "matagorda",
+  "aransas",
+  "corpus",
+  "baffin",
+  "lower-laguna",
+] as const;
+
+export type TexasBayWaterId = (typeof TEXAS_BAY_WATER_IDS)[number];
+
+type WaterPageId = DeskId | TexasBayWaterId;
+
 export type WaterPage = {
-  id: DeskId;
+  id: WaterPageId;
   path: string;
   waterName: string;
   title: string;
@@ -11,7 +25,7 @@ export type WaterPage = {
   h1: string;
   kicker: string;
   explainer: string;
-  /** Skip the layout suffix. The title already ends with the brand. */
+  /** Skip the layout suffix. Letter-water titles already end with the brand. */
   absoluteTitle?: boolean;
 };
 
@@ -197,14 +211,94 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
 };
 
-export const WATER_PAGES: WaterPage[] = DESKS.map((desk) => {
-  const copy = WATER_COPY[desk.areaId];
-  return {
-    id: desk.areaId,
-    path: `/water/${desk.areaId}`,
-    ...copy,
-  };
-});
+/** Search copy for the six Texas bay landings. Titles stay under 60 characters. */
+const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
+  sabine: {
+    waterName: "Sabine Lake",
+    title: "Sabine Lake fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Sabine Lake, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+    h1: "This morning on Sabine Lake.",
+    kicker: "River and wind",
+    explainer:
+      "Sabine Lake is a brackish border estuary. River water and the wind both move this lake. This page reads the live tide and that wind, and the morning is go or wait.",
+  },
+  matagorda: {
+    waterName: "Matagorda Bay",
+    title: "Matagorda Bay fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Matagorda Bay, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+    h1: "This morning on Matagorda Bay.",
+    kicker: "Wind on a long bay",
+    explainer:
+      "Matagorda Bay is a long Texas estuary. The wind often moves more water than the tide table. This page reads the live tide and that wind, and the morning is go or wait.",
+  },
+  aransas: {
+    waterName: "Aransas / Copano / Redfish",
+    title: "Aransas / Copano / Redfish fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Aransas / Copano / Redfish, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Aransas, Copano, and Redfish.",
+    kicker: "A small tide",
+    explainer:
+      "This mid-coast water has a small tide. The wind and that tide are the morning read. This page reads both, and the morning is go or wait.",
+  },
+  corpus: {
+    waterName: "Corpus Christi Bay",
+    title: "Corpus Christi Bay fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Corpus Christi Bay, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+    h1: "This morning on Corpus Christi Bay.",
+    kicker: "Pass and bay",
+    explainer:
+      "Corpus Christi Bay mixes bay water with pass current. This page reads the live tide and the wind. Go or wait is the morning read.",
+  },
+  baffin: {
+    waterName: "Upper Laguna / Baffin",
+    title: "Upper Laguna / Baffin fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Upper Laguna / Baffin, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Upper Laguna and Baffin.",
+    kicker: "Skinny water",
+    explainer:
+      "Upper Laguna and Baffin are shallow, and the tide range is small. This page reads that tide and the wind. Go or wait is the morning read.",
+  },
+  "lower-laguna": {
+    waterName: "Lower Laguna Madre",
+    title: "Lower Laguna Madre fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Lower Laguna Madre, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+    h1: "This morning on Lower Laguna Madre.",
+    kicker: "Clear and shallow",
+    explainer:
+      "Lower Laguna Madre is shallow water with a modest tide. This page reads the live tide and the wind. Go or wait is the morning read.",
+  },
+};
+
+export const WATER_PAGES: WaterPage[] = [
+  ...DESKS.map((desk) => {
+    const copy = WATER_COPY[desk.areaId];
+    return {
+      id: desk.areaId,
+      path: `/water/${desk.areaId}`,
+      ...copy,
+    };
+  }),
+  ...TEXAS_BAY_WATER_IDS.map((id) => {
+    const copy = TEXAS_BAY_COPY[id];
+    return {
+      id,
+      path: `/water/${id}`,
+      ...copy,
+    };
+  }),
+];
 
 export function waterPageById(id: string) {
   return WATER_PAGES.find((page) => page.id === id);
