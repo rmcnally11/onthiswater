@@ -510,7 +510,7 @@
       "path": "/water/sabine",
       "waterName": "Sabine Lake",
       "title": "Sabine Lake fishing report: tide & wind",
-      "description": "Live wind, tide, and go or wait read for Sabine Lake, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+      "description": "Live wind, tide, and go or wait read for Sabine Lake, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Sabine Lake.",
       "kicker": "River and wind",
       "explainer": "Sabine Lake is a brackish border estuary. River water and the wind both move this lake. This page reads the live tide and that wind, and the morning is go or wait."
@@ -520,7 +520,7 @@
       "path": "/water/matagorda",
       "waterName": "Matagorda Bay",
       "title": "Matagorda Bay fishing report: tide & wind",
-      "description": "Live wind, tide, and go or wait read for Matagorda Bay, updated each morning. This page reads the conditions on that water. It is a morning read, not a bite.",
+      "description": "Live wind, tide, and go or wait read for Matagorda Bay, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Matagorda Bay.",
       "kicker": "Wind on a long bay",
       "explainer": "Matagorda Bay is a long Texas estuary. The wind often moves more water than the tide table. This page reads the live tide and that wind, and the morning is go or wait."
@@ -529,7 +529,7 @@
       "id": "aransas",
       "path": "/water/aransas",
       "waterName": "Aransas / Copano / Redfish",
-      "title": "Aransas / Copano / Redfish fishing report: tide & wind",
+      "title": "Aransas Bay fishing report: tide & wind",
       "description": "Live wind, tide, and go or wait read for Aransas / Copano / Redfish, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Aransas, Copano, and Redfish.",
       "kicker": "A small tide",
@@ -540,7 +540,7 @@
       "path": "/water/corpus",
       "waterName": "Corpus Christi Bay",
       "title": "Corpus Christi Bay fishing report: tide & wind",
-      "description": "Live wind, tide, and go or wait read for Corpus Christi Bay, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+      "description": "Live wind, tide, and go or wait read for Corpus Christi Bay, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Corpus Christi Bay.",
       "kicker": "Pass and bay",
       "explainer": "Corpus Christi Bay mixes bay water with pass current. This page reads the live tide and the wind. Go or wait is the morning read."
@@ -549,7 +549,7 @@
       "id": "baffin",
       "path": "/water/baffin",
       "waterName": "Upper Laguna / Baffin",
-      "title": "Upper Laguna / Baffin fishing report: tide & wind",
+      "title": "Baffin Bay fishing report: tide & wind",
       "description": "Live wind, tide, and go or wait read for Upper Laguna / Baffin, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Upper Laguna and Baffin.",
       "kicker": "Skinny water",
@@ -560,7 +560,7 @@
       "path": "/water/lower-laguna",
       "waterName": "Lower Laguna Madre",
       "title": "Lower Laguna Madre fishing report: tide & wind",
-      "description": "Live wind, tide, and go or wait read for Lower Laguna Madre, updated each morning. This page reads conditions on that water. It is a morning read, not a bite.",
+      "description": "Live wind, tide, and go or wait read for Lower Laguna Madre, updated each morning. This page reads conditions on that water, not a bite.",
       "h1": "This morning on Lower Laguna Madre.",
       "kicker": "Clear and shallow",
       "explainer": "Lower Laguna Madre is shallow water with a modest tide. This page reads the live tide and the wind. Go or wait is the morning read."

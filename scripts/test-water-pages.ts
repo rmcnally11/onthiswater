@@ -83,11 +83,18 @@ for (const page of WATER_PAGES) {
   assert.equal(page.absoluteTitle, true, page.id);
   const texasBay = (TEXAS_BAY_WATER_IDS as readonly string[]).includes(page.id);
   if (texasBay) {
-    assert.equal(page.title, `${page.waterName} fishing report: tide & wind`, page.title);
+    const searchPlace =
+      page.id === "aransas" ? "Aransas Bay" : page.id === "baffin" ? "Baffin Bay" : page.waterName;
+    assert.equal(page.title, `${searchPlace} fishing report: tide & wind`, page.title);
     assert.ok(page.title.length < 60, `${page.title.length} ${page.title}`);
     assert.ok(page.description.length >= 120 && page.description.length <= 160, page.description);
     assert.match(page.description, /live wind, tide, and go or wait read/i);
     assert.match(page.description, /updated each morning/);
+    assert.equal(
+      page.description.endsWith("This page reads conditions on that water, not a bite."),
+      true,
+      page.description,
+    );
   } else {
     assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
     assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);

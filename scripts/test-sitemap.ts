@@ -77,12 +77,19 @@ for (const id of TEXAS_BAY_WATER_IDS) {
 
   const page = waterPageById(id);
   assert.ok(page, id);
-  assert.equal(page.title, `${page.waterName} fishing report: tide & wind`, page.title);
+  const searchPlace =
+    id === "aransas" ? "Aransas Bay" : id === "baffin" ? "Baffin Bay" : page.waterName;
+  assert.equal(page.title, `${searchPlace} fishing report: tide & wind`, page.title);
   assert.ok(page.title.length < 60, `${page.title.length} ${page.title}`);
   assert.match(page.title, / fishing report: tide & wind$/);
   assert.ok(page.description.length >= 120 && page.description.length <= 160, page.description);
   assert.match(page.description, /live wind, tide, and go or wait read/i);
   assert.match(page.description, /updated each morning/);
+  assert.equal(
+    page.description.endsWith("This page reads conditions on that water, not a bite."),
+    true,
+    page.description,
+  );
 }
 
 assert.equal(
