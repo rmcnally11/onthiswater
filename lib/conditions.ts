@@ -139,7 +139,7 @@ async function weatherFor(area: Area, at: Date, today: boolean): Promise<Weather
       fetchNwsForecast(area.lat, area.lon),
       fetchOpenMeteo(area.lat, area.lon),
     ]);
-    const wind = noaaWind.status === "fulfilled" ? noaaWind.value : null;
+    const wind = noaaWind.status === "fulfilled" ? noaaWind.value.reading : null;
     const nwsVal = nws.status === "fulfilled" ? nws.value : null;
     const nwsNow = nwsVal ? nwsWindNow(nwsVal.periods, at) : null;
     const omNow = om.status === "fulfilled" ? openMeteoAt(om.value, at) : null;
@@ -271,7 +271,9 @@ export async function loadConditions(area: Area, at = new Date()): Promise<Condi
   const [tides, weatherRaw, wt, river, alerts, buoy, hab, sargassum, salinity, air] = await Promise.all([
     loadTides(area, at, { observe: today }),
     weatherFor(area, at, today),
-    today && tempStation ? fetchLatest(tempStation, "water_temperature") : Promise.resolve(null),
+    today && tempStation
+      ? fetchLatest(tempStation, "water_temperature")
+      : Promise.resolve({ failed: false, reading: null }),
     fetchUsgsDischarge(area.id).catch(() => null as RiverNow | null),
     nwsCovers(area) ? fetchNwsAlerts(area.lat, area.lon).catch(() => [] as MarineAlert[]) : Promise.resolve([] as MarineAlert[]),
     today ? fetchNdbc(area.id).catch(() => null as BuoyNow | null) : Promise.resolve(null as BuoyNow | null),
@@ -285,14 +287,16 @@ export async function loadConditions(area: Area, at = new Date()): Promise<Condi
   const weather = attachPressure(weatherRaw, { buoy, air, station: area.noaaStation });
   let waterTempF: number | null = null;
   let waterTempSource: string | null = null;
-  if (wt?.value != null && tempStation) {
-    waterTempF = wt.value;
+  const waterTempFailed = Boolean(tempStation && today && wt.failed);
+  if (wt.reading?.value != null && tempStation) {
+    waterTempF = wt.reading.value;
     waterTempSource = `NOAA ${tempStation}`;
   }
   return {
     areaId: area.id,
     waterTempF,
     waterTempSource,
+    waterTempFailed,
     tides,
     weather,
     moon: moonPhase(at),

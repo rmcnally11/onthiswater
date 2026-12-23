@@ -173,6 +173,8 @@ export type TideAnalysis = {
   nextHiLo: HiLo[];
   hourly: HourlyTide[];
   source: "noaa" | "modeled";
+  /** Set when a NOAA station fell back to the modeled clock. */
+  fallback?: "no_predictions" | "fetch_failed";
 };
 
 export type SkyKind = "clear" | "clouds" | "rain" | "storm";
@@ -264,6 +266,8 @@ export type Conditions = {
   areaId: string;
   waterTempF: number | null;
   waterTempSource: string | null;
+  /** True when the NOAA water-temperature read failed. A station with no reading stays false. */
+  waterTempFailed?: boolean;
   tides: TideAnalysis;
   weather: WeatherNow;
   moon: {

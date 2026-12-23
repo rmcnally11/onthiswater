@@ -264,7 +264,9 @@ export function snapshotReady(snap: MorningSnapshot) {
   if (snap.briefing.kind !== "today") return true;
   const station = snap.briefing.area?.noaaStation;
   if (!station) return true;
-  if (snap.briefing.conditions?.tides?.source !== "noaa") return false;
+  const tides = snap.briefing.conditions?.tides;
+  if (tides?.source !== "noaa" && tides?.fallback !== "no_predictions") return false;
+  if (snap.briefing.conditions?.waterTempFailed) return false;
   return true;
 }
 

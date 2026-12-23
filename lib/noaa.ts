@@ -171,7 +171,20 @@ export async function fetchAirPressure(station: string, at = new Date()) {
   }
 }
 
-export async function fetchLatest(station: string, product: string) {
+export type LatestReading = {
+  time: string;
+  value: number | null;
+  speed: number | null;
+  dir: number | null;
+  gust: number | null;
+  at: Date;
+};
+
+export type LatestResult =
+  | { failed: false; reading: LatestReading | null }
+  | { failed: true; reading: null };
+
+export async function fetchLatest(station: string, product: string): Promise<LatestResult> {
   try {
     const json = await getJson(
       qs({
@@ -186,16 +199,19 @@ export async function fetchLatest(station: string, product: string) {
       }),
     );
     const row = json.data?.[0];
-    if (!row) return null;
+    if (!row) return { failed: false, reading: null };
     return {
-      time: row.t as string,
-      value: row.v != null ? Number(row.v) : null,
-      speed: row.s != null ? Number(row.s) : null,
-      dir: row.d != null ? Number(row.d) : null,
-      gust: row.g != null ? Number(row.g) : null,
-      at: parseNoaaGmt(row.t),
+      failed: false,
+      reading: {
+        time: row.t as string,
+        value: row.v != null ? Number(row.v) : null,
+        speed: row.s != null ? Number(row.s) : null,
+        dir: row.d != null ? Number(row.d) : null,
+        gust: row.g != null ? Number(row.g) : null,
+        at: parseNoaaGmt(row.t),
+      },
     };
   } catch {
-    return null;
+    return { failed: true, reading: null };
   }
 }
