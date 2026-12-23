@@ -1,23 +1,69 @@
 import { USER_AGENT } from "@/lib/brand";
-import { fetchExternal } from "@/lib/external-fetch";
+import { fetchExternal, UpstreamTimeout } from "@/lib/external-fetch";
 import { noaaDateSpan, parseNoaaGmt } from "@/lib/time";
 
 const APP = USER_AGENT;
 const BASE = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
 
-async function getJson(url: string, timeoutMs = 2800) {
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function retryable(error: unknown) {
+  if (error instanceof UpstreamTimeout) return true;
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /fetch failed|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
+}
+
+function noaaErrorMessage(json: unknown) {
+  if (!json || typeof json !== "object" || !("error" in json)) return null;
+  const error = (json as { error?: { message?: unknown } }).error;
+  return typeof error?.message === "string" ? error.message : "NOAA error";
+}
+
+async function getJsonOnce(url: string, timeoutMs: number) {
   const res = await fetchExternal(url, {
     headers: { "User-Agent": APP },
     timeoutMs,
   });
-  if (!res.ok) throw new Error(`NOAA ${res.status}`);
-  return res.json();
+  const json = await res.json().catch(() => null);
+  const message = noaaErrorMessage(json);
+  if (!res.ok) throw new Error(message ? `NOAA ${res.status}: ${message}` : `NOAA ${res.status}`);
+  if (message) throw new Error(message);
+  if (!json || typeof json !== "object") throw new Error("NOAA json");
+  return json;
+}
+
+async function getJson(url: string, timeoutMs = 2800) {
+  try {
+    return await getJsonOnce(url, timeoutMs);
+  } catch (error) {
+    if (!retryable(error)) throw error;
+    await sleep(200);
+    return await getJsonOnce(url, timeoutMs);
+  }
 }
 
 function qs(params: Record<string, string>) {
   const u = new URL(BASE);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   return u.toString();
+}
+
+function datumRejected(error: unknown) {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /datum/i.test(msg);
+}
+
+async function getJsonWithDatum(params: Record<string, string>, timeoutMs = 2800) {
+  try {
+    return await getJson(qs({ ...params, datum: params.datum ?? "MLLW" }), timeoutMs);
+  } catch (error) {
+    if ((params.datum ?? "MLLW") === "MLLW" && datumRejected(error)) {
+      return await getJson(qs({ ...params, datum: "MSL" }), timeoutMs);
+    }
+    throw error;
+  }
 }
 
 export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = 2800) {
@@ -72,20 +118,18 @@ export async function fetchHourly(station: string, start: Date, days = 3) {
 
 export async function fetchHourlyObserved(station: string, start: Date, days = 1) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
-  const json = await getJson(
-    qs({
-      product: "water_level",
-      application: APP,
-      begin_date: begin,
-      end_date: end,
-      datum: "MLLW",
-      station,
-      time_zone: "gmt",
-      units: "english",
-      interval: "h",
-      format: "json",
-    }),
-  );
+  const json = await getJsonWithDatum({
+    product: "water_level",
+    application: APP,
+    begin_date: begin,
+    end_date: end,
+    datum: "MLLW",
+    station,
+    time_zone: "gmt",
+    units: "english",
+    interval: "h",
+    format: "json",
+  });
   const rows = (json.data ?? []) as { t: string; v: string }[];
   return rows
     .map((r) => ({
@@ -143,18 +187,18 @@ export async function fetchAirPressure(station: string, at = new Date()) {
 
 export async function fetchLatest(station: string, product: string) {
   try {
-    const json = await getJson(
-      qs({
-        date: "latest",
-        station,
-        product,
-        datum: "MLLW",
-        time_zone: "gmt",
-        units: "english",
-        format: "json",
-        application: APP,
-      }),
-    );
+    const params = {
+      date: "latest",
+      station,
+      product,
+      datum: "MLLW",
+      time_zone: "gmt",
+      units: "english",
+      format: "json",
+      application: APP,
+    };
+    const json =
+      product === "water_level" ? await getJsonWithDatum(params) : await getJson(qs(params));
     const row = json.data?.[0];
     if (!row) return null;
     return {

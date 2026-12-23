@@ -13,6 +13,14 @@ import { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
+import { fetchLatest } from "@/lib/noaa";
+import { loadTides } from "@/lib/tides";
+import {
+  memorySnapshotStore,
+  readOrCreate,
+  snapshotReady,
+  type MorningSnapshot,
+} from "@/lib/snapshot-store";
 
 const root = new URL("../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
@@ -256,5 +264,144 @@ assert.match(pageSource, /Water temperature now:/);
 assert.match(pageSource, /°F/);
 assert.doesNotMatch(pageSource, /animate-/);
 assert.doesNotMatch(pageSource, /kicker.*[Ww]ater temperature/);
+
+const fixture = (name: string) => JSON.parse(read("scripts/fixtures/" + name));
+const now = new Date("2026-12-23T05:00:00Z");
+const originalFetch = globalThis.fetch;
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function requestUrl(input: RequestInfo | URL) {
+  return typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+}
+
+function galvestonBody(url: string) {
+  if (url.includes("product=predictions") && url.includes("interval=hilo")) {
+    return fixture("noaa-galveston-hilo.json");
+  }
+  if (url.includes("product=predictions")) return fixture("noaa-galveston-hourly.json");
+  if (url.includes("product=water_temperature")) return fixture("noaa-galveston-temp.json");
+  if (url.includes("product=water_level") && url.includes("date=latest")) {
+    return fixture("noaa-galveston-level.json");
+  }
+  if (url.includes("product=water_level")) return fixture("noaa-galveston-observed.json");
+  return { data: [] };
+}
+
+function baffinBody(url: string) {
+  if (url.includes("product=predictions")) return fixture("noaa-predictions-missing.json");
+  if (url.includes("product=water_temperature")) return fixture("noaa-baffin-temp.json");
+  if (url.includes("datum=MLLW")) return fixture("noaa-baffin-level-mllw.json");
+  if (url.includes("date=latest")) return fixture("noaa-baffin-level-latest-msl.json");
+  return fixture("noaa-baffin-hourly-msl.json");
+}
+
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  if (!url.includes("tidesandcurrents.noaa.gov")) {
+    throw new Error(`unexpected fetch ${url}`);
+  }
+  if (url.includes("station=8776604")) {
+    const body = baffinBody(url);
+    const status = body && typeof body === "object" && "error" in body ? 400 : 200;
+    return jsonResponse(body, status);
+  }
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+
+const galvestonTides = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(galvestonTides.source, "noaa");
+assert.ok(galvestonTides.hourly.length >= 2);
+const galvestonTemp = await fetchLatest("8771450", "water_temperature");
+assert.equal(galvestonTemp?.value, 62.2);
+assert.equal(
+  waterTempNowLine(
+    { conditions: { waterTempF: galvestonTemp?.value ?? null, waterTempSource: "NOAA 8771450" } },
+    "galveston",
+  ),
+  "Water temperature now: 62.2°F (NOAA 8771450)",
+);
+
+const baffinTides = await loadTides(AREA_BY_ID.baffin, now);
+assert.equal(baffinTides.source, "noaa", "Baffin has no predictions; observed MSL still counts as NOAA");
+assert.ok(baffinTides.hourly.length >= 2);
+const baffinTemp = await fetchLatest("8776604", "water_temperature");
+assert.equal(baffinTemp?.value, 70.9);
+
+const androsTides = await loadTides(AREA_BY_ID.andros, now);
+assert.equal(androsTides.source, "modeled");
+assert.equal(AREA_BY_ID.andros.noaaStation, null);
+
+let galvestonAttempts = 0;
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  galvestonAttempts += 1;
+  if (galvestonAttempts <= 4) throw new Error("fetch failed");
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+const retriedTides = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(retriedTides.source, "noaa", "one NOAA retry must recover a transient miss");
+
+globalThis.fetch = (async () => {
+  throw new Error("fetch failed");
+}) as typeof fetch;
+const missedTides = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(missedTides.source, "modeled");
+const missedTemp = await fetchLatest("8771450", "water_temperature");
+assert.equal(missedTemp, null);
+assert.equal(
+  waterTempNowLine({ conditions: { waterTempF: missedTemp?.value ?? null, waterTempSource: null } }, "galveston"),
+  null,
+);
+
+globalThis.fetch = originalFetch;
+
+function morningSnap(
+  areaId: "galveston" | "andros",
+  source: "noaa" | "modeled",
+  waterTempF: number | null,
+): MorningSnapshot {
+  const area = AREA_BY_ID[areaId];
+  return {
+    v: 1,
+    yolo: null,
+    briefing: {
+      kind: "today",
+      overall: 6,
+      area,
+      conditions: {
+        waterTempF,
+        tides: { source },
+        weather: { windMph: 8 },
+      },
+    } as MorningSnapshot["briefing"],
+  };
+}
+
+assert.equal(snapshotReady(morningSnap("galveston", "noaa", 62.2)), true);
+assert.equal(snapshotReady(morningSnap("galveston", "modeled", 62.2)), false);
+assert.equal(snapshotReady(morningSnap("galveston", "noaa", null)), false);
+assert.equal(snapshotReady(morningSnap("andros", "modeled", null)), true);
+
+const missStore = memorySnapshotStore();
+const missedHour = await readOrCreate(missStore, "galveston-miss", async () =>
+  morningSnap("galveston", "modeled", null),
+);
+assert.equal(missedHour.briefing.conditions.tides.source, "modeled");
+const recoveredHour = await readOrCreate(missStore, "galveston-miss", async () =>
+  morningSnap("galveston", "noaa", 62.2),
+);
+assert.equal(recoveredHour.briefing.conditions.tides.source, "noaa");
+assert.equal(recoveredHour.briefing.conditions.waterTempF, 62.2);
+const keptHour = await readOrCreate(missStore, "galveston-miss", async () =>
+  morningSnap("galveston", "modeled", null),
+);
+assert.equal(keptHour.briefing.conditions.tides.source, "noaa");
+assert.equal(keptHour.briefing.conditions.waterTempF, 62.2);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);

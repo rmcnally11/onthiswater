@@ -258,6 +258,17 @@ export function windInSnapshot(snap: MorningSnapshot) {
   return snap.briefing.kind !== "today" || weather.windMph != null;
 }
 
+/** A NOAA miss must not occupy the hour. The next reader tries CO-OPS again. */
+export function snapshotReady(snap: MorningSnapshot) {
+  if (!windInSnapshot(snap)) return false;
+  if (snap.briefing.kind !== "today") return true;
+  const station = snap.briefing.area?.noaaStation;
+  if (!station) return true;
+  if (snap.briefing.conditions?.tides?.source !== "noaa") return false;
+  if (snap.briefing.conditions?.waterTempF == null) return false;
+  return true;
+}
+
 /**
  * Read the stored hour. On a miss, compute, write only if the key is still
  * empty, then return whatever is stored so two callers cannot each keep
@@ -280,7 +291,7 @@ export async function readOrCreate(
   if (hit) return hit;
 
   const fresh = clone(await compute());
-  if (!windInSnapshot(fresh)) {
+  if (!snapshotReady(fresh)) {
     const raced = await store.read(key).catch(() => null);
     return raced ?? fresh;
   }

@@ -90,6 +90,7 @@ export async function loadTides(
           ? fetchHourlyObserved(area.noaaStation, new Date(now.getTime() - 18 * 3600000), 1).catch(() => [])
           : Promise.resolve([]),
       ]);
+      if (!hourly.length) throw new Error("NOAA predictions empty");
       const core = analyzeHourly(hourly, now);
       const todayHilo = hilo.filter((h) => Math.abs(h.at.getTime() - now.getTime()) < 20 * 3600000);
       const highs = todayHilo.filter((h) => h.type === "H").map((h) => h.height);
@@ -112,7 +113,30 @@ export async function loadTides(
         source: "noaa",
       };
     } catch {
-      // fall through to model
+      try {
+        const observedHourly = await fetchHourlyObserved(
+          area.noaaStation,
+          new Date(now.getTime() - 6 * 3600000),
+          2,
+        );
+        if (observedHourly.length >= 2) {
+          const core = analyzeHourly(observedHourly, now);
+          const hilo = hiloFromHourly(core.hourly);
+          const heights = core.hourly.map((h) => h.height);
+          const observed = observe ? await fetchLatest(area.noaaStation, "water_level") : null;
+          return {
+            ...core,
+            observedNow: observed?.value ?? core.predictedNow,
+            anomalyFt: null,
+            anomalySeries: [],
+            rangeTodayFt: heights.length ? Math.max(...heights) - Math.min(...heights) : area.meanRangeFt,
+            nextHiLo: hilo.slice(0, 8),
+            source: "noaa",
+          };
+        }
+      } catch {
+        // fall through to model
+      }
     }
   }
 
