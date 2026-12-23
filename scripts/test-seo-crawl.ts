@@ -9,6 +9,7 @@ import { sitemapLetterWeeks } from "@/lib/letter-issues";
 import { canonicalPathForQuery, hasDateOrActivityQuery } from "@/lib/seo";
 import { COAST_HUBS } from "@/lib/coast-hubs";
 import { AREAS } from "@/lib/data/areas";
+import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { WATER_PAGES } from "@/lib/water-pages";
 
 const root = new URL("../", import.meta.url);
@@ -121,7 +122,7 @@ const expected =
 assert.equal(paths.length, expected);
 assert.equal(AREAS.length, 43);
 assert.equal(COAST_HUBS.length, 12);
-assert.equal(WATER_PAGES.length, 16);
+assert.equal(WATER_PAGES.length, 22);
 assert.equal(paths.includes("/newsletter"), true);
 assert.equal(paths.includes("/morning/galveston"), true);
 assert.equal(paths.includes("/texas"), true);
@@ -132,7 +133,13 @@ assert.match(llms, /not a bite report/);
 assert.match(llms, /The Good Pirate's Almanac/);
 assert.match(llms, /https:\/\/thegoodpiratesalmanac\.substack\.com/);
 assert.match(llms, /https:\/\/www\.onthiswater\.com\/newsletter\/2026-08-22/);
-for (const path of ["/", "/calendar", "/compare", "/map", ...WATER_PAGES.map((page) => page.path)]) {
+for (const path of [
+  "/",
+  "/calendar",
+  "/compare",
+  "/map",
+  ...LETTER_DESK_IDS.map((id) => `/water/${id}`),
+]) {
   const url = path === "/" ? `${SITE}/` : `${SITE}${path}`;
   assert.equal(llms.includes(url), true, url);
 }
