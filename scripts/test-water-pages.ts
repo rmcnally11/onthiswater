@@ -9,7 +9,7 @@ import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
 import { TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
-import { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
+import WaterLandingPage, { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
@@ -485,5 +485,32 @@ await readOrCreate(tideFailStore, "galveston-tide-miss", async () =>
   morningSnap("galveston", "modeled", 62.2, { fallback: "fetch_failed" }),
 );
 assert.equal(await tideFailStore.read("galveston-tide-miss"), null);
+
+delete process.env.BLOB_READ_WRITE_TOKEN;
+delete process.env.VERCEL;
+globalThis.fetch = (async () => {
+  throw new Error("fetch failed");
+}) as typeof fetch;
+
+async function renderedWaterPage(id: "galveston" | "matagorda") {
+  const tree = await WaterLandingPage({ params: Promise.resolve({ id }) });
+  return renderToStaticMarkup(tree);
+}
+
+for (const id of ["galveston", "matagorda"] as const) {
+  const html = await renderedWaterPage(id);
+  const h1s = html.match(/<h1[\s>]/g) ?? [];
+  assert.equal(h1s.length, 1, `${id} rendered ${h1s.length} h1 tags`);
+  assert.match(html, /<h1 class="page-title mt-3 text-\[color:var\(--cream\)\]">/);
+  assert.match(html, /On This Water · Texas desk/);
+  const shortName = AREA_BY_ID[id].shortName;
+  assert.match(
+    html,
+    new RegExp(`<h2 class="mt-1 font-heading text-5xl text-\\[color:var\\(--cream\\)\\]">${shortName}</h2>`),
+    `${id} card title`,
+  );
+}
+
+globalThis.fetch = originalFetch;
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);
