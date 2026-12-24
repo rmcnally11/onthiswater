@@ -39,13 +39,29 @@ export function MorningCard({
   area,
   briefing,
   yolo,
+  heading = "h1",
 }: {
   area: ReturnType<typeof getArea>;
   briefing: Briefing;
   yolo: CalendarDay | null;
+  heading?: "h1" | "h2";
 }) {
   const w = briefing.conditions.weather;
   const line = morningLine(briefing, yolo, { noScore: true });
+  const titleClass = "mt-1 font-heading text-5xl text-[color:var(--cream)]";
+  let title;
+  switch (heading) {
+    case "h1":
+      title = <h1 className={titleClass}>{area.shortName}</h1>;
+      break;
+    case "h2":
+      title = <h2 className={titleClass}>{area.shortName}</h2>;
+      break;
+    default: {
+      const exhaustive: never = heading;
+      throw new Error(`Unhandled card heading ${exhaustive}`);
+    }
+  }
 
   return (
     <HouseCardFrame className="box-border h-[675px] w-[1200px]">
@@ -55,7 +71,7 @@ export function MorningCard({
           <p className="kicker text-[color:var(--copper)]">
             On This Water · {theaterLabel(area.theater)} desk
           </p>
-          <h1 className="mt-1 font-heading text-5xl text-[color:var(--cream)]">{area.shortName}</h1>
+          {title}
           <p className="mt-2 max-w-3xl font-heading text-2xl leading-snug text-[color:var(--cream)]/80">{line}</p>
         </div>
       </header>

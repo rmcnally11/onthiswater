@@ -115,7 +115,7 @@ export default async function WaterLandingPage({
   }
 
   const card = briefing ? (
-    <MorningCard area={area} briefing={briefing} yolo={yolo} />
+    <MorningCard area={area} briefing={briefing} yolo={yolo} heading="h2" />
   ) : (
     quietCard(page.waterName)
   );
