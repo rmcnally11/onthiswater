@@ -102,6 +102,7 @@ function DeskCard({ desk, tomorrow }: { desk: DeskIssue; tomorrow?: Briefing | n
               source={c.tides.source}
               station={briefing.area.noaaStation}
               fallback={c.tides.fallback}
+              publishedTable={c.tides.publishedTable}
               windows={briefing.when.map((window) => ({ start: window.start, end: window.end }))}
               height={140}
             />

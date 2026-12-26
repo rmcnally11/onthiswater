@@ -9,6 +9,7 @@ import {
   logTideMiss,
   TIDE_PREDICTION_TIMEOUT_MS,
 } from "@/lib/noaa";
+import { readCommittedPredictions } from "@/lib/tide-table";
 import { parseNoaaGmt } from "@/lib/time";
 import type { AnomalyPoint } from "@/lib/types";
 
@@ -17,10 +18,11 @@ export const TIDE_PREDICTION_REVALIDATE_S = 8 * 3600;
 
 type HiLoPoint = { time: string; height: number; type: "H" | "L"; at: Date };
 type HourlyPoint = { time: string; height: number; at: Date };
-type StoredPredictions = { hilo: HiLoPoint[]; hourly: HourlyPoint[] };
+type StoredPredictions = { hilo: HiLoPoint[]; hourly: HourlyPoint[]; publishedTable?: boolean };
 
 const lastGoodPredictions = new Map<string, StoredPredictions>();
 const stagedPredictions = new Map<string, StoredPredictions>();
+const loggedTables = new Set<string>();
 
 function predictionSlot(station: string, day: string) {
   return `${station}:${day}`;
@@ -117,6 +119,20 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
       lastGoodPredictions.set(station, revived);
       return revived;
     }
+    const table = await readCommittedPredictions(station);
+    if (table && predictionsCover(table.hourly, now)) {
+      if (!loggedTables.has(station)) {
+        loggedTables.add(station);
+        console.warn("[tide-table]", JSON.stringify({ station, fetchedAt: table.fetchedAt }));
+      }
+      const hourlyStart = now.getTime() - 6 * 3600000;
+      const hourlyEnd = now.getTime() + 4 * 86400000;
+      return {
+        hilo: table.hilo.filter((row) => row.at.getTime() >= now.getTime() - 2 * 86400000 && row.at.getTime() <= hourlyEnd),
+        hourly: table.hourly.filter((row) => row.at.getTime() >= hourlyStart && row.at.getTime() <= hourlyEnd),
+        publishedTable: true,
+      };
+    }
     throw error;
   }
 }
@@ -125,6 +141,7 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
 export function clearTidePredictionCacheForTests() {
   lastGoodPredictions.clear();
   stagedPredictions.clear();
+  loggedTables.clear();
 }
 
 function stageFromSlope(slope: number, nearExtrema: boolean, rising: boolean): TideStage {
@@ -221,7 +238,7 @@ export async function loadTides(
           ? fetchHourlyObserved(area.noaaStation, new Date(now.getTime() - 18 * 3600000), 1).catch(() => [])
           : Promise.resolve([]),
       ]);
-      const { hilo, hourly } = predictions;
+      const { hilo, hourly, publishedTable } = predictions;
       const core = analyzeHourly(hourly, now);
       const todayHilo = hilo.filter((h) => Math.abs(h.at.getTime() - now.getTime()) < 20 * 3600000);
       const highs = todayHilo.filter((h) => h.type === "H").map((h) => h.height);
@@ -242,6 +259,7 @@ export async function loadTides(
           .slice(0, 8)
           .map((h) => ({ time: h.time, height: h.height, type: h.type })),
         source: "noaa",
+        publishedTable: publishedTable || undefined,
       };
     } catch (error) {
       fallback = noPredictions(error) ? "no_predictions" : "fetch_failed";

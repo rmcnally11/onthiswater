@@ -33,6 +33,7 @@ export function TideCurve({
   source,
   station,
   fallback,
+  publishedTable,
   windows,
   className,
   height = 168,
@@ -45,6 +46,7 @@ export function TideCurve({
   source?: string;
   station?: string | null;
   fallback?: "no_predictions" | "fetch_failed";
+  publishedTable?: boolean;
   windows?: { start: string; end: string }[];
   className?: string;
   height?: number;
@@ -114,7 +116,9 @@ export function TideCurve({
           {cursor ? ` · ${cursor.label}` : " · drag or hover for the clock"}
         </span>
         <span>
-          {source === "noaa" && gauge ? (
+          {publishedTable && station ? (
+            `NOAA tide predictions, gauge ${station}, published table. Not a buoy.`
+          ) : source === "noaa" && gauge ? (
             <>
               NOAA tide gauge{" "}
               <a

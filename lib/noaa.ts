@@ -38,7 +38,7 @@ async function getJsonOnce(url: string, timeoutMs: number) {
   }
   const message = noaaErrorMessage(json);
   if (!res.ok) {
-    if (res.status === 403) {
+    if (res.status === 403 && new URL(url).searchParams.get("product") === "predictions") {
       logNoaa403(new URL(url).searchParams.get("station"), url, res, text, Date.now() - started);
     }
     const detail = message ?? text.replace(/\s+/g, " ").trim().slice(0, 160);
@@ -102,7 +102,6 @@ export function logTideMiss(detail: Record<string, unknown>) {
 }
 
 const logged403 = new Set<string>();
-let probedNoaa = false;
 
 function headerValue(headers: Headers, name: string) {
   return headers.get(name);
@@ -132,87 +131,7 @@ function logNoaa403(station: string | null, url: string, res: Response, body: st
   );
 }
 
-async function probeOnce(label: string, url: string, headers: Record<string, string>) {
-  const started = Date.now();
-  try {
-    const res = await fetchExternal(url, { headers, timeoutMs: TIDE_PREDICTION_TIMEOUT_MS });
-    const body = await res.text().catch(() => "");
-    console.warn(
-      "[tide-probe]",
-      JSON.stringify({
-        label,
-        status: res.status,
-        elapsedMs: Date.now() - started,
-        server: res.headers.get("server"),
-        via: res.headers.get("via"),
-        xCache: res.headers.get("x-cache"),
-        body: body.replace(/\s+/g, " ").trim().slice(0, 180),
-      }),
-    );
-  } catch (error) {
-    console.warn(
-      "[tide-probe]",
-      JSON.stringify({
-        label,
-        status: null,
-        elapsedMs: Date.now() - started,
-        name: error instanceof Error ? error.name : "Error",
-        message: error instanceof Error ? error.message : String(error ?? ""),
-      }),
-    );
-  }
-}
-
-async function probeNoaaAccess() {
-  if (probedNoaa || !process.env.VERCEL) return;
-  probedNoaa = true;
-  const station = "8771450";
-  const current = qs({
-    product: "predictions",
-    application: APP,
-    date: "today",
-    datum: "MLLW",
-    station,
-    time_zone: "gmt",
-    units: "english",
-    interval: "hilo",
-    format: "json",
-  });
-  const descriptive = qs({
-    product: "predictions",
-    application: "onthiswater",
-    date: "today",
-    datum: "MLLW",
-    station,
-    time_zone: "gmt",
-    units: "english",
-    interval: "hilo",
-    format: "json",
-  });
-  const minimum = qs({
-    product: "predictions",
-    station,
-    date: "today",
-    interval: "hilo",
-    format: "json",
-  });
-  await probeOnce("a-current-ua-and-application", current, {
-    "User-Agent": APP,
-    Accept: "application/json",
-  });
-  await probeOnce("b-application-only", current, { Accept: "application/json" });
-  await probeOnce("c-descriptive-ua", descriptive, {
-    "User-Agent": "OnThisWater/1.0 (+https://www.onthiswater.com)",
-    Accept: "application/json",
-  });
-  await probeOnce("d-minimum-params", minimum, {
-    "User-Agent": "OnThisWater/1.0 (+https://www.onthiswater.com)",
-    Accept: "application/json",
-  });
-}
-
 async function getPredictionJson(url: string, timeoutMs: number) {
-  await probeNoaaAccess();
   const started = Date.now();
   try {
     return await getJson(url, timeoutMs);
