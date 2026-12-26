@@ -8,6 +8,22 @@ import { TideChartGraphic } from "@/components/viz/tide-chart-graphic";
 import { formatInZone } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
+/** Modeled-card line. A mapped station must not be described as missing. */
+export function tideModeledLine(
+  station: string | null | undefined,
+  fallback?: "no_predictions" | "fetch_failed",
+) {
+  if (!station) return "Modeled M2 clock — no NOAA gauge on this water. Not a buoy.";
+  if (fallback === "no_predictions") {
+    return `Modeled M2 clock — NOAA gauge ${station} has no tide predictions. Not a buoy.`;
+  }
+  if (fallback === "fetch_failed" || fallback == null) {
+    return `NOAA gauge ${station} didn't answer this hour, so this is the modeled M2 clock. Not a buoy.`;
+  }
+  const exhaustive: never = fallback;
+  return exhaustive;
+}
+
 export function TideCurve({
   hourly,
   nextHiLo,
@@ -16,6 +32,7 @@ export function TideCurve({
   stage,
   source,
   station,
+  fallback,
   windows,
   className,
   height = 168,
@@ -27,6 +44,7 @@ export function TideCurve({
   stage?: string;
   source?: string;
   station?: string | null;
+  fallback?: "no_predictions" | "fetch_failed";
   windows?: { start: string; end: string }[];
   className?: string;
   height?: number;
@@ -110,7 +128,7 @@ export function TideCurve({
               {` · ${gauge.name} · ft MLLW · not a weather buoy`}
             </>
           ) : source === "modeled" ? (
-            "Modeled M2 clock — no NOAA gauge on this water. Not a buoy."
+            tideModeledLine(station, fallback)
           ) : (
             "ft"
           )}
