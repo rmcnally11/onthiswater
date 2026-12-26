@@ -14,13 +14,7 @@ function sleep(ms: number) {
 function retryable(error: unknown) {
   if (error instanceof UpstreamTimeout) return true;
   const msg = error instanceof Error ? error.message : String(error ?? "");
-  return /fetch failed|NOAA 403|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
-}
-
-function retryWaitMs(error: unknown, attempt: number) {
-  const msg = error instanceof Error ? error.message : String(error ?? "");
-  if (/NOAA 403/.test(msg)) return attempt === 0 ? 400 : 1200;
-  return 200;
+  return /fetch failed|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
 }
 
 function noaaErrorMessage(json: unknown) {
@@ -30,6 +24,7 @@ function noaaErrorMessage(json: unknown) {
 }
 
 async function getJsonOnce(url: string, timeoutMs: number) {
+  const started = Date.now();
   const res = await fetchExternal(url, {
     headers: { "User-Agent": APP, Accept: "application/json" },
     timeoutMs,
@@ -43,6 +38,9 @@ async function getJsonOnce(url: string, timeoutMs: number) {
   }
   const message = noaaErrorMessage(json);
   if (!res.ok) {
+    if (res.status === 403) {
+      logNoaa403(new URL(url).searchParams.get("station"), url, res, text, Date.now() - started);
+    }
     const detail = message ?? text.replace(/\s+/g, " ").trim().slice(0, 160);
     throw new Error(detail ? `NOAA ${res.status}: ${detail}` : `NOAA ${res.status}`);
   }
@@ -63,17 +61,13 @@ async function getJsonOnce(url: string, timeoutMs: number) {
 }
 
 async function getJson(url: string, timeoutMs = 2800) {
-  let last: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      return await getJsonOnce(url, timeoutMs);
-    } catch (error) {
-      last = error;
-      if (!retryable(error) || attempt === 2) throw error;
-      await sleep(retryWaitMs(error, attempt));
-    }
+  try {
+    return await getJsonOnce(url, timeoutMs);
+  } catch (error) {
+    if (!retryable(error)) throw error;
+    await sleep(200);
+    return await getJsonOnce(url, timeoutMs);
   }
-  throw last;
 }
 
 function qs(params: Record<string, string>) {
@@ -107,15 +101,127 @@ export function logTideMiss(detail: Record<string, unknown>) {
   console.warn("[tide-miss]", JSON.stringify(detail));
 }
 
+const logged403 = new Set<string>();
+let probedNoaa = false;
+
+function headerValue(headers: Headers, name: string) {
+  return headers.get(name);
+}
+
+function logNoaa403(station: string | null, url: string, res: Response, body: string, elapsedMs: number) {
+  const product = new URL(url).searchParams.get("product") ?? "unknown";
+  const key = `${station ?? "none"}:${product}`;
+  if (logged403.has(key)) return;
+  logged403.add(key);
+  console.warn(
+    "[tide-403]",
+    JSON.stringify({
+      station,
+      status: res.status,
+      elapsedMs,
+      server: headerValue(res.headers, "server"),
+      via: headerValue(res.headers, "via"),
+      xCache: headerValue(res.headers, "x-cache"),
+      xAmzCfId: headerValue(res.headers, "x-amz-cf-id"),
+      xAmznRequestId: headerValue(res.headers, "x-amzn-requestid"),
+      xAmzApigwId: headerValue(res.headers, "x-amz-apigw-id"),
+      akamai: headerValue(res.headers, "x-akamai-request-id") ?? headerValue(res.headers, "akamai-cache-status"),
+      body: body.replace(/\s+/g, " ").trim().slice(0, 300),
+      url,
+    }),
+  );
+}
+
+async function probeOnce(label: string, url: string, headers: Record<string, string>) {
+  const started = Date.now();
+  try {
+    const res = await fetchExternal(url, { headers, timeoutMs: TIDE_PREDICTION_TIMEOUT_MS });
+    const body = await res.text().catch(() => "");
+    console.warn(
+      "[tide-probe]",
+      JSON.stringify({
+        label,
+        status: res.status,
+        elapsedMs: Date.now() - started,
+        server: res.headers.get("server"),
+        via: res.headers.get("via"),
+        xCache: res.headers.get("x-cache"),
+        body: body.replace(/\s+/g, " ").trim().slice(0, 180),
+      }),
+    );
+  } catch (error) {
+    console.warn(
+      "[tide-probe]",
+      JSON.stringify({
+        label,
+        status: null,
+        elapsedMs: Date.now() - started,
+        name: error instanceof Error ? error.name : "Error",
+        message: error instanceof Error ? error.message : String(error ?? ""),
+      }),
+    );
+  }
+}
+
+async function probeNoaaAccess() {
+  if (probedNoaa || !process.env.VERCEL) return;
+  probedNoaa = true;
+  const station = "8771450";
+  const current = qs({
+    product: "predictions",
+    application: APP,
+    date: "today",
+    datum: "MLLW",
+    station,
+    time_zone: "gmt",
+    units: "english",
+    interval: "hilo",
+    format: "json",
+  });
+  const descriptive = qs({
+    product: "predictions",
+    application: "onthiswater",
+    date: "today",
+    datum: "MLLW",
+    station,
+    time_zone: "gmt",
+    units: "english",
+    interval: "hilo",
+    format: "json",
+  });
+  const minimum = qs({
+    product: "predictions",
+    station,
+    date: "today",
+    interval: "hilo",
+    format: "json",
+  });
+  await probeOnce("a-current-ua-and-application", current, {
+    "User-Agent": APP,
+    Accept: "application/json",
+  });
+  await probeOnce("b-application-only", current, { Accept: "application/json" });
+  await probeOnce("c-descriptive-ua", descriptive, {
+    "User-Agent": "OnThisWater/1.0 (+https://www.onthiswater.com)",
+    Accept: "application/json",
+  });
+  await probeOnce("d-minimum-params", minimum, {
+    "User-Agent": "OnThisWater/1.0 (+https://www.onthiswater.com)",
+    Accept: "application/json",
+  });
+}
+
 async function getPredictionJson(url: string, timeoutMs: number) {
+  await probeNoaaAccess();
   const started = Date.now();
   try {
     return await getJson(url, timeoutMs);
   } catch (error) {
     const statusMatch = error instanceof Error ? /^NOAA (\d{3})\b/.exec(error.message) : null;
+    const status = statusMatch ? Number(statusMatch[1]) : null;
     logTideMiss({
       ...tideMissFields(url),
-      status: statusMatch ? Number(statusMatch[1]) : null,
+      status,
       ...errorFields(error),
       elapsedMs: Date.now() - started,
     });

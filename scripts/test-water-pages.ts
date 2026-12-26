@@ -338,7 +338,8 @@ const noaaSource = read("lib/noaa.ts");
 assert.match(noaaSource, /TIDE_PREDICTION_TIMEOUT_MS = 6000/);
 assert.match(noaaSource, /timeoutMs = 2800/);
 assert.match(noaaSource, /\[tide-miss\]/);
-assert.match(noaaSource, /NOAA 403/);
+assert.match(noaaSource, /\[tide-403\]/);
+assert.doesNotMatch(noaaSource, /NOAA 403/);
 assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
 assert.match(read("lib/tides.ts"), /\[tide-miss\]|logTideMiss/);
 const spanNow = new Date("2026-12-26T02:36:00Z");
@@ -394,18 +395,19 @@ const retriedTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(retriedTides.source, "noaa", "one NOAA retry must recover a transient miss");
 
 clearTidePredictionCacheForTests();
-let forbiddenThenOk = 0;
-globalThis.fetch = (async (input: RequestInfo | URL) => {
-  const url = requestUrl(input);
-  forbiddenThenOk += 1;
-  if (forbiddenThenOk <= 2) {
-    return new Response("forbidden", { status: 403, headers: { "content-type": "text/plain" } });
-  }
-  return jsonResponse(galvestonBody(url));
+let forbiddenCalls = 0;
+globalThis.fetch = (async () => {
+  forbiddenCalls += 1;
+  return new Response("forbidden", { status: 403, headers: { "content-type": "text/plain", server: "CloudFront" } });
 }) as typeof fetch;
-const recovered403 = await loadTides(AREA_BY_ID.galveston, now);
-assert.equal(recovered403.source, "noaa", "a NOAA 403 must retry and keep the gauge");
-assert.equal(recovered403.fallback, undefined);
+const blocked403 = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(blocked403.source, "modeled", "a NOAA 403 is not retried");
+assert.equal(blocked403.fallback, "fetch_failed");
+assert.ok(forbiddenCalls <= 4, "a 403 must not be retried");
+
+globalThis.fetch = (async (input: RequestInfo | URL) => jsonResponse(galvestonBody(requestUrl(input)))) as typeof fetch;
+const refilled = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(refilled.source, "noaa");
 
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");
