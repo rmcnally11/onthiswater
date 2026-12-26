@@ -52,9 +52,50 @@ function qs(params: Record<string, string>) {
   return u.toString();
 }
 
+function tideMissFields(url: string) {
+  const params = new URL(url).searchParams;
+  return {
+    station: params.get("station"),
+    product: params.get("product"),
+    begin_date: params.get("begin_date"),
+    end_date: params.get("end_date"),
+    datum: params.get("datum"),
+    interval: params.get("interval"),
+    units: params.get("units"),
+    time_zone: params.get("time_zone"),
+    application: params.get("application"),
+  };
+}
+
+function errorFields(error: unknown) {
+  if (error instanceof Error) return { name: error.name, message: error.message };
+  return { name: "Error", message: String(error ?? "") };
+}
+
+/** Greppable in Vercel runtime logs. No secrets. */
+export function logTideMiss(detail: Record<string, unknown>) {
+  console.warn("[tide-miss]", JSON.stringify(detail));
+}
+
+async function getPredictionJson(url: string, timeoutMs: number) {
+  const started = Date.now();
+  try {
+    return await getJson(url, timeoutMs);
+  } catch (error) {
+    const statusMatch = error instanceof Error ? /^NOAA (\d{3})\b/.exec(error.message) : null;
+    logTideMiss({
+      ...tideMissFields(url),
+      status: statusMatch ? Number(statusMatch[1]) : null,
+      ...errorFields(error),
+      elapsedMs: Date.now() - started,
+    });
+    throw error;
+  }
+}
+
 export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 86400000), days + 1);
-  const json = await getJson(
+  const json = await getPredictionJson(
     qs({
       product: "predictions",
       application: APP,
@@ -80,7 +121,7 @@ export async function fetchHiLo(station: string, start: Date, days = 3, timeoutM
 
 export async function fetchHourly(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
-  const json = await getJson(
+  const json = await getPredictionJson(
     qs({
       product: "predictions",
       application: APP,

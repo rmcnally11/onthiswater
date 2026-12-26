@@ -6,6 +6,7 @@ import {
   fetchHourly,
   fetchHourlyObserved,
   fetchLatest,
+  logTideMiss,
   TIDE_PREDICTION_TIMEOUT_MS,
 } from "@/lib/noaa";
 import { parseNoaaGmt } from "@/lib/time";
@@ -98,6 +99,14 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
     await writeCachedPredictions(station, utcDay(now), live);
     return live;
   } catch (error) {
+    logTideMiss({
+      station,
+      product: "predictions",
+      stage: "loadPredictions",
+      name: error instanceof Error ? error.name : "Error",
+      message: error instanceof Error ? error.message : String(error ?? ""),
+      elapsedMs: null,
+    });
     const memory = lastGoodPredictions.get(station);
     if (memory && predictionsCover(memory.hourly, now)) return memory;
     for (const day of [utcDay(now), utcDay(new Date(now.getTime() - 86400000))]) {
@@ -236,6 +245,15 @@ export async function loadTides(
       };
     } catch (error) {
       fallback = noPredictions(error) ? "no_predictions" : "fetch_failed";
+      logTideMiss({
+        station: area.noaaStation,
+        product: "predictions",
+        stage: "loadTides",
+        fallback,
+        name: error instanceof Error ? error.name : "Error",
+        message: error instanceof Error ? error.message : String(error ?? ""),
+        elapsedMs: null,
+      });
     }
   }
 

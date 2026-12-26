@@ -16,6 +16,7 @@ import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
 import { fetchLatest } from "@/lib/noaa";
+import { noaaDateSpan } from "@/lib/time";
 import { clearTidePredictionCacheForTests, loadTides } from "@/lib/tides";
 import { TideCurve, tideModeledLine } from "../components/viz/tide-curve.tsx";
 import { MorningCard } from "../app/(cards)/card/page.tsx";
@@ -336,7 +337,18 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
 const noaaSource = read("lib/noaa.ts");
 assert.match(noaaSource, /TIDE_PREDICTION_TIMEOUT_MS = 6000/);
 assert.match(noaaSource, /timeoutMs = 2800/);
+assert.match(noaaSource, /\[tide-miss\]/);
 assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
+assert.match(read("lib/tides.ts"), /\[tide-miss\]|logTideMiss/);
+const spanNow = new Date("2026-12-26T02:36:00Z");
+const hiloSpan = noaaDateSpan(new Date(spanNow.getTime() - 86400000), 5);
+const hourlySpan = noaaDateSpan(new Date(spanNow.getTime() - 6 * 3600000), 4);
+assert.equal(hiloSpan.begin, "20261225");
+assert.equal(hiloSpan.end, "20261230");
+assert.equal(hourlySpan.begin, "20261225");
+assert.equal(hourlySpan.end, "20261229");
+assert.ok(hiloSpan.begin < hiloSpan.end);
+assert.ok(hourlySpan.begin < hourlySpan.end);
 
 const galvestonTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(galvestonTides.source, "noaa");
@@ -402,9 +414,25 @@ assert.doesNotMatch(cachedCard, /modeled M2 clock/);
 assert.doesNotMatch(cachedCard, /didn't answer this hour/);
 
 clearTidePredictionCacheForTests();
+const tideMissLines: string[] = [];
+const warn = console.warn;
+console.warn = (...args: unknown[]) => {
+  tideMissLines.push(args.map(String).join(" "));
+};
 const missedTides = await loadTides(AREA_BY_ID.galveston, now);
+console.warn = warn;
 assert.equal(missedTides.source, "modeled");
 assert.equal(missedTides.fallback, "fetch_failed");
+assert.equal(
+  tideMissLines.some((line) => line.includes("[tide-miss]") && line.includes("8771450") && line.includes("hilo")),
+  true,
+  tideMissLines.join("\n"),
+);
+assert.equal(
+  tideMissLines.some((line) => line.includes("[tide-miss]") && line.includes("loadTides")),
+  true,
+  tideMissLines.join("\n"),
+);
 const missedTemp = await fetchLatest("8771450", "water_temperature");
 assert.equal(missedTemp.failed, true);
 assert.equal(missedTemp.reading, null);
