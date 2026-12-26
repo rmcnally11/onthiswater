@@ -338,6 +338,7 @@ const noaaSource = read("lib/noaa.ts");
 assert.match(noaaSource, /TIDE_PREDICTION_TIMEOUT_MS = 6000/);
 assert.match(noaaSource, /timeoutMs = 2800/);
 assert.match(noaaSource, /\[tide-miss\]/);
+assert.match(noaaSource, /NOAA 403/);
 assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
 assert.match(read("lib/tides.ts"), /\[tide-miss\]|logTideMiss/);
 const spanNow = new Date("2026-12-26T02:36:00Z");
@@ -391,6 +392,20 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
 }) as typeof fetch;
 const retriedTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(retriedTides.source, "noaa", "one NOAA retry must recover a transient miss");
+
+clearTidePredictionCacheForTests();
+let forbiddenThenOk = 0;
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = requestUrl(input);
+  forbiddenThenOk += 1;
+  if (forbiddenThenOk <= 2) {
+    return new Response("forbidden", { status: 403, headers: { "content-type": "text/plain" } });
+  }
+  return jsonResponse(galvestonBody(url));
+}) as typeof fetch;
+const recovered403 = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(recovered403.source, "noaa", "a NOAA 403 must retry and keep the gauge");
+assert.equal(recovered403.fallback, undefined);
 
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");

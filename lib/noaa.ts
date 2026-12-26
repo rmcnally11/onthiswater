@@ -14,7 +14,13 @@ function sleep(ms: number) {
 function retryable(error: unknown) {
   if (error instanceof UpstreamTimeout) return true;
   const msg = error instanceof Error ? error.message : String(error ?? "");
-  return /fetch failed|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
+  return /fetch failed|NOAA 403|NOAA 5\d\d|ECONNRESET|ETIMEDOUT|network/i.test(msg);
+}
+
+function retryWaitMs(error: unknown, attempt: number) {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  if (/NOAA 403/.test(msg)) return attempt === 0 ? 400 : 1200;
+  return 200;
 }
 
 function noaaErrorMessage(json: unknown) {
@@ -25,25 +31,49 @@ function noaaErrorMessage(json: unknown) {
 
 async function getJsonOnce(url: string, timeoutMs: number) {
   const res = await fetchExternal(url, {
-    headers: { "User-Agent": APP },
+    headers: { "User-Agent": APP, Accept: "application/json" },
     timeoutMs,
   });
-  const json = await res.json().catch(() => null);
+  const text = await res.text().catch(() => "");
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
   const message = noaaErrorMessage(json);
-  if (!res.ok) throw new Error(message ? `NOAA ${res.status}: ${message}` : `NOAA ${res.status}`);
+  if (!res.ok) {
+    const detail = message ?? text.replace(/\s+/g, " ").trim().slice(0, 160);
+    throw new Error(detail ? `NOAA ${res.status}: ${detail}` : `NOAA ${res.status}`);
+  }
   if (message) throw new Error(message);
   if (!json || typeof json !== "object") throw new Error("NOAA json");
-  return json;
+  return json as {
+    predictions?: { t: string; v: string; type: "H" | "L" }[];
+    data?: {
+      t: string;
+      v: string;
+      s?: string;
+      d?: string;
+      g?: string;
+    }[];
+    metadata?: { name?: unknown };
+    error?: { message?: unknown };
+  };
 }
 
 async function getJson(url: string, timeoutMs = 2800) {
-  try {
-    return await getJsonOnce(url, timeoutMs);
-  } catch (error) {
-    if (!retryable(error)) throw error;
-    await sleep(200);
-    return await getJsonOnce(url, timeoutMs);
+  let last: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await getJsonOnce(url, timeoutMs);
+    } catch (error) {
+      last = error;
+      if (!retryable(error) || attempt === 2) throw error;
+      await sleep(retryWaitMs(error, attempt));
+    }
   }
+  throw last;
 }
 
 function qs(params: Record<string, string>) {
