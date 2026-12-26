@@ -210,12 +210,12 @@ export async function MorningDesk({
               theater: briefing.area.theater,
               activity: briefing.activity,
             })}
-            className="text-[color:var(--cream)]/60 underline"
+            className="text-[color:var(--cream)]/75 underline"
           >
             Best dry day
           </a>
           {waterPage ? (
-            <a href={waterPage.path} className="text-[color:var(--cream)]/60 underline">
+            <a href={waterPage.path} className="text-[color:var(--cream)]/75 underline">
               Fishing report
             </a>
           ) : null}
