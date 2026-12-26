@@ -17,6 +17,8 @@ import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
 import { fetchLatest } from "@/lib/noaa";
 import { loadTides } from "@/lib/tides";
+import { TideCurve, tideModeledLine } from "../components/viz/tide-curve.tsx";
+import { MorningCard } from "../app/(cards)/card/page.tsx";
 import {
   memorySnapshotStore,
   readOrCreate,
@@ -144,7 +146,19 @@ for (const page of WATER_PAGES) {
   for (const field of [page.waterName, page.description, page.h1, page.kicker, page.explainer]) {
     assert.equal(field.includes(page.id), false, `${page.id} ${field}`);
   }
+  if (/NOAA tide/i.test(copy)) {
+    assert.equal(
+      typeof AREA_BY_ID[page.id]?.noaaStation,
+      "string",
+      `${page.id} copy mentions NOAA tide`,
+    );
+  }
 }
+
+assert.equal(AREA_BY_ID["grand-isle"]?.noaaStation, "8761724");
+assert.equal(AREA_BY_ID.marathon?.noaaStation, "8723970");
+assert.match(WATER_PAGES.find((page) => page.id === "grand-isle")?.explainer ?? "", /NOAA tide/);
+assert.match(WATER_PAGES.find((page) => page.id === "marathon")?.explainer ?? "", /NOAA tide/);
 
 assert.doesNotMatch(pageSource, scoreDigits);
 assert.doesNotMatch(pageSource, scoreWord);
@@ -517,6 +531,82 @@ for (const id of ["galveston", "matagorda"] as const) {
     `${id} card title`,
   );
 }
+
+globalThis.fetch = originalFetch;
+
+const curveHours = [0, 1, 2, 3, 4, 5].map((hour) => ({
+  time: `2026-12-26 ${String(hour).padStart(2, "0")}:00`,
+  height: hour < 3 ? hour * 0.2 : (5 - hour) * 0.2,
+}));
+
+function curveHtml(
+  station: string | null,
+  fallback?: "no_predictions" | "fetch_failed",
+) {
+  return renderToStaticMarkup(
+    createElement(TideCurve, {
+      hourly: curveHours,
+      timezone: "America/Chicago",
+      source: "modeled",
+      station,
+      fallback,
+    }),
+  );
+}
+
+assert.equal(
+  tideModeledLine("8723970", "fetch_failed"),
+  "NOAA gauge 8723970 didn't answer this hour, so this is the modeled M2 clock. Not a buoy.",
+);
+assert.equal(
+  tideModeledLine(null),
+  "Modeled M2 clock — no NOAA gauge on this water. Not a buoy.",
+);
+assert.equal(
+  tideModeledLine("8776604", "no_predictions"),
+  "Modeled M2 clock — NOAA gauge 8776604 has no tide predictions. Not a buoy.",
+);
+
+globalThis.fetch = (async () => {
+  throw new Error("fetch failed");
+}) as typeof fetch;
+const marathonMiss = await loadTides(AREA_BY_ID.marathon, now);
+assert.equal(marathonMiss.source, "modeled");
+assert.equal(marathonMiss.fallback, "fetch_failed");
+const marathonMissHtml = curveHtml(AREA_BY_ID.marathon.noaaStation, marathonMiss.fallback).replaceAll(
+  "&#x27;",
+  "'",
+);
+assert.match(marathonMissHtml, /NOAA gauge 8723970 didn't answer this hour/);
+assert.doesNotMatch(marathonMissHtml, /no NOAA gauge/);
+const marathonCard = renderToStaticMarkup(
+  createElement(MorningCard, {
+    area: AREA_BY_ID.marathon,
+    briefing: {
+      kind: "today",
+      overall: 6,
+      area: AREA_BY_ID.marathon,
+      when: [],
+      conditions: {
+        tides: { ...marathonMiss, hourly: curveHours },
+        weather: { windMph: 8, wx: "clear" },
+        moon: { phase: 0.5, illumination: 0.5, name: "Half", springNeap: "mid" },
+      },
+    } as MorningSnapshot["briefing"],
+    yolo: null,
+    heading: "h2",
+  }),
+);
+assert.match(marathonCard.replaceAll("&#x27;", "'"), /NOAA gauge 8723970 didn't answer this hour/);
+assert.doesNotMatch(marathonCard, /no NOAA gauge/);
+
+const androsHtml = curveHtml(AREA_BY_ID.andros.noaaStation);
+assert.match(androsHtml, /Modeled M2 clock — no NOAA gauge on this water\. Not a buoy\./);
+assert.doesNotMatch(androsHtml, /didn't answer/);
+const baffinHtml = curveHtml(AREA_BY_ID.baffin.noaaStation, "no_predictions");
+assert.match(baffinHtml, /NOAA gauge 8776604 has no tide predictions/);
+assert.doesNotMatch(baffinHtml, /no NOAA gauge/);
+assert.doesNotMatch(baffinHtml, /didn't answer/);
 
 globalThis.fetch = originalFetch;
 

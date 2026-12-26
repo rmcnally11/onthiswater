@@ -99,6 +99,7 @@ export function MorningCard({
           stage={briefing.conditions.tides.stage}
           source={briefing.conditions.tides.source}
           station={area.noaaStation}
+          fallback={briefing.conditions.tides.fallback}
           windows={briefing.when}
           height={168}
         />
