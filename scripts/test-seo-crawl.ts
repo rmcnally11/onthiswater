@@ -150,4 +150,17 @@ assert.equal(/honey/i.test(llms), false);
 assert.equal(/rollover/i.test(llms), false);
 assert.equal(/bite/i.test(llms.replaceAll("not a bite report", "")), false);
 
+const briefingSource = read("components/briefing-panel.tsx");
+assert.match(briefingSource, /import \{ waterPageById \} from "@\/lib\/water-pages";/);
+assert.match(briefingSource, /waterPageById\(area\.id\)/);
+assert.match(briefingSource, /\{waterPage \? \(/);
+assert.match(briefingSource, /href=\{waterPage\.path\}/);
+assert.match(briefingSource, /<JoinStrip areaId=\{area\.id\} \/>/);
+const waterReportLabel = "{waterPage.waterName} fishing report";
+assert.equal(briefingSource.includes(waterReportLabel), true);
+assert.equal(/\d/.test(waterReportLabel), false);
+assert.equal(/bite/i.test(waterReportLabel), false);
+assert.equal(/honey hole/i.test(waterReportLabel), false);
+assert.equal(/Rollover/.test(waterReportLabel), false);
+
 console.log(`ok seo crawl; sitemap ${paths.length}`);

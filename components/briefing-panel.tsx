@@ -36,6 +36,7 @@ import { DockPostedHandoff } from "@/components/dock-posted-handoff";
 import { JoinStrip } from "@/components/join-strip";
 import { LogCatchLaunch } from "@/components/log-catch";
 import { logContextFromBriefing } from "@/lib/book";
+import { waterPageById } from "@/lib/water-pages";
 import { FieldLetterHeader, PrintSheet, RoomSaltWater } from "@/components/house-art";
 
 function tideClock(stamp: string, tz: string) {
@@ -57,6 +58,7 @@ export function BriefingPanel({
   tomorrow?: Briefing | null;
 }) {
   const { area, conditions } = briefing;
+  const waterPage = waterPageById(area.id);
   const calHref = `/calendar?area=${area.id}&theater=${area.theater}${briefing.activity !== "all" ? `&activity=${briefing.activity}` : ""}`;
   const neighbor = neighborArea(area);
   const line = morningLine(briefing, yolo);
@@ -484,6 +486,9 @@ export function BriefingPanel({
         >
           Morning dispatch
         </a>
+        {waterPage ? (
+          <a href={waterPage.path} className="rounded-full border border-[color:var(--line)] px-3 py-1.5 text-[color:var(--cream)]/75 hover:text-[color:var(--cream)]">{waterPage.waterName} fishing report</a>
+        ) : null}
       </div>
 
       {upcomingSlot}
