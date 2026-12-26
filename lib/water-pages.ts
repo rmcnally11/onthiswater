@@ -14,7 +14,12 @@ export const TEXAS_BAY_WATER_IDS = [
 
 export type TexasBayWaterId = (typeof TEXAS_BAY_WATER_IDS)[number];
 
-type WaterPageId = DeskId | TexasBayWaterId;
+/** Non-desk /water landings with existing NOAA stations and fragmented /?area= demand. */
+export const HIGH_DEMAND_WATER_IDS = ["grand-isle", "marathon"] as const;
+
+export type HighDemandWaterId = (typeof HIGH_DEMAND_WATER_IDS)[number];
+
+type WaterPageId = DeskId | TexasBayWaterId | HighDemandWaterId;
 
 export type WaterPage = {
   id: WaterPageId;
@@ -281,6 +286,32 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
   },
 };
 
+/** Search copy for Grand Isle and Marathon. Titles stay under 60 characters. */
+const HIGH_DEMAND_COPY: Record<HighDemandWaterId, WaterCopy> = {
+  "grand-isle": {
+    waterName: "Grand Isle",
+    title: "Grand Isle fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Grand Isle, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Grand Isle.",
+    kicker: "Bay and beach",
+    explainer:
+      "Grand Isle is a Louisiana barrier island. Barataria and Caminada sit on either side of it. This page reads the live NOAA tide and the wind, and the morning is go or wait.",
+  },
+  marathon: {
+    waterName: "Marathon",
+    title: "Marathon fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Marathon, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Marathon.",
+    kicker: "Middle Keys",
+    explainer:
+      "Marathon sits in the Middle Keys. This page reads the live NOAA tide at Vaca Key and the wind, and the morning is go or wait.",
+  },
+};
+
 export const WATER_PAGES: WaterPage[] = [
   ...DESKS.map((desk) => {
     const copy = WATER_COPY[desk.areaId];
@@ -292,6 +323,14 @@ export const WATER_PAGES: WaterPage[] = [
   }),
   ...TEXAS_BAY_WATER_IDS.map((id) => {
     const copy = TEXAS_BAY_COPY[id];
+    return {
+      id,
+      path: `/water/${id}`,
+      ...copy,
+    };
+  }),
+  ...HIGH_DEMAND_WATER_IDS.map((id) => {
+    const copy = HIGH_DEMAND_COPY[id];
     return {
       id,
       path: `/water/${id}`,

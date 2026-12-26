@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import sitemap from "@/app/sitemap";
 import { COAST_HUBS } from "@/lib/coast-hubs";
 import { AREAS } from "@/lib/data/areas";
-import { TEXAS_BAY_WATER_IDS, WATER_PAGES, waterPageById } from "@/lib/water-pages";
+import { HIGH_DEMAND_WATER_IDS, TEXAS_BAY_WATER_IDS, WATER_PAGES, waterPageById } from "@/lib/water-pages";
 import { contentLastMod } from "@/lib/archive-paths";
 import { sitemapLetterWeeks } from "@/lib/letter-issues";
 import { mostRecentSaturday } from "@/lib/time";
@@ -96,7 +96,19 @@ assert.equal(
   urls.some((url) => /\/water\/(sabine|matagorda|aransas|corpus|baffin|lower-laguna)\?/.test(url)),
   false,
 );
-assert.equal(WATER_PAGES.length, 22);
+assert.equal(HIGH_DEMAND_WATER_IDS.length, 2);
+for (const id of HIGH_DEMAND_WATER_IDS) {
+  const url = `https://www.onthiswater.com/water/${id}`;
+  assert.equal(urls.filter((row) => row === url).length, 1, url);
+  const row = rows.find((entry) => entry.url === url);
+  assert.ok(row, url);
+  assert.equal(row.changeFrequency, "hourly", url);
+  assert.equal(row.priority, 0.8, url);
+  assert.equal(url.includes("?"), false, url);
+  assert.equal(row.lastModified, undefined, url);
+}
+
+assert.equal(WATER_PAGES.length, 24);
 
 for (const row of rows) {
   const path = new URL(row.url).pathname;

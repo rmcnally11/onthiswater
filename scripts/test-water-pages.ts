@@ -8,7 +8,7 @@ import { AREA_BY_ID } from "@/lib/data/areas";
 import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
-import { TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
+import { HIGH_DEMAND_WATER_IDS, TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
 import WaterLandingPage, { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
@@ -72,11 +72,15 @@ function visible(page: WaterPage) {
   return [page.waterName, page.title, page.description, page.h1, page.kicker, page.explainer].join("\n");
 }
 
-assert.equal(WATER_PAGES.length, DESKS.length + TEXAS_BAY_WATER_IDS.length);
+assert.equal(
+  WATER_PAGES.length,
+  DESKS.length + TEXAS_BAY_WATER_IDS.length + HIGH_DEMAND_WATER_IDS.length,
+);
+assert.equal(WATER_PAGES.length, 24);
 assert.equal(LETTER_DESK_IDS.length, DESKS.length);
 assert.deepEqual(
   WATER_PAGES.map((page) => page.id),
-  [...DESKS.map((desk) => desk.areaId), ...TEXAS_BAY_WATER_IDS],
+  [...DESKS.map((desk) => desk.areaId), ...TEXAS_BAY_WATER_IDS, ...HIGH_DEMAND_WATER_IDS],
 );
 
 const titles = WATER_PAGES.map((page) => page.title);
@@ -91,7 +95,8 @@ for (const page of WATER_PAGES) {
   assert.equal(paths.includes(page.path), true, page.path);
   assert.equal(page.absoluteTitle, true, page.id);
   const texasBay = (TEXAS_BAY_WATER_IDS as readonly string[]).includes(page.id);
-  if (texasBay) {
+  const highDemand = (HIGH_DEMAND_WATER_IDS as readonly string[]).includes(page.id);
+  if (texasBay || highDemand) {
     const searchPlace =
       page.id === "aransas" ? "Aransas Bay" : page.id === "baffin" ? "Baffin Bay" : page.waterName;
     assert.equal(page.title, `${searchPlace} fishing report: tide & wind`, page.title);
