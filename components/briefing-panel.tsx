@@ -133,6 +133,8 @@ export function BriefingPanel({
             stage={conditions.tides.stage}
             source={conditions.tides.source}
             station={area.noaaStation}
+            fallback={conditions.tides.fallback}
+            publishedTable={conditions.tides.publishedTable}
             windows={briefing.when}
             height={190}
           />

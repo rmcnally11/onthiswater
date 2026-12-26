@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sitemap from "@/app/sitemap";
 import { AlmanacSubscribe, almanacSubscribeHref } from "../components/almanac-subscribe.tsx";
-import { AREA_BY_ID } from "@/lib/data/areas";
+import { AREA_BY_ID, AREAS } from "@/lib/data/areas";
 import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
@@ -16,7 +16,8 @@ import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
 import { fetchLatest } from "@/lib/noaa";
-import { loadTides } from "@/lib/tides";
+import { noaaDateSpan } from "@/lib/time";
+import { clearTidePredictionCacheForTests, loadTides } from "@/lib/tides";
 import { TideCurve, tideModeledLine } from "../components/viz/tide-curve.tsx";
 import { MorningCard } from "../app/(cards)/card/page.tsx";
 import {
@@ -333,6 +334,24 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
   return jsonResponse(galvestonBody(url));
 }) as typeof fetch;
 
+const noaaSource = read("lib/noaa.ts");
+assert.match(noaaSource, /TIDE_PREDICTION_TIMEOUT_MS = 6000/);
+assert.match(noaaSource, /timeoutMs = 2800/);
+assert.match(noaaSource, /\[tide-miss\]/);
+assert.match(noaaSource, /\[tide-403\]/);
+assert.doesNotMatch(noaaSource, /NOAA 403/);
+assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
+assert.match(read("lib/tides.ts"), /\[tide-miss\]|logTideMiss/);
+const spanNow = new Date("2026-12-26T02:36:00Z");
+const hiloSpan = noaaDateSpan(new Date(spanNow.getTime() - 86400000), 5);
+const hourlySpan = noaaDateSpan(new Date(spanNow.getTime() - 6 * 3600000), 4);
+assert.equal(hiloSpan.begin, "20261225");
+assert.equal(hiloSpan.end, "20261230");
+assert.equal(hourlySpan.begin, "20261225");
+assert.equal(hourlySpan.end, "20261229");
+assert.ok(hiloSpan.begin < hiloSpan.end);
+assert.ok(hourlySpan.begin < hourlySpan.end);
+
 const galvestonTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(galvestonTides.source, "noaa");
 assert.ok(galvestonTides.hourly.length >= 2);
@@ -375,12 +394,76 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
 const retriedTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(retriedTides.source, "noaa", "one NOAA retry must recover a transient miss");
 
+clearTidePredictionCacheForTests();
+let forbiddenCalls = 0;
+globalThis.fetch = (async () => {
+  forbiddenCalls += 1;
+  return new Response("forbidden", { status: 403, headers: { "content-type": "text/plain", server: "CloudFront" } });
+}) as typeof fetch;
+const blocked403 = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(blocked403.source, "noaa", "a NOAA 403 falls through to the published table");
+assert.equal(blocked403.publishedTable, true);
+assert.equal(blocked403.fallback, undefined);
+assert.ok(forbiddenCalls <= 4, "a 403 must not be retried");
+const tableCard = renderToStaticMarkup(
+  createElement(TideCurve, {
+    hourly: blocked403.hourly,
+    nextHiLo: blocked403.nextHiLo,
+    timezone: "America/Chicago",
+    source: blocked403.source,
+    station: AREA_BY_ID.galveston.noaaStation,
+    publishedTable: blocked403.publishedTable,
+  }),
+);
+assert.match(tableCard, /NOAA tide predictions, gauge 8771450, published table\. Not a buoy\./);
+assert.doesNotMatch(tableCard, /didn't answer this hour/);
+
+globalThis.fetch = (async (input: RequestInfo | URL) => jsonResponse(galvestonBody(requestUrl(input)))) as typeof fetch;
+const refilled = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(refilled.source, "noaa");
+
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");
 }) as typeof fetch;
+const cachedTides = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(cachedTides.source, "noaa", "a live miss must serve the last good NOAA predictions");
+assert.equal(cachedTides.fallback, undefined);
+assert.ok(cachedTides.hourly.length >= 2);
+const cachedCard = renderToStaticMarkup(
+  createElement(TideCurve, {
+    hourly: cachedTides.hourly,
+    nextHiLo: cachedTides.nextHiLo,
+    timezone: "America/Chicago",
+    source: cachedTides.source,
+    station: AREA_BY_ID.galveston.noaaStation,
+  }),
+);
+assert.match(cachedCard, /NOAA tide gauge/);
+assert.match(cachedCard, /8771450/);
+assert.doesNotMatch(cachedCard, /modeled M2 clock/);
+assert.doesNotMatch(cachedCard, /didn't answer this hour/);
+
+clearTidePredictionCacheForTests();
+const tideMissLines: string[] = [];
+const warn = console.warn;
+console.warn = (...args: unknown[]) => {
+  tideMissLines.push(args.map(String).join(" "));
+};
 const missedTides = await loadTides(AREA_BY_ID.galveston, now);
-assert.equal(missedTides.source, "modeled");
-assert.equal(missedTides.fallback, "fetch_failed");
+console.warn = warn;
+assert.equal(missedTides.source, "noaa");
+assert.equal(missedTides.publishedTable, true);
+assert.equal(missedTides.fallback, undefined);
+assert.equal(
+  tideMissLines.some((line) => line.includes("[tide-miss]") && line.includes("8771450") && line.includes("hilo")),
+  true,
+  tideMissLines.join("\n"),
+);
+assert.equal(
+  tideMissLines.some((line) => line.includes("[tide-miss]") && line.includes("loadPredictions")),
+  true,
+  tideMissLines.join("\n"),
+);
 const missedTemp = await fetchLatest("8771450", "water_temperature");
 assert.equal(missedTemp.failed, true);
 assert.equal(missedTemp.reading, null);
@@ -567,17 +650,24 @@ assert.equal(
   "Modeled M2 clock — NOAA gauge 8776604 has no tide predictions. Not a buoy.",
 );
 
+clearTidePredictionCacheForTests();
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");
 }) as typeof fetch;
 const marathonMiss = await loadTides(AREA_BY_ID.marathon, now);
-assert.equal(marathonMiss.source, "modeled");
-assert.equal(marathonMiss.fallback, "fetch_failed");
-const marathonMissHtml = curveHtml(AREA_BY_ID.marathon.noaaStation, marathonMiss.fallback).replaceAll(
-  "&#x27;",
-  "'",
+assert.equal(marathonMiss.source, "noaa");
+assert.equal(marathonMiss.publishedTable, true);
+const marathonMissHtml = renderToStaticMarkup(
+  createElement(TideCurve, {
+    hourly: marathonMiss.hourly,
+    timezone: "America/Chicago",
+    source: marathonMiss.source,
+    station: AREA_BY_ID.marathon.noaaStation,
+    publishedTable: marathonMiss.publishedTable,
+  }),
 );
-assert.match(marathonMissHtml, /NOAA gauge 8723970 didn't answer this hour/);
+assert.match(marathonMissHtml, /NOAA tide predictions, gauge 8723970, published table\. Not a buoy\./);
+assert.doesNotMatch(marathonMissHtml, /didn't answer this hour/);
 assert.doesNotMatch(marathonMissHtml, /no NOAA gauge/);
 const marathonCard = renderToStaticMarkup(
   createElement(MorningCard, {
@@ -597,8 +687,12 @@ const marathonCard = renderToStaticMarkup(
     heading: "h2",
   }),
 );
-assert.match(marathonCard.replaceAll("&#x27;", "'"), /NOAA gauge 8723970 didn't answer this hour/);
+assert.match(marathonCard, /NOAA tide predictions, gauge 8723970, published table\. Not a buoy\./);
 assert.doesNotMatch(marathonCard, /no NOAA gauge/);
+assert.doesNotMatch(marathonCard, /didn't answer this hour/);
+
+const modeledMissHtml = curveHtml("8723970", "fetch_failed").replaceAll("&#x27;", "'");
+assert.match(modeledMissHtml, /NOAA gauge 8723970 didn't answer this hour/);
 
 const androsHtml = curveHtml(AREA_BY_ID.andros.noaaStation);
 assert.match(androsHtml, /Modeled M2 clock — no NOAA gauge on this water\. Not a buoy\./);
@@ -645,5 +739,27 @@ for (const id of [...linkedWaterIds, "key-west"] as const) {
   const report = html.match(/<a href="\/water\/[^"]+"[^>]*>[\s\S]*?<\/a>/);
   if (report) assert.equal(/water temp/i.test(report[0]), false, report[0]);
 }
+
+const predictionStations = [...new Set(AREAS.map((area) => area.noaaStation).filter((id): id is string => Boolean(id)))];
+for (const station of predictionStations) {
+  const table = JSON.parse(read(`data/tide-predictions/${station}.json`)) as {
+    begin: string;
+    end: string;
+    hourly: { t: string }[];
+    hilo: { t: string }[];
+  };
+  assert.equal(table.begin, "20261220", station);
+  assert.equal(table.end, "20270331", station);
+  if (station === "8776604" || station === "8723689" || station === "9752621") {
+    assert.equal(table.hourly.length, 0, station);
+    continue;
+  }
+  assert.equal(table.hourly[0]?.t, "2026-12-20 00:00", station);
+  assert.equal(table.hourly.at(-1)?.t, "2027-03-31 23:00", station);
+  assert.ok(table.hilo.length > 0, station);
+}
+assert.match(read("lib/newsletter.ts"), /getBriefing/);
+assert.match(read("app/api/letter/route.ts"), /getNewsletter/);
+assert.match(read("lib/conditions.ts"), /loadTides/);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);

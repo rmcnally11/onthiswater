@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/*": ["./data/tide-predictions/**/*"],
+  },
   async headers() {
     const noStore = [{ key: "Cache-Control", value: "private, no-store" }];
     return [

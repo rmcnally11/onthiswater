@@ -4,6 +4,8 @@ import { noaaDateSpan, parseNoaaGmt } from "@/lib/time";
 
 const APP = USER_AGENT;
 const BASE = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
+/** Tide predictions get a longer budget than observed products. One retry still follows. */
+export const TIDE_PREDICTION_TIMEOUT_MS = 6000;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -22,16 +24,40 @@ function noaaErrorMessage(json: unknown) {
 }
 
 async function getJsonOnce(url: string, timeoutMs: number) {
+  const started = Date.now();
   const res = await fetchExternal(url, {
-    headers: { "User-Agent": APP },
+    headers: { "User-Agent": APP, Accept: "application/json" },
     timeoutMs,
   });
-  const json = await res.json().catch(() => null);
+  const text = await res.text().catch(() => "");
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
   const message = noaaErrorMessage(json);
-  if (!res.ok) throw new Error(message ? `NOAA ${res.status}: ${message}` : `NOAA ${res.status}`);
+  if (!res.ok) {
+    if (res.status === 403 && new URL(url).searchParams.get("product") === "predictions") {
+      logNoaa403(new URL(url).searchParams.get("station"), url, res, text, Date.now() - started);
+    }
+    const detail = message ?? text.replace(/\s+/g, " ").trim().slice(0, 160);
+    throw new Error(detail ? `NOAA ${res.status}: ${detail}` : `NOAA ${res.status}`);
+  }
   if (message) throw new Error(message);
   if (!json || typeof json !== "object") throw new Error("NOAA json");
-  return json;
+  return json as {
+    predictions?: { t: string; v: string; type: "H" | "L" }[];
+    data?: {
+      t: string;
+      v: string;
+      s?: string;
+      d?: string;
+      g?: string;
+    }[];
+    metadata?: { name?: unknown };
+    error?: { message?: unknown };
+  };
 }
 
 async function getJson(url: string, timeoutMs = 2800) {
@@ -50,9 +76,81 @@ function qs(params: Record<string, string>) {
   return u.toString();
 }
 
-export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = 2800) {
+function tideMissFields(url: string) {
+  const params = new URL(url).searchParams;
+  return {
+    station: params.get("station"),
+    product: params.get("product"),
+    begin_date: params.get("begin_date"),
+    end_date: params.get("end_date"),
+    datum: params.get("datum"),
+    interval: params.get("interval"),
+    units: params.get("units"),
+    time_zone: params.get("time_zone"),
+    application: params.get("application"),
+  };
+}
+
+function errorFields(error: unknown) {
+  if (error instanceof Error) return { name: error.name, message: error.message };
+  return { name: "Error", message: String(error ?? "") };
+}
+
+/** Greppable in Vercel runtime logs. No secrets. */
+export function logTideMiss(detail: Record<string, unknown>) {
+  console.warn("[tide-miss]", JSON.stringify(detail));
+}
+
+const logged403 = new Set<string>();
+
+function headerValue(headers: Headers, name: string) {
+  return headers.get(name);
+}
+
+function logNoaa403(station: string | null, url: string, res: Response, body: string, elapsedMs: number) {
+  const product = new URL(url).searchParams.get("product") ?? "unknown";
+  const key = `${station ?? "none"}:${product}`;
+  if (logged403.has(key)) return;
+  logged403.add(key);
+  console.warn(
+    "[tide-403]",
+    JSON.stringify({
+      station,
+      status: res.status,
+      elapsedMs,
+      server: headerValue(res.headers, "server"),
+      via: headerValue(res.headers, "via"),
+      xCache: headerValue(res.headers, "x-cache"),
+      xAmzCfId: headerValue(res.headers, "x-amz-cf-id"),
+      xAmznRequestId: headerValue(res.headers, "x-amzn-requestid"),
+      xAmzApigwId: headerValue(res.headers, "x-amz-apigw-id"),
+      akamai: headerValue(res.headers, "x-akamai-request-id") ?? headerValue(res.headers, "akamai-cache-status"),
+      body: body.replace(/\s+/g, " ").trim().slice(0, 300),
+      url,
+    }),
+  );
+}
+
+async function getPredictionJson(url: string, timeoutMs: number) {
+  const started = Date.now();
+  try {
+    return await getJson(url, timeoutMs);
+  } catch (error) {
+    const statusMatch = error instanceof Error ? /^NOAA (\d{3})\b/.exec(error.message) : null;
+    const status = statusMatch ? Number(statusMatch[1]) : null;
+    logTideMiss({
+      ...tideMissFields(url),
+      status,
+      ...errorFields(error),
+      elapsedMs: Date.now() - started,
+    });
+    throw error;
+  }
+}
+
+export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 86400000), days + 1);
-  const json = await getJson(
+  const json = await getPredictionJson(
     qs({
       product: "predictions",
       application: APP,
@@ -76,9 +174,9 @@ export async function fetchHiLo(station: string, start: Date, days = 3, timeoutM
   }));
 }
 
-export async function fetchHourly(station: string, start: Date, days = 3) {
+export async function fetchHourly(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
-  const json = await getJson(
+  const json = await getPredictionJson(
     qs({
       product: "predictions",
       application: APP,
@@ -91,6 +189,7 @@ export async function fetchHourly(station: string, start: Date, days = 3) {
       interval: "h",
       format: "json",
     }),
+    timeoutMs,
   );
   const rows = (json.predictions ?? []) as { t: string; v: string }[];
   return rows.map((r) => ({

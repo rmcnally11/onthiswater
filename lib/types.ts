@@ -175,6 +175,8 @@ export type TideAnalysis = {
   source: "noaa" | "modeled";
   /** Set when a NOAA station fell back to the modeled clock. */
   fallback?: "no_predictions" | "fetch_failed";
+  /** Set when the hour is served from the committed NOAA prediction table. */
+  publishedTable?: boolean;
 };
 
 export type SkyKind = "clear" | "clouds" | "rain" | "storm";
