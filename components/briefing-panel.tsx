@@ -34,6 +34,7 @@ import { LongRecord } from "@/components/long-record";
 import { longRecordBay } from "@/lib/data/long-record";
 import { DockPostedHandoff } from "@/components/dock-posted-handoff";
 import { JoinStrip } from "@/components/join-strip";
+import { almanacSubscribeHref } from "@/components/almanac-subscribe";
 import { LogCatchLaunch } from "@/components/log-catch";
 import { logContextFromBriefing } from "@/lib/book";
 import { waterPageById } from "@/lib/water-pages";
@@ -489,6 +490,13 @@ export function BriefingPanel({
         {waterPage ? (
           <a href={waterPage.path} className="rounded-full border border-[color:var(--line)] px-3 py-1.5 text-[color:var(--cream)]/75 hover:text-[color:var(--cream)]">{waterPage.waterName} fishing report</a>
         ) : null}
+        <a
+          href={almanacSubscribeHref("area-view", area.id)}
+          data-testid="area-view-signup"
+          className="inline-flex items-center justify-center rounded-full bg-[color:var(--copper)] px-3.5 py-1.5 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[color:var(--sea)]"
+        >
+          Get the Saturday letter free
+        </a>
       </div>
 
       {upcomingSlot}

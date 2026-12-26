@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/subscribe/route";
 import { AIRTABLE_ENTRY_FIELD, AIRTABLE_FIELDS, upsertAirtableSubscriber } from "@/lib/airtable-list";
@@ -76,7 +78,40 @@ assert.equal(joinPage.includes("searchParams"), false);
 assert.equal(joinPage.includes("cookies("), false);
 assert.match(joinMail, /window\.location\.search/);
 assert.equal(joinMail.includes("useSearchParams"), false);
-assert.match(readFileSync(new URL("../components/briefing-panel.tsx", import.meta.url), "utf8"), /<JoinStrip areaId=\{area\.id\} \/>/);
+const briefingPanel = readFileSync(new URL("../components/briefing-panel.tsx", import.meta.url), "utf8");
+assert.match(briefingPanel, /<JoinStrip areaId=\{area\.id\} \/>/);
+assert.equal(briefingPanel.split('data-testid="area-view-signup"').length - 1, 1);
+assert.match(briefingPanel, /almanacSubscribeHref\("area-view", area\.id\)/);
+assert.match(briefingPanel, /href=\{waterPage\.path\}/);
+assert.equal(briefingPanel.includes("<iframe"), false);
+assert.equal(briefingPanel.includes("substack.com/embed"), false);
+const almanacProbe = spawnSync(
+  process.execPath,
+  [
+    "--experimental-strip-types",
+    "--import",
+    "./scripts/register-alias.mjs",
+    "--import",
+    "./scripts/register-tsx.mjs",
+    "--input-type=module",
+    "-e",
+    `import { ALMANAC_PLACEMENTS, almanacSubscribeHref } from "./components/almanac-subscribe.tsx";
+     if (!ALMANAC_PLACEMENTS.includes("area-view")) process.exit(2);
+     process.stdout.write(almanacSubscribeHref("area-view", "galveston"));`,
+  ],
+  { encoding: "utf8", cwd: fileURLToPath(new URL("..", import.meta.url)) },
+);
+assert.equal(almanacProbe.status, 0, almanacProbe.stderr);
+assert.equal(
+  almanacProbe.stdout.trim(),
+  "https://thegoodpiratesalmanac.substack.com/subscribe?utm_source=onthiswater&utm_medium=site&utm_campaign=subscribe-block&utm_content=area-view&utm_term=galveston",
+);
+const areaViewSignupLabel = "Get the Saturday letter free";
+assert.equal(briefingPanel.includes(areaViewSignupLabel), true);
+assert.equal(/\d/.test(areaViewSignupLabel), false);
+assert.equal(/bite/i.test(areaViewSignupLabel), false);
+assert.equal(/honey hole/i.test(areaViewSignupLabel), false);
+assert.equal(/Rollover/.test(areaViewSignupLabel), false);
 assert.match(readFileSync(new URL("../components/letter-issue.tsx", import.meta.url), "utf8"), /<JoinStrip className="mx-auto max-w-3xl" \/>/);
 assert.match(readFileSync(new URL("../components/site-header.tsx", import.meta.url), "utf8"), /joinRefForPath/);
 assert.match(readFileSync(new URL("../components/site-footer.tsx", import.meta.url), "utf8"), /joinRefForPath/);
