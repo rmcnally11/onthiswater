@@ -122,7 +122,7 @@ const expected =
 assert.equal(paths.length, expected);
 assert.equal(AREAS.length, 43);
 assert.equal(COAST_HUBS.length, 12);
-assert.equal(WATER_PAGES.length, 22);
+assert.equal(WATER_PAGES.length, 24);
 assert.equal(paths.includes("/newsletter"), true);
 assert.equal(paths.includes("/morning/galveston"), true);
 assert.equal(paths.includes("/texas"), true);

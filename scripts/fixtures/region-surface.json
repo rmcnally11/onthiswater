@@ -564,6 +564,26 @@
       "h1": "This morning on Lower Laguna Madre.",
       "kicker": "Clear and shallow",
       "explainer": "Lower Laguna Madre is shallow water with a modest tide. This page reads the live tide and the wind. Go or wait is the morning read."
+    },
+    {
+      "id": "grand-isle",
+      "path": "/water/grand-isle",
+      "waterName": "Grand Isle",
+      "title": "Grand Isle fishing report: tide & wind",
+      "description": "Live wind, tide, and go or wait read for Grand Isle, updated each morning. This page reads conditions on that water, not a bite.",
+      "h1": "This morning on Grand Isle.",
+      "kicker": "Bay and beach",
+      "explainer": "Grand Isle is a Louisiana barrier island. Barataria and Caminada sit on either side of it. This page reads the live NOAA tide and the wind, and the morning is go or wait."
+    },
+    {
+      "id": "marathon",
+      "path": "/water/marathon",
+      "waterName": "Marathon",
+      "title": "Marathon fishing report: tide & wind",
+      "description": "Live wind, tide, and go or wait read for Marathon, updated each morning. This page reads conditions on that water, not a bite.",
+      "h1": "This morning on Marathon.",
+      "kicker": "Bridge current",
+      "explainer": "Marathon sits in the Middle Keys. The Vaca Key tide and the current under Seven Mile Bridge are the morning read. This page reads that tide and the wind. Go or wait stays on this water."
     }
   ],
   "species": [

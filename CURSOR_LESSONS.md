@@ -218,6 +218,8 @@ Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not
 
 2026-12-23: Sabine, Matagorda, Aransas, Corpus, Baffin, and Lower Laguna Madre have `/water/<id>` landings. They are not Saturday-letter desks. The sitemap lists each base `/water/<id>` once, hourly, priority 0.8, with no `?date`, `?activity`, or dated `/morning` variant. Those six titles are `<Place> fishing report: tide & wind`, absolute, under 60 characters. Galveston keeps `Galveston Fishing Report & Conditions | On This Water`. `public/llms.txt` still lists the letter waters only.
 
+2026-12-26: When Search Console shows a non-desk water drawing fragmented /?area= demand with existing NOAA stations, promote it to WATER_PAGES directly rather than widening /water/[id] or sitemap.ts.
+
 ## 30. The shop is one footer line (2026-12-08)
 
 2026-12-08: The shop appears only as one footer line, never in titles, H1s, the FAQ, JSON-LD, water cards, card images or the header.

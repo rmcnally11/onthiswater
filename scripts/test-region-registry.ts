@@ -34,7 +34,7 @@ import { daysUntilRollover, regsStamp } from "@/lib/regs";
 import { salinityCoast } from "@/lib/salinity";
 import { timezoneForTheater } from "@/lib/time";
 import { sitemapLetterWeeks } from "@/lib/letter-issues";
-import { TEXAS_BAY_WATER_IDS, WATER_PAGES } from "@/lib/water-pages";
+import { HIGH_DEMAND_WATER_IDS, TEXAS_BAY_WATER_IDS, WATER_PAGES } from "@/lib/water-pages";
 import type { Briefing, Conditions } from "@/lib/types";
 
 const RESERVED = new Set([
@@ -120,7 +120,7 @@ assert.deepEqual(REGISTERED_AREA_IDS, AREAS.map((area) => area.id));
 assert.deepEqual([...LETTER_DESK_IDS], DESKS.map((desk) => desk.areaId));
 assert.deepEqual(
   WATER_PAGES.map((page) => page.id),
-  [...DESKS.map((desk) => desk.areaId), ...TEXAS_BAY_WATER_IDS],
+  [...DESKS.map((desk) => desk.areaId), ...TEXAS_BAY_WATER_IDS, ...HIGH_DEMAND_WATER_IDS],
 );
 
 const hubSlugs = HUBS.map((hub) => hub.slug);
