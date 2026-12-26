@@ -306,9 +306,9 @@ const HIGH_DEMAND_COPY: Record<HighDemandWaterId, WaterCopy> = {
     description:
       "Live wind, tide, and go or wait read for Marathon, updated each morning. This page reads conditions on that water, not a bite.",
     h1: "This morning on Marathon.",
-    kicker: "Bridge current",
+    kicker: "Middle Keys",
     explainer:
-      "Marathon sits in the Middle Keys. The Vaca Key tide and the current under Seven Mile Bridge are the morning read. This page reads that tide and the wind. Go or wait stays on this water.",
+      "Marathon sits in the Middle Keys. This page reads the live NOAA tide at Vaca Key and the wind, and the morning is go or wait.",
   },
 };
 
