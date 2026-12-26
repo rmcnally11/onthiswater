@@ -3,6 +3,7 @@ import { ScoreRing } from "@/components/viz/score-ring";
 import { morningHref } from "@/lib/hrefs";
 import { morningLine } from "@/lib/morning";
 import type { Area, Briefing } from "@/lib/types";
+import { waterPageById } from "@/lib/water-pages";
 
 /** How many water cards sit above the compact signup. Two, or the whole list when it is shorter. */
 export function coastTopAfter(count: number): number {
@@ -35,6 +36,7 @@ function CoastTopSignup() {
 }
 
 function WaterCard({ area, briefing }: { area: Area; briefing: Briefing | null }) {
+  const waterPage = waterPageById(area.id);
   return (
     <li>
       <a
@@ -52,6 +54,11 @@ function WaterCard({ area, briefing }: { area: Area; briefing: Briefing | null }
         </div>
         {briefing ? <ScoreRing score={briefing.overall} size={72} label="Today" /> : null}
       </a>
+      {waterPage ? (
+        <a href={waterPage.path} className="mt-1 inline-block text-sm text-[color:var(--cream)]/60 underline">
+          {waterPage.waterName} report & water temp
+        </a>
+      ) : null}
     </li>
   );
 }

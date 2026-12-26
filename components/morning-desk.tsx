@@ -13,6 +13,7 @@ import { ScoreRing } from "@/components/viz/score-ring";
 import { JsonLd } from "@/components/json-ld";
 import { briefHref, calendarHref, morningHref } from "@/lib/hrefs";
 import { DESKS } from "@/lib/desks";
+import { waterPageById } from "@/lib/water-pages";
 import { AREA_BY_ID, areasInTheater } from "@/lib/data/areas";
 import { theaterLabel, THEATER_META } from "@/lib/data/theaters";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ export async function MorningDesk({
   }
 
   const line = morningLine(briefing, yolo);
+  const waterPage = waterPageById(briefing.area.id);
   const neighbors = coast
     .filter((a) => a.id !== area.id)
     .map((neighbor, i) => {
@@ -212,6 +214,11 @@ export async function MorningDesk({
           >
             Best dry day
           </a>
+          {waterPage ? (
+            <a href={waterPage.path} className="text-[color:var(--cream)]/60 underline">
+              Report & water temp
+            </a>
+          ) : null}
         </div>
       </article>
 

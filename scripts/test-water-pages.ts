@@ -8,7 +8,9 @@ import { AREA_BY_ID } from "@/lib/data/areas";
 import { deskTitle } from "@/lib/desk-title";
 import { LETTER_DESK_IDS } from "@/lib/data/theaters";
 import { DESKS } from "@/lib/desks";
-import { HIGH_DEMAND_WATER_IDS, TEXAS_BAY_WATER_IDS, WATER_PAGES, type WaterPage } from "@/lib/water-pages";
+import { HIGH_DEMAND_WATER_IDS, TEXAS_BAY_WATER_IDS, WATER_PAGES, waterPageById, type WaterPage } from "@/lib/water-pages";
+import { CoastHubWaters } from "../components/coast-hub-waters.tsx";
+import { MorningDesk } from "../components/morning-desk.tsx";
 import WaterLandingPage, { waterTempNowLine } from "../app/(public)/water/[id]/page.tsx";
 import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
@@ -517,5 +519,34 @@ for (const id of ["galveston", "matagorda"] as const) {
 }
 
 globalThis.fetch = originalFetch;
+
+const linkedWaterIds = ["galveston", "sabine", "grand-isle", "marathon"] as const;
+assert.equal(waterPageById("key-west"), undefined);
+for (const id of linkedWaterIds) assert.equal(waterPageById(id)?.path, `/water/${id}`, id);
+
+function listItems(html: string) {
+  return [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((match) => match[0]);
+}
+
+for (const id of [...linkedWaterIds, "key-west"] as const) {
+  const html = renderToStaticMarkup(
+    createElement(CoastHubWaters, { rows: [{ area: AREA_BY_ID[id], briefing: null }] }),
+  );
+  const page = waterPageById(id);
+  if (page) assert.equal(html.includes(`href="${page.path}"`), true, id);
+  else assert.equal(html.includes("/water/"), false, html);
+  for (const li of listItems(html)) {
+    for (const inner of li.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
+      assert.equal(/<a\b/.test(inner[1] ?? ""), false, li);
+    }
+  }
+}
+
+for (const id of [...linkedWaterIds, "key-west"] as const) {
+  const html = renderToStaticMarkup(await MorningDesk({ areaId: id }));
+  const page = waterPageById(id);
+  if (page) assert.equal(html.includes(`href="${page.path}"`), true, id);
+  else assert.equal(html.includes("/water/"), false, html);
+}
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);
