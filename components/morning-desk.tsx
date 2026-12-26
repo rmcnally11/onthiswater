@@ -216,7 +216,7 @@ export async function MorningDesk({
           </a>
           {waterPage ? (
             <a href={waterPage.path} className="text-[color:var(--cream)]/60 underline">
-              Report & water temp
+              Fishing report
             </a>
           ) : null}
         </div>

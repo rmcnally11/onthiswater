@@ -55,8 +55,8 @@ function WaterCard({ area, briefing }: { area: Area; briefing: Briefing | null }
         {briefing ? <ScoreRing score={briefing.overall} size={72} label="Today" /> : null}
       </a>
       {waterPage ? (
-        <a href={waterPage.path} className="mt-1 inline-block text-sm text-[color:var(--cream)]/60 underline">
-          {waterPage.waterName} report & water temp
+        <a href={waterPage.path} className="mt-1 inline-block text-sm text-[color:var(--cream)]/75 underline">
+          {waterPage.waterName} fishing report
         </a>
       ) : null}
     </li>
