@@ -52,6 +52,8 @@
   --ink: #ffffff;
   --cream: #0b1f33;
   --copper: #e23b3b;
+  --copper-deep: #d92020; /* white-text CTA fill. 5.03:1 with #ffffff */
+  --copper-deep-hover: #c31d1d; /* darker hover of --copper-deep. 5.98:1 with #ffffff */
   --coral: #ff6b4a;
   --gold: #e3b01c;
   --sea: #1d7ec4;

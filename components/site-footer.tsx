@@ -23,7 +23,7 @@ export function SiteFooter() {
       <a
         data-testid="almanac-footer-link"
         href={almanacSubscribeHref("footer")}
-        className="mt-3 inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--copper)] px-4 py-2 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90"
+        className="mt-3 inline-flex shrink-0 items-center justify-center rounded-full bg-[color:var(--copper-deep)] px-4 py-2 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper-deep-hover)]"
       >
         Get the Saturday letter free
       </a>

@@ -60,7 +60,7 @@ export function AlmanacSubscribe({
       </p>
       <a
         href={almanacSubscribeHref(placement)}
-        className="mt-4 inline-flex items-center justify-center rounded-full bg-[color:var(--copper)] px-4 py-2 text-sm font-medium text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] hover:bg-[color:var(--copper)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[color:var(--sea)]"
+        className="mt-4 inline-flex items-center justify-center rounded-full bg-[color:var(--copper-deep)] px-4 py-2 text-sm font-medium text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] hover:bg-[color:var(--copper-deep-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[color:var(--sea)]"
       >
         Subscribe to The Good Pirate&apos;s Almanac
       </a>

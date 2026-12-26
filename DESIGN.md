@@ -6,11 +6,13 @@ colors:
   # Role names. CSS --cream is the navy and --ink is the white. app/globals.css :root.
   primary: "#0b1f33" # --foreground and --cream. Body color is var(--cream). Also lib/viz.ts cream.
   on-primary: "#ffffff" # --ink and --background. Also lib/viz.ts ink.
-  accent: "#e23b3b" # --copper. The filled action. Also lib/viz.ts copper.
-  on-accent: "#ffffff" # text-white on the copper pill. components/site-footer.tsx. Not a custom property.
+  accent: "#e23b3b" # --copper. Kickers, rules, icons, and non-text accents. Also lib/viz.ts copper.
+  on-accent: "#ffffff" # text-white on the copper-deep pill. components/site-footer.tsx. Not a custom property.
   ink: "#ffffff" # --ink. Legacy name for the white.
   cream: "#0b1f33" # --cream. Legacy name for the navy. Not a paper.
   copper: "#e23b3b" # --copper
+  copper-deep: "#d92020" # --copper-deep. White-text CTA fill. White on this hex is 5.03:1.
+  copper-deep-hover: "#c31d1d" # --copper-deep-hover. Darker hover of --copper-deep. White on this hex is 5.98:1.
   coral: "#ff6b4a" # --coral. Also lib/viz.ts coral.
   gold: "#e3b01c" # --gold. Also lib/viz.ts gold. Not the score gold.
   sea: "#1d7ec4" # --sea. Also lib/viz.ts sea and water.
@@ -228,14 +230,16 @@ motion:
     timingFunction: "linear"
 components:
   button-copper:
-    backgroundColor: "{colors.copper}"
+    backgroundColor: "{colors.copper-deep}"
+    hoverBackgroundColor: "{colors.copper-deep-hover}"
     textColor: "{colors.on-accent}" # text-white
     typography: "{typography.button}"
     rounded: rounded-full # no length token. components/site-footer.tsx
     padding: 8px 16px # py-2 px-4. Compact header, strip, and coast hub are px-3.5 py-1.5.
     shadow: "0 1px 0 rgba(11,31,51,0.12)"
   button-join:
-    backgroundColor: "{colors.copper}"
+    backgroundColor: "{colors.copper-deep}"
+    hoverBackgroundColor: "{colors.copper-deep-hover}"
     textColor: "{colors.on-accent}"
     typography: "{typography.button}"
     rounded: "{rounded.lg}" # shadcn Button rounded-lg, then h-11 px-5 in components/morning-mail.tsx
@@ -275,13 +279,15 @@ The line on the product is “This morning on your water.” (`@lib/brand.ts`). 
 
 ## Colors
 
-The working page is white, the type is navy, and the filled action is red. Sea blue is the focus ring and a second link color. Gold and coral mark small instrument states. The house pencil colors paint the share card and the drawings. They do not paint the page.
+The working page is white, the type is navy, and the filled action is a deeper red. Sea blue is the focus ring and a second link color. Gold and coral mark small instrument states. The house pencil colors paint the share card and the drawings. They do not paint the page.
 
 Custom properties in `@app/globals.css` (`:root`):
 
 - **Primary / cream / foreground** `{colors.primary}` — body text and headings. The custom property is `--cream`. `--foreground` is the same hex. `body` sets `color: var(--cream)`.
 - **Ink / background** `{colors.ink}` — the page, the sticky header, and filled chips that sit on navy. The custom property is `--ink`. `--background` is the same hex. `themeColor` in `@app/layout.tsx` does not use it; see the house paper below.
-- **Accent / copper** `{colors.copper}` — the Saturday-letter pill, kickers, and the underline on text links. The custom property is `--copper`. Hover on those pills is this color at 90% opacity (`hover:bg-[color:var(--copper)]/90`).
+- **Accent / copper** `{colors.copper}` — kickers, rules, icons, map pins, and the underline on text links. The custom property is `--copper`. White type does not sit on this fill. Non-text copper on white is 4.27:1, above the 3:1 non-text floor.
+- **Copper deep** `{colors.copper-deep}` — `--copper-deep`, `#d92020`. Fill for white-text CTAs: the Saturday-letter pills, the area-view pill, the join submit, and the book submits. Same hue as `--copper`. White `#ffffff` on `#d92020` measures **5.03:1**.
+- **Copper deep hover** `{colors.copper-deep-hover}` — `--copper-deep-hover`, `#c31d1d`. Hover fill for those same CTAs. Darker than `--copper-deep`, not a 90% wash over white. White `#ffffff` on `#c31d1d` measures **5.98:1**. Focus keeps the rest fill, so white on focus is the same 5.03:1.
 - **Coral** `{colors.coral}` — `--coral`. It tints the top-right wash on `body` at 7% opacity, colors the low-mid score, and colors map access pins.
 - **Gold** `{colors.gold}` — `--gold`. On the calendar, an amazing day that is not the best dry day uses it as a 1px ring. The best dry day uses copper for that ring (`@components/month-grid.tsx`). Mail uses gold as a partial-brief border (`@lib/mail.ts`).
 - **Sea** `{colors.sea}` — `--sea`. Focus rings in `@app/globals.css` are `2px solid var(--sea)` with a 3px offset. Species and spot links in `@components/briefing-panel.tsx` underline with sea. `water` in `@lib/viz.ts` is this same hex.
@@ -339,7 +345,7 @@ These are local to one drawing. They are not page chrome.
 
 - `{colors.primary}`, `{colors.cream}`, and `{colors.foreground}` are one navy. CSS calls it `--cream` and `--foreground`.
 - `{colors.ink}` and `{colors.background}` are one white. CSS calls it `--ink` and `--background`.
-- `{colors.accent}` and `{colors.copper}` are one red. CSS calls it `--copper`.
+- `{colors.accent}` and `{colors.copper}` are one red. CSS calls it `--copper`. White-text CTA fills use `{colors.copper-deep}`.
 - `{colors.wordmark}` and `{colors.house.charcoal}` are one brown-gray.
 - `{colors.teal}`, `{colors.map.wreck}` are one teal. `{colors.score.below}` and `{colors.map.manual}` match copper. `{colors.score.gte-3-5}` and `{colors.map.access}` match coral. `{colors.score.gte-5}` and `{colors.map.pin}` are one gold that is not `{colors.gold}`.
 
@@ -439,7 +445,7 @@ Score discs and the dry-day disc are circles. The waterline is an open stroke, n
 
 Motion that is authored, from `@app/globals.css` and the utilities on the components:
 
-- **Hover** `{motion.hover}` — the `transition` class on pills and nav links. Tailwind’s default duration and easing. Copper pills change to 90% opacity. Nav links pick up a 6% navy wash. The hit target does not move, except the shadcn button’s `active:translate-y-px` in `@components/ui/button.tsx`.
+- **Hover** `{motion.hover}` — the `transition` class on pills and nav links. Tailwind’s default duration and easing. Copper-deep pills change to `--copper-deep-hover`. Nav links pick up a 6% navy wash. The hit target does not move, except the shadcn button’s `active:translate-y-px` in `@components/ui/button.tsx`.
 - **Sheet** `{motion.sheet}` — `duration-200 ease-in-out` on `@components/ui/sheet.tsx`. Scrim `{motion.scrim}` is `duration-150` on `transition-opacity`, with no easing class, so the curve is Tailwind’s default and not the keyword `ease`.
 - **Menu** `{motion.menu}` — select popup `duration-100` in `@components/ui/select.tsx`, with the enter/exit zoom classes from `tw-animate-css`. No easing class, so the same default applies.
 - **Nav busy** `{motion.nav-busy}` — a 3px copper bar across the top while a same-site link loads (`@components/nav-busy.tsx`, keyframes `nav-busy-slide`). The track is copper at 15% opacity.
@@ -486,7 +492,7 @@ Mail subjects and first lines live in `@COPY_BIBLE.md` (“This morning on Galve
 
 `@components/join-link.tsx`, `@components/site-footer.tsx`, `@components/almanac-subscribe.tsx`, `@components/join-strip.tsx`, `@components/coast-hub-waters.tsx`.
 
-`{components.button-copper.backgroundColor}` on `{components.button-copper.textColor}`, padding `{components.button-copper.padding}`, `rounded-full`, the 1px hairline shadow. Compact header size is `px-3.5 py-1.5` (14px horizontal, 6px vertical). Hover is copper at 90%. Focus uses the sea outline. Disabled is not a separate pill style.
+`{components.button-copper.backgroundColor}` on `{components.button-copper.textColor}`, padding `{components.button-copper.padding}`, `rounded-full`, the 1px hairline shadow. Compact header size is `px-3.5 py-1.5` (14px horizontal, 6px vertical). Hover is `{components.button-copper.hoverBackgroundColor}`. Focus uses the sea outline. Disabled is not a separate pill style.
 
 `JoinLink` with `on` paints navy `{colors.cream}` and white type. The header passes `on={false}`.
 
@@ -555,7 +561,7 @@ Drawings in `@components/house-art.tsx`, matted on `{colors.house.paper}` with `
 ## Do's and Don'ts
 
 - **Do** read this file before changing UI, and keep new work on these tokens.
-- **Do** keep the working page white with navy type (`--cream` / `{colors.primary}`) and use `{colors.copper}` for the Saturday-letter pill. The 5am list stays a text link under that pill.
+- **Do** keep the working page white with navy type (`--cream` / `{colors.primary}`) and use `{colors.copper-deep}` for the Saturday-letter pill. Keep `{colors.copper}` for kickers, rules, and icons. The 5am list stays a text link under that pill.
 - **Do** set titles in Newsreader, UI in Geist, numbers in Geist Mono. Mail stays Georgia and system sans.
 - **Do** use `.kicker` for the small copper uppercase label. One kicker above a heading is the pattern that ships.
 - **Do** draw gauges as thin SVG on a flat panel. Lucide stays on menus, filters, and form controls.
@@ -567,7 +573,7 @@ Drawings in `@components/house-art.tsx`, matted on `{colors.house.paper}` with `
 - **Don't** use emoji as bullets, or stock lines (“we’re so excited”, “here’s what you need to know”, “elevate”, “seamless”, “your journey”). `@COPY_BIBLE.md` already bans the first two.
 - **Don't** add Inter, Roboto, Plus Jakarta Sans, Space Grotesk, or Fraunces. Geist, Geist Mono, and Newsreader are the site faces.
 - **Don't** paint the working page with house paper, and don't treat `--ink` as type or `--cream` as a beige fill. Paper is the card mat and the `themeColor` meta. The page canvas is `{colors.background}`.
-- **Don't** use shadcn `bg-primary` or `bg-accent` as the brand action. Those variables are the neutral oklch pair. The action fill is `--copper`.
+- **Don't** use shadcn `bg-primary` or `bg-accent` as the brand action. Those variables are the neutral oklch pair. The action fill is `--copper-deep`.
 - **Don't** introduce a new blue or a new gold for chrome. Sea, the map structure blue, the temp-bar blue, gold, score gold, and house sun already disagree; new UI uses the token for the surface it joins.
 - **Don't** invent a tide, a score, a pump price, or a bite. A score on the page is a go-or-wait read, not a bite forecast.
 - **Don't** headline jacks. Don't put roosterfish on Gulf water. Don't put a GT anywhere but Seychelles. Don't let Islamorada stand in for Key Largo or Flamingo. Don't write Rollover Pass. Don't write a honey hole or a secret spot.

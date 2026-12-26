@@ -221,7 +221,7 @@ export function LogCatchForm({
           className="w-full rounded-lg border border-[color:var(--line)] bg-transparent px-2.5 py-2 text-sm text-[color:var(--cream)] outline-none placeholder:text-[color:var(--cream)]/70"
         />
       </Field>
-      <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper)] text-[color:var(--ink)] hover:bg-[color:var(--copper)]/90">
+      <Button type="submit" className="min-h-12 w-full bg-[color:var(--copper-deep)] text-[color:var(--ink)] hover:bg-[color:var(--copper-deep-hover)]">
         Put it in the book
       </Button>
       <p className="text-xs text-[color:var(--cream)]/75">
