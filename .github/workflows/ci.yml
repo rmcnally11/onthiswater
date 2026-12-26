@@ -90,6 +90,9 @@ jobs:
       - name: test:header-cta
         run: npm run test:header-cta
 
+      - name: test:copper-contrast
+        run: npm run test:copper-contrast
+
       - name: test:og-tide
         run: npm run test:og-tide
 

@@ -308,7 +308,7 @@ export function MorningMail({
       <Button
         type="submit"
         disabled={status === "loading" || desks.length === 0 || cadence.length === 0}
-        className="mt-5 grid h-11 bg-[color:var(--copper)] px-5 text-white hover:bg-[color:var(--copper)]/90"
+        className="mt-5 grid h-11 bg-[color:var(--copper-deep)] px-5 text-white hover:bg-[color:var(--copper-deep-hover)]"
       >
         <span className="invisible col-start-1 row-start-1" aria-hidden>
           Join the list

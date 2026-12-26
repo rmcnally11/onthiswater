@@ -98,7 +98,7 @@ function OpenBook({
         <p className="min-h-5 text-sm text-rose-300" role="status">
           {error ?? ""}
         </p>
-        <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
+        <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper-deep)] hover:bg-[color:var(--copper-deep-hover)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
           Open the book
         </Button>
       </form>
@@ -145,7 +145,7 @@ function OpenBook({
       <p className="min-h-5 text-sm text-rose-300" role="status">
         {error ?? ""}
       </p>
-      <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
+      <Button type="submit" disabled={!!quiet} className={cn("min-h-12 w-full bg-[color:var(--copper-deep)] hover:bg-[color:var(--copper-deep-hover)]", quiet ? "text-transparent" : "text-[color:var(--ink)]")}>
         Open the book
       </Button>
     </form>

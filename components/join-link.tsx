@@ -21,7 +21,7 @@ export function JoinLink({
         compact ? "px-3.5 py-1.5 text-sm" : "px-4 py-2 text-sm",
         on
           ? "bg-[color:var(--cream)] text-[color:var(--ink)]"
-          : "bg-[color:var(--copper)] hover:bg-[color:var(--copper)]/90",
+          : "bg-[color:var(--copper-deep)] hover:bg-[color:var(--copper-deep-hover)]",
         className,
       )}
     >

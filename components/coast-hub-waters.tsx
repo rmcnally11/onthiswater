@@ -27,7 +27,7 @@ function CoastTopSignup() {
       </div>
       <a
         href={almanacSubscribeHref("coast-top")}
-        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-[color:var(--copper)] px-3.5 py-1.5 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[color:var(--sea)] sm:w-auto"
+        className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-full bg-[color:var(--copper-deep)] px-3.5 py-1.5 text-sm font-medium tracking-wide text-white shadow-[0_1px_0_rgba(11,31,51,0.12)] transition hover:bg-[color:var(--copper-deep-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[color:var(--sea)] sm:w-auto"
       >
         Get the Saturday letter free
       </a>
