@@ -142,7 +142,19 @@ for (const page of WATER_PAGES) {
   for (const field of [page.waterName, page.description, page.h1, page.kicker, page.explainer]) {
     assert.equal(field.includes(page.id), false, `${page.id} ${field}`);
   }
+  if (/NOAA tide/i.test(copy)) {
+    assert.equal(
+      typeof AREA_BY_ID[page.id]?.noaaStation,
+      "string",
+      `${page.id} copy mentions NOAA tide`,
+    );
+  }
 }
+
+assert.equal(AREA_BY_ID["grand-isle"]?.noaaStation, "8761724");
+assert.equal(AREA_BY_ID.marathon?.noaaStation, "8723970");
+assert.match(WATER_PAGES.find((page) => page.id === "grand-isle")?.explainer ?? "", /NOAA tide/);
+assert.match(WATER_PAGES.find((page) => page.id === "marathon")?.explainer ?? "", /NOAA tide/);
 
 assert.doesNotMatch(pageSource, scoreDigits);
 assert.doesNotMatch(pageSource, scoreWord);
