@@ -16,7 +16,7 @@ import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
 import { fetchLatest } from "@/lib/noaa";
-import { loadTides } from "@/lib/tides";
+import { clearTidePredictionCacheForTests, loadTides } from "@/lib/tides";
 import { TideCurve, tideModeledLine } from "../components/viz/tide-curve.tsx";
 import { MorningCard } from "../app/(cards)/card/page.tsx";
 import {
@@ -333,6 +333,11 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
   return jsonResponse(galvestonBody(url));
 }) as typeof fetch;
 
+const noaaSource = read("lib/noaa.ts");
+assert.match(noaaSource, /TIDE_PREDICTION_TIMEOUT_MS = 6000/);
+assert.match(noaaSource, /timeoutMs = 2800/);
+assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
+
 const galvestonTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(galvestonTides.source, "noaa");
 assert.ok(galvestonTides.hourly.length >= 2);
@@ -378,6 +383,25 @@ assert.equal(retriedTides.source, "noaa", "one NOAA retry must recover a transie
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");
 }) as typeof fetch;
+const cachedTides = await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(cachedTides.source, "noaa", "a live miss must serve the last good NOAA predictions");
+assert.equal(cachedTides.fallback, undefined);
+assert.ok(cachedTides.hourly.length >= 2);
+const cachedCard = renderToStaticMarkup(
+  createElement(TideCurve, {
+    hourly: cachedTides.hourly,
+    nextHiLo: cachedTides.nextHiLo,
+    timezone: "America/Chicago",
+    source: cachedTides.source,
+    station: AREA_BY_ID.galveston.noaaStation,
+  }),
+);
+assert.match(cachedCard, /NOAA tide gauge/);
+assert.match(cachedCard, /8771450/);
+assert.doesNotMatch(cachedCard, /modeled M2 clock/);
+assert.doesNotMatch(cachedCard, /didn't answer this hour/);
+
+clearTidePredictionCacheForTests();
 const missedTides = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(missedTides.source, "modeled");
 assert.equal(missedTides.fallback, "fetch_failed");
@@ -567,6 +591,7 @@ assert.equal(
   "Modeled M2 clock — NOAA gauge 8776604 has no tide predictions. Not a buoy.",
 );
 
+clearTidePredictionCacheForTests();
 globalThis.fetch = (async () => {
   throw new Error("fetch failed");
 }) as typeof fetch;

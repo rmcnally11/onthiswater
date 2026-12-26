@@ -4,6 +4,8 @@ import { noaaDateSpan, parseNoaaGmt } from "@/lib/time";
 
 const APP = USER_AGENT;
 const BASE = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
+/** Tide predictions get a longer budget than observed products. One retry still follows. */
+export const TIDE_PREDICTION_TIMEOUT_MS = 6000;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,7 +52,7 @@ function qs(params: Record<string, string>) {
   return u.toString();
 }
 
-export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = 2800) {
+export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 86400000), days + 1);
   const json = await getJson(
     qs({
@@ -76,7 +78,7 @@ export async function fetchHiLo(station: string, start: Date, days = 3, timeoutM
   }));
 }
 
-export async function fetchHourly(station: string, start: Date, days = 3) {
+export async function fetchHourly(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
   const json = await getJson(
     qs({
@@ -91,6 +93,7 @@ export async function fetchHourly(station: string, start: Date, days = 3) {
       interval: "h",
       format: "json",
     }),
+    timeoutMs,
   );
   const rows = (json.predictions ?? []) as { t: string; v: string }[];
   return rows.map((r) => ({

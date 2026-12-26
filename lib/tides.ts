@@ -1,7 +1,122 @@
+import { unstable_cache } from "next/cache";
 import type { Area, HiLo, HourlyTide, TideAnalysis, TideStage } from "@/lib/types";
 import { modeledHourlyTide } from "@/lib/moon";
-import { fetchHiLo, fetchHourly, fetchHourlyObserved, fetchLatest } from "@/lib/noaa";
+import {
+  fetchHiLo,
+  fetchHourly,
+  fetchHourlyObserved,
+  fetchLatest,
+  TIDE_PREDICTION_TIMEOUT_MS,
+} from "@/lib/noaa";
+import { parseNoaaGmt } from "@/lib/time";
 import type { AnomalyPoint } from "@/lib/types";
+
+/** Last good NOAA predictions stay usable for 8 hours. Predictions do not change hour to hour. */
+export const TIDE_PREDICTION_REVALIDATE_S = 8 * 3600;
+
+type HiLoPoint = { time: string; height: number; type: "H" | "L"; at: Date };
+type HourlyPoint = { time: string; height: number; at: Date };
+type StoredPredictions = { hilo: HiLoPoint[]; hourly: HourlyPoint[] };
+
+const lastGoodPredictions = new Map<string, StoredPredictions>();
+const stagedPredictions = new Map<string, StoredPredictions>();
+
+function predictionSlot(station: string, day: string) {
+  return `${station}:${day}`;
+}
+
+function lastGoodCache(station: string, day: string) {
+  return unstable_cache(
+    async () => {
+      const staged = stagedPredictions.get(predictionSlot(station, day));
+      if (staged) return staged;
+      throw new Error("no last good NOAA predictions");
+    },
+    ["noaa-tide-last-good-v1", station, day],
+    { revalidate: TIDE_PREDICTION_REVALIDATE_S },
+  );
+}
+
+function utcDay(at: Date) {
+  return at.toISOString().slice(0, 10);
+}
+
+function reviveHiLo(rows: Array<{ time: string; height: number; type: "H" | "L"; at?: Date | string }>): HiLoPoint[] {
+  return rows.map((row) => ({
+    time: row.time,
+    height: row.height,
+    type: row.type,
+    at: row.at instanceof Date ? row.at : parseNoaaGmt(row.time),
+  }));
+}
+
+function reviveHourly(rows: Array<{ time: string; height: number; at?: Date | string }>): HourlyPoint[] {
+  return rows.map((row) => ({
+    time: row.time,
+    height: row.height,
+    at: row.at instanceof Date ? row.at : parseNoaaGmt(row.time),
+  }));
+}
+
+function predictionsCover(hourly: HourlyPoint[], now: Date) {
+  if (hourly.length < 2) return false;
+  const first = hourly[0]?.at.getTime() ?? 0;
+  const last = hourly[hourly.length - 1]?.at.getTime() ?? 0;
+  return first <= now.getTime() + 2 * 3600000 && last >= now.getTime() - 2 * 3600000;
+}
+
+async function readCachedPredictions(station: string, day: string): Promise<StoredPredictions | null> {
+  try {
+    return await lastGoodCache(station, day)();
+  } catch {
+    return null;
+  }
+}
+
+async function writeCachedPredictions(station: string, day: string, payload: StoredPredictions) {
+  stagedPredictions.set(predictionSlot(station, day), payload);
+  try {
+    await lastGoodCache(station, day)();
+  } catch {
+    /* A cache write miss must not drop a live NOAA read. */
+  }
+}
+
+async function livePredictions(station: string, now: Date): Promise<StoredPredictions> {
+  const [hilo, hourly] = await Promise.all([
+    fetchHiLo(station, now, 4, TIDE_PREDICTION_TIMEOUT_MS),
+    fetchHourly(station, now, 4, TIDE_PREDICTION_TIMEOUT_MS),
+  ]);
+  if (hourly.length < 2) throw new Error("NOAA predictions empty");
+  return { hilo: reviveHiLo(hilo), hourly: reviveHourly(hourly) };
+}
+
+async function loadPredictions(station: string, now: Date): Promise<StoredPredictions> {
+  try {
+    const live = await livePredictions(station, now);
+    lastGoodPredictions.set(station, live);
+    await writeCachedPredictions(station, utcDay(now), live);
+    return live;
+  } catch (error) {
+    const memory = lastGoodPredictions.get(station);
+    if (memory && predictionsCover(memory.hourly, now)) return memory;
+    for (const day of [utcDay(now), utcDay(new Date(now.getTime() - 86400000))]) {
+      const cached = await readCachedPredictions(station, day);
+      if (!cached) continue;
+      const revived = { hilo: reviveHiLo(cached.hilo), hourly: reviveHourly(cached.hourly) };
+      if (!predictionsCover(revived.hourly, now)) continue;
+      lastGoodPredictions.set(station, revived);
+      return revived;
+    }
+    throw error;
+  }
+}
+
+/** Tests clear the in-process last-good map. Production uses the Next cache. */
+export function clearTidePredictionCacheForTests() {
+  lastGoodPredictions.clear();
+  stagedPredictions.clear();
+}
 
 function stageFromSlope(slope: number, nearExtrema: boolean, rising: boolean): TideStage {
   if (nearExtrema && Math.abs(slope) < 0.04) {
@@ -88,9 +203,8 @@ export async function loadTides(
   let fallback: TideAnalysis["fallback"];
   if (area.noaaStation) {
     try {
-      const [hilo, hourly, observed, series] = await Promise.all([
-        fetchHiLo(area.noaaStation, now, 4),
-        fetchHourly(area.noaaStation, now, 4),
+      const [predictions, observed, series] = await Promise.all([
+        loadPredictions(area.noaaStation, now),
         observe
           ? fetchLatest(area.noaaStation, "water_level").then((latest) => latest.reading)
           : Promise.resolve(null),
@@ -98,6 +212,7 @@ export async function loadTides(
           ? fetchHourlyObserved(area.noaaStation, new Date(now.getTime() - 18 * 3600000), 1).catch(() => [])
           : Promise.resolve([]),
       ]);
+      const { hilo, hourly } = predictions;
       const core = analyzeHourly(hourly, now);
       const todayHilo = hilo.filter((h) => Math.abs(h.at.getTime() - now.getTime()) < 20 * 3600000);
       const highs = todayHilo.filter((h) => h.type === "H").map((h) => h.height);
