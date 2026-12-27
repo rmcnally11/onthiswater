@@ -188,3 +188,27 @@ for (const desk of DESKS) {
   );
   assert.equal(fields.href.includes("/?area="), false, fields.href);
 }
+
+const layersSource = readFileSync(new URL("../lib/layers.ts", import.meta.url), "utf8");
+assert.equal(
+  layersSource.includes("https://www.nps.gov/caha/\""),
+  false,
+  "Cape Hatteras source still uses the redirecting /caha/ URL",
+);
+assert.match(layersSource, /https:\/\/www\.nps\.gov\/caha\/index\.htm/);
+assert.equal(
+  layersSource.includes("https://discover.pbc.gov/parks/\""),
+  false,
+  "Palm Beach parks source still uses the redirecting /parks/ URL",
+);
+assert.match(layersSource, /https:\/\/discover\.pbc\.gov\/parks\/Pages\/default\.aspx/);
+
+const bookSource = readFileSync(new URL("../components/book-portal.tsx", import.meta.url), "utf8");
+assert.match(bookSource, /htmlFor=\{handleId\}/);
+assert.match(bookSource, /htmlFor=\{lockId\}/);
+assert.match(bookSource, /htmlFor=\{phraseId\}/);
+assert.match(bookSource, /htmlFor=\{waterId\}/);
+assert.match(bookSource, /id=\{handleId\}/);
+assert.match(bookSource, /id=\{lockId\}/);
+assert.match(bookSource, /id=\{phraseId\}/);
+assert.match(bookSource, /id=\{waterId\}/);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import type { Briefing, TheaterId } from "@/lib/types";
 import { AREAS } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
@@ -52,6 +52,10 @@ function OpenBook({
   const [handle, setHandle] = useState(book.handle);
   const [phrase, setPhrase] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const fieldId = useId();
+  const handleId = `${fieldId}-handle`;
+  const lockId = `${fieldId}-lock`;
+  const phraseId = `${fieldId}-phrase`;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -85,14 +89,19 @@ function OpenBook({
         <p className={cn("text-sm", quiet ? "text-transparent" : "text-[color:var(--cream)]/60")}>
           Same phrase you set on this phone. We do not have it. There is no reset.
         </p>
-        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
+        <Label
+          htmlFor={phraseId}
+          className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/75")}
+        >
           Phrase
         </Label>
         <Input
+          id={phraseId}
           type="password"
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
           disabled={!!quiet}
+          autoComplete="current-password"
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
         <p className="min-h-5 text-sm text-rose-300" role="status">
@@ -118,27 +127,37 @@ function OpenBook({
         store your fish.
       </p>
       <div className="space-y-1.5">
-        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
+        <Label
+          htmlFor={handleId}
+          className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/75")}
+        >
           Your name on the water
         </Label>
         <Input
+          id={handleId}
           value={handle}
           onChange={(e) => setHandle(e.target.value)}
           placeholder={quiet ? "" : "e.g. Bobby"}
           disabled={!!quiet}
+          autoComplete="nickname"
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
       </div>
       <div className="space-y-1.5">
-        <Label className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/50")}>
+        <Label
+          htmlFor={lockId}
+          className={cn("text-[11px] uppercase tracking-[0.16em]", quiet ? "text-transparent" : "text-[color:var(--cream)]/75")}
+        >
           Lock (optional)
         </Label>
         <Input
+          id={lockId}
           type="password"
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
           placeholder={quiet ? "" : "Four characters if you want a lock"}
           disabled={!!quiet}
+          autoComplete="new-password"
           className="h-12 border-[color:var(--line)] text-[color:var(--cream)]"
         />
       </div>
@@ -157,6 +176,7 @@ function LogFromBook({ areaId, activity }: { areaId: string; activity: string })
   const [briefing, setBriefing] = useState<Briefing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const waterId = useId();
 
   async function pull() {
     setBusy(true);
@@ -194,8 +214,11 @@ function LogFromBook({ areaId, activity }: { areaId: string; activity: string })
       </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <Label className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/50">Water</Label>
+          <Label htmlFor={waterId} className="text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/75">
+            Water
+          </Label>
           <select
+            id={waterId}
             value={area}
             onChange={(e) => {
               setArea(e.target.value);
