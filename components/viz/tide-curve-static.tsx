@@ -1,7 +1,7 @@
 import type { HiLo, HourlyTide } from "@/lib/types";
-import { layoutTideChart } from "@/lib/tide-chart";
+import { layoutTideChart, type TideChartLayout } from "@/lib/tide-chart";
 import { tideGauge } from "@/lib/data/tide-gauges";
-import { TideChartGraphic } from "@/components/viz/tide-chart-graphic";
+import { copper, cream, water } from "@/lib/viz";
 
 /** Modeled-card line. A mapped station must not be described as missing. */
 function tideModeledLine(
@@ -17,6 +17,25 @@ function tideModeledLine(
   }
   const exhaustive: never = fallback;
   return exhaustive;
+}
+
+/** One SVG string. The root client TooltipProvider would serialize a React SVG tree into the flight payload. */
+function tideSvgMarkup(layout: TideChartLayout, fillId: string) {
+  const {
+    width, height, padT, padB, innerH, bands, marks, nowX, nowOn,
+    fillPath, strokePath, markR, strokeWidth, nowWidth,
+  } = layout;
+  const bandRects = bands
+    .filter((b) => b.w > 0)
+    .map((b) => `<rect x="${b.x.toFixed(1)}" y="${padT}" width="${b.w.toFixed(1)}" height="${innerH}" fill="${copper}" opacity="0.12"/>`)
+    .join("");
+  const markDots = marks
+    .map((m) => `<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${markR.toFixed(1)}" fill="${m.type === "H" ? cream : copper}"/>`)
+    .join("");
+  const nowLine = nowOn
+    ? `<line x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="${padT}" y2="${height - padB}" stroke="${copper}" stroke-dasharray="3 3" stroke-width="${nowWidth}"/>`
+    : "";
+  return `<svg viewBox="0 0 ${width} ${height}" class="h-auto w-full" role="img" focusable="false" aria-label="Tide curve"><defs><linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${copper}" stop-opacity="0.45"/><stop offset="55%" stop-color="${water}" stop-opacity="0.55"/><stop offset="100%" stop-color="${water}" stop-opacity="0.05"/></linearGradient></defs>${bandRects}<path d="${fillPath}" fill="url(#${fillId})"/><path d="${strokePath}" fill="none" stroke="${cream}" stroke-opacity="0.85" stroke-width="${strokeWidth}"/>${markDots}${nowLine}</svg>`;
 }
 
 export function TideCurveStatic({
@@ -55,7 +74,6 @@ export function TideCurveStatic({
     height: 140,
   });
   const gauge = tideGauge(station);
-
   if (!layout.ok) {
     return (
       <div className="flex h-40 items-center justify-center text-sm text-[color:var(--cream)]/75">
@@ -66,7 +84,7 @@ export function TideCurveStatic({
 
   return (
     <div className="w-full">
-      <TideChartGraphic layout={layout} fit="fluid" fillId={fillId} />
+      <div dangerouslySetInnerHTML={{ __html: tideSvgMarkup(layout, fillId) }} />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[color:var(--cream)]/75">
         <span className="capitalize">
           {stage?.replace("-", " ") ?? "tide"}

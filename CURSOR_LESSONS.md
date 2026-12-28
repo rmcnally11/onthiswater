@@ -271,3 +271,5 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 2026-12-23: Store a NOAA hour when the temp station answered with no reading, and when the gauge answered that it has no predictions. Do not store a failed temp read.
 
 2026-12-28: Static pages draw charts on the server; client islands only where the reader interacts.
+
+2026-12-28: The root layout wraps the page in the client `TooltipProvider`, so a server-rendered SVG tree is serialized into the flight payload. A letter chart has to ship as one compact SVG string, or `/newsletter` grows.
