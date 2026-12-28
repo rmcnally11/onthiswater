@@ -32,10 +32,23 @@ function tideSvgMarkup(layout: TideChartLayout, fillId: string) {
   const markDots = marks
     .map((m) => `<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${markR.toFixed(1)}" fill="${m.type === "H" ? cream : copper}"/>`)
     .join("");
+  const markLabels = marks
+    .map((m) => {
+      const y = m.type === "H" ? m.y - layout.fontSize * 0.85 : m.y + layout.fontSize * 1.5;
+      return `<text x="${m.x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" fill="${cream}" fill-opacity="0.7" font-size="${layout.fontSize}" font-family="ui-sans-serif, system-ui, sans-serif">${m.type}</text>`;
+    })
+    .join("");
   const nowLine = nowOn
     ? `<line x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="${padT}" y2="${height - padB}" stroke="${copper}" stroke-dasharray="3 3" stroke-width="${nowWidth}"/>`
     : "";
-  return `<svg viewBox="0 0 ${width} ${height}" class="h-auto w-full" role="img" focusable="false" aria-label="Tide curve"><defs><linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${copper}" stop-opacity="0.45"/><stop offset="55%" stop-color="${water}" stop-opacity="0.55"/><stop offset="100%" stop-color="${water}" stop-opacity="0.05"/></linearGradient></defs>${bandRects}<path d="${fillPath}" fill="url(#${fillId})"/><path d="${strokePath}" fill="none" stroke="${cream}" stroke-opacity="0.85" stroke-width="${strokeWidth}"/>${markDots}${nowLine}</svg>`;
+  const nowLabel = nowOn
+    ? `<text x="${(nowX + layout.fontSize * 0.5).toFixed(1)}" y="${(padT + layout.fontSize * 1.25).toFixed(1)}" fill="${copper}" font-size="${layout.fontSize}" letter-spacing="0.8" font-family="ui-sans-serif, system-ui, sans-serif">NOW</text>`
+    : "";
+  const dayLabels = layout.dayMarks
+    .filter((_, i) => i % 2 === 0)
+    .map((m) => `<text x="${m.x.toFixed(1)}" y="${(height - 6).toFixed(1)}" fill="${cream}" fill-opacity="0.35" font-size="${layout.fontSize}" font-family="ui-sans-serif, system-ui, sans-serif">${m.label}</text>`)
+    .join("");
+  return `<svg viewBox="0 0 ${width} ${height}" class="h-auto w-full" role="img" focusable="false" aria-label="Tide curve"><defs><linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${copper}" stop-opacity="0.45"/><stop offset="55%" stop-color="${water}" stop-opacity="0.55"/><stop offset="100%" stop-color="${water}" stop-opacity="0.05"/></linearGradient></defs>${bandRects}<path d="${fillPath}" fill="url(#${fillId})"/><path d="${strokePath}" fill="none" stroke="${cream}" stroke-opacity="0.85" stroke-width="${strokeWidth}"/>${markDots}${markLabels}${nowLine}${nowLabel}${dayLabels}</svg>`;
 }
 
 export function TideCurveStatic({

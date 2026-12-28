@@ -194,8 +194,10 @@ assert.equal(letterHtml.includes("cursor-crosshair"), false, "letter charts are 
 assert.match(letterHtml, /Tide curve needs more hourly points from the gauge/);
 const hourly = [0, 1, 2, 3].map((h) => ({ time: `2026-11-28 0${h}:00`, height: 0.4 + h * 0.2 }));
 const chartProps = { hourly, timezone: "America/Chicago", href: "/morning/galveston", fillId: "tideFill-letter-galveston" };
-const liveHtml = renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "noaa", station: "8771450" }));
+const liveHtml = renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, nextHiLo: [{ time: "2026-11-28 02:00", height: 0.8, type: "H" }], source: "noaa", station: "8771450" }));
 assert.match(liveHtml, /aria-label="Tide curve"/);
+assert.match(liveHtml, />H</);
+assert.match(liveHtml, /font-size="8"/);
 assert.match(liveHtml, /Drag the tide clock →/);
 assert.match(liveHtml, /href="\/morning\/galveston"/);
 assert.match(renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "noaa", station: "8771450", publishedTable: true })), /published table/);
