@@ -584,6 +584,26 @@
       "h1": "This morning on Marathon.",
       "kicker": "Middle Keys",
       "explainer": "Marathon sits in the Middle Keys. This page reads the live NOAA tide at Vaca Key and the wind, and the morning is go or wait."
+    },
+    {
+      "id": "key-west",
+      "path": "/water/key-west",
+      "waterName": "Key West",
+      "title": "Key West fishing report: tide & wind",
+      "description": "Live wind, tide, and go or wait read for Key West, updated each morning. This page reads conditions on that water, not a bite.",
+      "h1": "This morning on Key West.",
+      "kicker": "Lower Keys",
+      "explainer": "Key West sits in the Lower Keys. This page reads the live NOAA tide at Key West and the wind, and the morning is go or wait."
+    },
+    {
+      "id": "biscayne",
+      "path": "/water/biscayne",
+      "waterName": "Biscayne Bay",
+      "title": "Biscayne Bay fishing report: tide & wind",
+      "description": "Live wind, tide, and go or wait read for Biscayne Bay, updated each morning. This page reads conditions on that water, not a bite.",
+      "h1": "This morning on Biscayne Bay.",
+      "kicker": "Miami side",
+      "explainer": "Biscayne Bay sits on the Miami side. This page reads the live NOAA tide at Virginia Key and the wind, and the morning is go or wait."
     }
   ],
   "species": [

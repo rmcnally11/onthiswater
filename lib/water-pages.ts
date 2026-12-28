@@ -15,7 +15,7 @@ export const TEXAS_BAY_WATER_IDS = [
 export type TexasBayWaterId = (typeof TEXAS_BAY_WATER_IDS)[number];
 
 /** Non-desk /water landings with existing NOAA stations and fragmented /?area= demand. */
-export const HIGH_DEMAND_WATER_IDS = ["grand-isle", "marathon"] as const;
+export const HIGH_DEMAND_WATER_IDS = ["grand-isle", "marathon", "key-west", "biscayne"] as const;
 
 export type HighDemandWaterId = (typeof HIGH_DEMAND_WATER_IDS)[number];
 
@@ -286,7 +286,7 @@ const TEXAS_BAY_COPY: Record<TexasBayWaterId, WaterCopy> = {
   },
 };
 
-/** Search copy for Grand Isle and Marathon. Titles stay under 60 characters. */
+/** Search copy for Grand Isle, Marathon, Key West, and Biscayne. Titles stay under 60 characters. */
 const HIGH_DEMAND_COPY: Record<HighDemandWaterId, WaterCopy> = {
   "grand-isle": {
     waterName: "Grand Isle",
@@ -309,6 +309,28 @@ const HIGH_DEMAND_COPY: Record<HighDemandWaterId, WaterCopy> = {
     kicker: "Middle Keys",
     explainer:
       "Marathon sits in the Middle Keys. This page reads the live NOAA tide at Vaca Key and the wind, and the morning is go or wait.",
+  },
+  "key-west": {
+    waterName: "Key West",
+    title: "Key West fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Key West, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Key West.",
+    kicker: "Lower Keys",
+    explainer:
+      "Key West sits in the Lower Keys. This page reads the live NOAA tide at Key West and the wind, and the morning is go or wait.",
+  },
+  biscayne: {
+    waterName: "Biscayne Bay",
+    title: "Biscayne Bay fishing report: tide & wind",
+    absoluteTitle: true,
+    description:
+      "Live wind, tide, and go or wait read for Biscayne Bay, updated each morning. This page reads conditions on that water, not a bite.",
+    h1: "This morning on Biscayne Bay.",
+    kicker: "Miami side",
+    explainer:
+      "Biscayne Bay sits on the Miami side. This page reads the live NOAA tide at Virginia Key and the wind, and the morning is go or wait.",
   },
 };
 

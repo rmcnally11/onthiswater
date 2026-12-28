@@ -81,7 +81,7 @@ assert.equal(
   WATER_PAGES.length,
   DESKS.length + TEXAS_BAY_WATER_IDS.length + HIGH_DEMAND_WATER_IDS.length,
 );
-assert.equal(WATER_PAGES.length, 24);
+assert.equal(WATER_PAGES.length, 26);
 assert.equal(LETTER_DESK_IDS.length, DESKS.length);
 assert.deepEqual(
   WATER_PAGES.map((page) => page.id),
@@ -158,8 +158,21 @@ for (const page of WATER_PAGES) {
 
 assert.equal(AREA_BY_ID["grand-isle"]?.noaaStation, "8761724");
 assert.equal(AREA_BY_ID.marathon?.noaaStation, "8723970");
+assert.equal(AREA_BY_ID["key-west"]?.noaaStation, "8724580");
+assert.equal(AREA_BY_ID.biscayne?.noaaStation, "8723214");
 assert.match(WATER_PAGES.find((page) => page.id === "grand-isle")?.explainer ?? "", /NOAA tide/);
 assert.match(WATER_PAGES.find((page) => page.id === "marathon")?.explainer ?? "", /NOAA tide/);
+assert.match(WATER_PAGES.find((page) => page.id === "key-west")?.explainer ?? "", /NOAA tide/);
+assert.match(WATER_PAGES.find((page) => page.id === "biscayne")?.explainer ?? "", /NOAA tide/);
+assert.doesNotMatch(
+  [
+    WATER_PAGES.find((page) => page.id === "key-west"),
+    WATER_PAGES.find((page) => page.id === "biscayne"),
+  ]
+    .flatMap((page) => (page ? [page.waterName, page.title, page.description, page.h1, page.kicker, page.explainer] : []))
+    .join("\n"),
+  /key largo|flamingo|islamorada|rollover|honey hole|\bjacks?\b/i,
+);
 
 assert.doesNotMatch(pageSource, scoreDigits);
 assert.doesNotMatch(pageSource, scoreWord);
@@ -704,15 +717,15 @@ assert.doesNotMatch(baffinHtml, /didn't answer/);
 
 globalThis.fetch = originalFetch;
 
-const linkedWaterIds = ["galveston", "sabine", "grand-isle", "marathon"] as const;
-assert.equal(waterPageById("key-west"), undefined);
+const linkedWaterIds = ["galveston", "sabine", "grand-isle", "marathon", "key-west", "biscayne"] as const;
+assert.equal(waterPageById("key-largo"), undefined);
 for (const id of linkedWaterIds) assert.equal(waterPageById(id)?.path, `/water/${id}`, id);
 
 function listItems(html: string) {
   return [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/g)].map((match) => match[0]);
 }
 
-for (const id of [...linkedWaterIds, "key-west"] as const) {
+for (const id of [...linkedWaterIds, "key-largo"] as const) {
   const html = renderToStaticMarkup(
     createElement(CoastHubWaters, { rows: [{ area: AREA_BY_ID[id], briefing: null }] }),
   );
@@ -729,7 +742,7 @@ for (const id of [...linkedWaterIds, "key-west"] as const) {
   }
 }
 
-for (const id of [...linkedWaterIds, "key-west"] as const) {
+for (const id of [...linkedWaterIds, "key-largo"] as const) {
   const html = renderToStaticMarkup(await MorningDesk({ areaId: id }));
   const page = waterPageById(id);
   if (page) {
