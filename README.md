@@ -148,6 +148,10 @@ Bahamas, Mexico, Seychelles, and the Azores tides are a modeled lunar tide, labe
 
 The TPWD coastal-ramp GIS and the GLO Beach & Bay Access feature service are the right legal inventories; the public TAMU ramp layer we tested is inland only, and the GLO Hub query required a token. Those go live when the open endpoints are reachable. Drop a Google My Maps **KML** into the project to add your saved structure as a layer — no matching export was in Drive.
 
+## Lighthouse CI
+
+Pull requests run a warn-only Lighthouse audit of the Vercel Preview URL after a successful Preview deployment. The pages are `/`, `/card`, and `/morning/galveston`. Assertions cover performance, accessibility, best practices, and SEO, and they warn instead of failing the check. If Vercel Bot Protection or preview authentication challenges the runner, the job skips and says so in the Actions summary. Reports are uploaded as a workflow artifact. Remove the check by deleting `.github/workflows/lighthouse.yml` and `lighthouserc.json`.
+
 ## Stack
 
 Next.js (App Router), TypeScript, Tailwind, shadcn/ui, Leaflet.
