@@ -38,6 +38,10 @@ This is a conditions instrument, not a bite guarantee and not a chart for naviga
 
 Species doctrine follows the Flats Field Manual (Texas, Keys, Bahamas). Bag and season notes cite the **TPWD Outdoor Annual (Sep 1, 2025–Aug 31, 2026)** and **FWC**. Always verify before you keep a fish.
 
+## Lighthouse CI
+
+Pull requests and `workflow_dispatch` run a mobile Lighthouse check on `/`, `/newsletter`, `/?area=galveston`, and `/water/galveston`. There is no `/tide-charts` route; those three paths are the pages that draw the tide charts. The job builds the site, serves it locally, takes the median of 3 runs, and records performance, LCP, CLS, and TBT. Results are in the Actions job summary, the `lighthouse-mobile` artifact, and temporary public report links when upload succeeds. [`lighthouse/baseline.json`](./lighthouse/baseline.json) holds main's median mobile TBT from a CI run. The TBT comparison warns by default. How to update the baseline and how to flip the tide-charts PR to a hard 25% drop gate is in [`docs/lighthouse-ci.md`](./docs/lighthouse-ci.md).
+
 ## Run it
 
 ```bash
@@ -148,9 +152,9 @@ Bahamas, Mexico, Seychelles, and the Azores tides are a modeled lunar tide, labe
 
 The TPWD coastal-ramp GIS and the GLO Beach & Bay Access feature service are the right legal inventories; the public TAMU ramp layer we tested is inland only, and the GLO Hub query required a token. Those go live when the open endpoints are reachable. Drop a Google My Maps **KML** into the project to add your saved structure as a layer — no matching export was in Drive.
 
-## Lighthouse CI
+## Lighthouse CI on Vercel Preview
 
-Pull requests run a warn-only Lighthouse audit of the Vercel Preview URL after a successful Preview deployment. The pages are `/`, `/card`, and `/morning/galveston`. Assertions cover performance, accessibility, best practices, and SEO, and they warn instead of failing the check. If Vercel Bot Protection or preview authentication challenges the runner, the job skips and says so in the Actions summary. Reports are uploaded as a workflow artifact. Remove the check by deleting `.github/workflows/lighthouse.yml` and `lighthouserc.json`.
+A successful Vercel Preview deployment also runs a warn-only Lighthouse audit of `/`, `/card`, and `/morning/galveston` on that preview URL. Assertions cover performance, accessibility, best practices, and SEO, and they warn instead of failing the check. If Vercel Bot Protection or preview authentication challenges the runner, the job skips and says so in the Actions summary. Reports are uploaded as a workflow artifact. Remove this preview check by deleting `.github/workflows/lighthouse-preview.yml` and `lighthouserc.json`.
 
 ## Stack
 

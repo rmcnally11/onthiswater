@@ -1,189 +1,112 @@
-# Warn-only Lighthouse CI against the Vercel Preview URL.
-# Production deployments are ignored. No bypass tokens or extra secrets.
-name: Lighthouse CI
+# Mobile Lighthouse on the home page and the tide-chart pages.
+# Builds and serves locally. Does not wait on a Vercel preview: branch
+# aliases truncate, markdown-only tips skip the preview, and
+# workflow_dispatch has no preview URL. TBT comparison stays on one host.
+name: Lighthouse
 
 on:
-  deployment_status:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: lighthouse-${{ github.event.deployment.sha }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   lighthouse:
-    name: Lighthouse preview
-    if: >
-      github.event.deployment_status.state == 'success' &&
-      github.event.deployment.environment == 'Preview' &&
-      github.event.deployment_status.target_url != ''
+    name: Lighthouse mobile
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    env:
+      # warn: report TBT vs baseline and stay green.
+      # hard: fail when a tide-charts URL has not dropped median TBT by 25%.
+      LIGHTHOUSE_TBT_GATE: warn
+      LIGHTHOUSE_ORIGIN: http://127.0.0.1:43217
+      CHROME_PATH: /usr/bin/google-chrome
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.deployment.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+          cache: npm
 
-      - name: Resolve preview URL
-        id: preview
-        env:
-          TARGET_URL: ${{ github.event.deployment_status.target_url }}
-        run: |
-          set -euo pipefail
-          url="${TARGET_URL%/}"
-          case "$url" in
-            https://onthiswater.com|https://onthiswater.com/*|https://www.onthiswater.com|https://www.onthiswater.com/*)
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              echo "reason=Refusing to audit production (${url})." >> "$GITHUB_OUTPUT"
-              echo "Preview URL resolved to production; skipping."
-              exit 0
-              ;;
-          esac
-          echo "url=${url}" >> "$GITHUB_OUTPUT"
-          echo "skip=false" >> "$GITHUB_OUTPUT"
-          echo "Preview URL: ${url}"
+      - name: Install
+        run: npm ci
 
-      - name: Check whether the preview is reachable
-        id: probe
-        if: steps.preview.outputs.skip != 'true'
-        env:
-          PREVIEW_URL: ${{ steps.preview.outputs.url }}
-        run: |
-          set -euo pipefail
-          skip=false
-          reason=""
-          probe() {
-            local path="$1"
-            local url="${PREVIEW_URL}${path}"
-            local headers body code location mitigated
-            headers="$(mktemp)"
-            body="$(mktemp)"
-            code="$(curl -sS -o "$body" -D "$headers" --max-redirs 0 --max-time 30 \
-              -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
-              -w "%{http_code}" "$url" || true)"
-            location="$(awk 'BEGIN{IGNORECASE=1} /^location:/ {sub(/\r$/,""); print substr($0,11); exit}' "$headers" | sed 's/^ //')"
-            mitigated="$(awk 'BEGIN{IGNORECASE=1} /^x-vercel-mitigated:/ {sub(/\r$/,""); print substr($0,21); exit}' "$headers" | sed 's/^ //')"
-            echo "Probe ${url} -> HTTP ${code:-none} mitigated=${mitigated:-none} location=${location:-none}"
-            if [ -z "$code" ] || [ "$code" = "000" ]; then
-              skip=true
-              reason="Preview ${url} did not respond."
-              return
-            fi
-            if [ -n "$mitigated" ]; then
-              skip=true
-              reason="Vercel Bot Protection challenged ${url} (x-vercel-mitigated: ${mitigated})."
-              return
-            fi
-            case "$code" in
-              401|403|429)
-                skip=true
-                reason="Preview ${url} returned HTTP ${code}, which usually means Vercel protection or a bot challenge."
-                return
-                ;;
-            esac
-            case "$location" in
-              *vercel.com/sso-api*|*vercel.com/login*|*"Authentication Required"*)
-                skip=true
-                reason="Preview ${url} redirected to Vercel authentication (${location})."
-                return
-                ;;
-            esac
-            if grep -qiE 'Vercel Security Checkpoint|Authentication Required|verifying your browser' "$body"; then
-              skip=true
-              reason="Preview ${url} returned a Vercel challenge or login page."
-              return
-            fi
-            if [ "$code" != "200" ]; then
-              skip=true
-              reason="Preview ${url} returned HTTP ${code} instead of the page HTML."
-              return
-            fi
-          }
-          probe "/"
-          if [ "$skip" != "true" ]; then probe "/card"; fi
-          if [ "$skip" != "true" ]; then probe "/morning/galveston"; fi
-          echo "skip=${skip}" >> "$GITHUB_OUTPUT"
-          echo "reason=${reason}" >> "$GITHUB_OUTPUT"
-          if [ "$skip" = "true" ]; then
-            echo "::notice::${reason} Skipping Lighthouse so the pull request stays unblocked."
-          fi
-
-      - name: Report skipped audit
-        if: steps.preview.outputs.skip == 'true' || steps.probe.outputs.skip == 'true'
-        env:
-          PREVIEW_URL: ${{ steps.preview.outputs.url }}
-          PREVIEW_REASON: ${{ steps.preview.outputs.reason }}
-          PROBE_REASON: ${{ steps.probe.outputs.reason }}
-        run: |
-          set -euo pipefail
-          reason="${PROBE_REASON:-$PREVIEW_REASON}"
-          {
-            echo "## Lighthouse CI"
-            echo
-            echo "Skipped. ${reason}"
-            echo
-            echo "The workflow audits the Vercel Preview URL only. It does not add bypass tokens or secrets, so a Bot Protection challenge or preview login is reported here and the job stays green."
-            if [ -n "${PREVIEW_URL}" ]; then
-              echo
-              echo "Preview: ${PREVIEW_URL}"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
+      # Keep @lhci/cli out of the app lockfile so the existing lint tree stays put.
       - name: Install Lighthouse CI
-        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
-        run: npm install --global @lhci/cli@0.18.0
+        run: npm install --no-save --no-package-lock @lhci/cli@0.18.0
 
-      - name: Run Lighthouse CI
-        id: lhci
-        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+      - name: Prove the TBT gate warns and can fail
+        run: node scripts/lighthouse-report.mjs --self-test
+
+      - name: Build
+        run: npm run build
+
+      - name: Start production server
+        run: |
+          npm run start -- --port 43217 --hostname 127.0.0.1 > /tmp/next-start.log 2>&1 &
+          echo $! > /tmp/next-start.pid
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$LIGHTHOUSE_ORIGIN/"; then
+              echo "Server ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not become ready"
+          cat /tmp/next-start.log
+          exit 1
+
+      - name: Warm covered URLs
+        run: |
+          for path in / /newsletter '/?area=galveston' /water/galveston; do
+            curl -fsS -o /dev/null "$LIGHTHOUSE_ORIGIN$path"
+          done
+
+      - name: Collect Lighthouse
+        run: npx lhci collect --config=lighthouse/lighthouserc.json
+
+      - name: Upload temporary public reports
+        id: upload
         continue-on-error: true
-        env:
-          PREVIEW_URL: ${{ steps.preview.outputs.url }}
-          CHROME_PATH: /usr/bin/google-chrome
         run: |
-          set -euo pipefail
-          lhci collect --config=./lighthouserc.json \
-            --url="${PREVIEW_URL}/" \
-            --url="${PREVIEW_URL}/card" \
-            --url="${PREVIEW_URL}/morning/galveston"
-          lhci assert --config=./lighthouserc.json
-          lhci upload --config=./lighthouserc.json
-
-      - name: Summarize Lighthouse
-        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
-        env:
-          PREVIEW_URL: ${{ steps.preview.outputs.url }}
-          LHCI_OUTCOME: ${{ steps.lhci.outcome }}
-        run: |
-          set -euo pipefail
+          set +e
+          npx lhci upload --config=lighthouse/lighthouserc.json | tee /tmp/lhci-upload.log
+          status=${PIPESTATUS[0]}
+          grep -Eo 'https://storage.googleapis.com/[^[:space:]]+' /tmp/lhci-upload.log > /tmp/lhci-links.txt || true
           {
-            echo "## Lighthouse CI"
-            echo
-            echo "Warn-only audit of the Vercel Preview deployment."
-            echo
-            echo "- Preview: ${PREVIEW_URL}"
-            echo "- Pages: \`/\`, \`/card\`, \`/morning/galveston\`"
-            echo "- Assertions: performance, accessibility, best-practices, seo (warn)"
-            echo "- Job outcome: ${LHCI_OUTCOME}"
-            echo
-            echo "HTML and JSON reports are in the \`lighthouse-preview\` artifact."
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "links<<EOF"
+            cat /tmp/lhci-links.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          exit $status
 
-      - name: Upload Lighthouse reports
-        if: always() && steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+      - name: Summarize and compare TBT
+        env:
+          LIGHTHOUSE_UPLOAD_LINKS: ${{ steps.upload.outputs.links }}
+        run: node scripts/lighthouse-report.mjs
+
+      - name: Upload Lighthouse artifacts
+        if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: lighthouse-preview
+          name: lighthouse-mobile
           include-hidden-files: true
           path: |
             .lighthouseci
-            lhci-reports
+            lighthouse-results
           if-no-files-found: warn
+
+      - name: Stop production server
+        if: always()
+        run: |
+          if [ -f /tmp/next-start.pid ]; then
+            kill "$(cat /tmp/next-start.pid)" || true
+          fi

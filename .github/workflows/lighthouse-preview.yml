@@ -1,0 +1,189 @@
+# Warn-only Lighthouse CI against the Vercel Preview URL.
+# Production deployments are ignored. No bypass tokens or extra secrets.
+name: Lighthouse CI
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.deployment.sha }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse preview
+    if: >
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Preview' &&
+      github.event.deployment_status.target_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.deployment.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Resolve preview URL
+        id: preview
+        env:
+          TARGET_URL: ${{ github.event.deployment_status.target_url }}
+        run: |
+          set -euo pipefail
+          url="${TARGET_URL%/}"
+          case "$url" in
+            https://onthiswater.com|https://onthiswater.com/*|https://www.onthiswater.com|https://www.onthiswater.com/*)
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "reason=Refusing to audit production (${url})." >> "$GITHUB_OUTPUT"
+              echo "Preview URL resolved to production; skipping."
+              exit 0
+              ;;
+          esac
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Preview URL: ${url}"
+
+      - name: Check whether the preview is reachable
+        id: probe
+        if: steps.preview.outputs.skip != 'true'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          set -euo pipefail
+          skip=false
+          reason=""
+          probe() {
+            local path="$1"
+            local url="${PREVIEW_URL}${path}"
+            local headers body code location mitigated
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            code="$(curl -sS -o "$body" -D "$headers" --max-redirs 0 --max-time 30 \
+              -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" \
+              -w "%{http_code}" "$url" || true)"
+            location="$(awk 'BEGIN{IGNORECASE=1} /^location:/ {sub(/\r$/,""); print substr($0,11); exit}' "$headers" | sed 's/^ //')"
+            mitigated="$(awk 'BEGIN{IGNORECASE=1} /^x-vercel-mitigated:/ {sub(/\r$/,""); print substr($0,21); exit}' "$headers" | sed 's/^ //')"
+            echo "Probe ${url} -> HTTP ${code:-none} mitigated=${mitigated:-none} location=${location:-none}"
+            if [ -z "$code" ] || [ "$code" = "000" ]; then
+              skip=true
+              reason="Preview ${url} did not respond."
+              return
+            fi
+            if [ -n "$mitigated" ]; then
+              skip=true
+              reason="Vercel Bot Protection challenged ${url} (x-vercel-mitigated: ${mitigated})."
+              return
+            fi
+            case "$code" in
+              401|403|429)
+                skip=true
+                reason="Preview ${url} returned HTTP ${code}, which usually means Vercel protection or a bot challenge."
+                return
+                ;;
+            esac
+            case "$location" in
+              *vercel.com/sso-api*|*vercel.com/login*|*"Authentication Required"*)
+                skip=true
+                reason="Preview ${url} redirected to Vercel authentication (${location})."
+                return
+                ;;
+            esac
+            if grep -qiE 'Vercel Security Checkpoint|Authentication Required|verifying your browser' "$body"; then
+              skip=true
+              reason="Preview ${url} returned a Vercel challenge or login page."
+              return
+            fi
+            if [ "$code" != "200" ]; then
+              skip=true
+              reason="Preview ${url} returned HTTP ${code} instead of the page HTML."
+              return
+            fi
+          }
+          probe "/"
+          if [ "$skip" != "true" ]; then probe "/card"; fi
+          if [ "$skip" != "true" ]; then probe "/morning/galveston"; fi
+          echo "skip=${skip}" >> "$GITHUB_OUTPUT"
+          echo "reason=${reason}" >> "$GITHUB_OUTPUT"
+          if [ "$skip" = "true" ]; then
+            echo "::notice::${reason} Skipping Lighthouse so the pull request stays unblocked."
+          fi
+
+      - name: Report skipped audit
+        if: steps.preview.outputs.skip == 'true' || steps.probe.outputs.skip == 'true'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          PREVIEW_REASON: ${{ steps.preview.outputs.reason }}
+          PROBE_REASON: ${{ steps.probe.outputs.reason }}
+        run: |
+          set -euo pipefail
+          reason="${PROBE_REASON:-$PREVIEW_REASON}"
+          {
+            echo "## Lighthouse CI"
+            echo
+            echo "Skipped. ${reason}"
+            echo
+            echo "The workflow audits the Vercel Preview URL only. It does not add bypass tokens or secrets, so a Bot Protection challenge or preview login is reported here and the job stays green."
+            if [ -n "${PREVIEW_URL}" ]; then
+              echo
+              echo "Preview: ${PREVIEW_URL}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Lighthouse CI
+        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+        run: npm install --global @lhci/cli@0.18.0
+
+      - name: Run Lighthouse CI
+        id: lhci
+        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          set -euo pipefail
+          lhci collect --config=./lighthouserc.json \
+            --url="${PREVIEW_URL}/" \
+            --url="${PREVIEW_URL}/card" \
+            --url="${PREVIEW_URL}/morning/galveston"
+          lhci assert --config=./lighthouserc.json
+          lhci upload --config=./lighthouserc.json
+
+      - name: Summarize Lighthouse
+        if: steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+          LHCI_OUTCOME: ${{ steps.lhci.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Lighthouse CI"
+            echo
+            echo "Warn-only audit of the Vercel Preview deployment."
+            echo
+            echo "- Preview: ${PREVIEW_URL}"
+            echo "- Pages: \`/\`, \`/card\`, \`/morning/galveston\`"
+            echo "- Assertions: performance, accessibility, best-practices, seo (warn)"
+            echo "- Job outcome: ${LHCI_OUTCOME}"
+            echo
+            echo "HTML and JSON reports are in the \`lighthouse-preview\` artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Lighthouse reports
+        if: always() && steps.preview.outputs.skip != 'true' && steps.probe.outputs.skip != 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: lighthouse-preview
+          include-hidden-files: true
+          path: |
+            .lighthouseci
+            lhci-reports
+          if-no-files-found: warn

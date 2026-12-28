@@ -36,7 +36,8 @@
     "test:sitemap": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-sitemap.ts && npm run test:letter-week && npm run test:desk-titles",
     "test:water-pages": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-water-pages.ts",
     "test:regions": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-region-registry.ts",
-    "test:species-sets": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-species-sets.ts"
+    "test:species-sets": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-species-sets.ts",
+    "test:lighthouse-gate": "node scripts/lighthouse-report.mjs --self-test"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
