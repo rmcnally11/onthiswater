@@ -30,6 +30,7 @@
     "test:decode": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-safe-decode.ts",
     "test:cache": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-cdn-cache.ts",
     "test:dispatch": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-dispatch.ts",
+    "test:cron-warm": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-cron-warm.ts",
     "test:wx": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-wx.ts",
     "test:letter-week": "node --experimental-strip-types --import ./scripts/register-alias.mjs --import ./scripts/register-tsx.mjs scripts/test-letter-week.ts",
     "test:desk-titles": "node --experimental-strip-types --import ./scripts/register-alias.mjs scripts/test-desk-titles.ts",
