@@ -1,0 +1,45 @@
+{
+  "status": "measured",
+  "note": "Median mobile metrics from GitHub Actions Lighthouse CI run 52203391038. Site code on that commit matches main c84fd8a. Do not invent these numbers.",
+  "measuredAt": "2026-12-28T01:39:55.000Z",
+  "commit": "fe7a446f8877437109d80ce8615f3512b2d51999",
+  "runUrl": "https://github.com/rmcnally11/onthiswater/actions/runs/52203391038",
+  "formFactor": "mobile",
+  "runs": 3,
+  "aggregation": "median",
+  "origin": "http://127.0.0.1:43217",
+  "urls": {
+    "/": {
+      "role": "home",
+      "tbtMs": 177,
+      "lcpMs": 2562.52,
+      "cls": 0,
+      "performance": 0.96,
+      "runs": 3
+    },
+    "/newsletter": {
+      "role": "tide-charts",
+      "tbtMs": 53.52,
+      "lcpMs": 1816.2,
+      "cls": 0,
+      "performance": 1,
+      "runs": 3
+    },
+    "/?area=galveston": {
+      "role": "tide-charts",
+      "tbtMs": 74.5,
+      "lcpMs": 1660.61,
+      "cls": 0,
+      "performance": 0.94,
+      "runs": 3
+    },
+    "/water/galveston": {
+      "role": "tide-charts",
+      "tbtMs": 26,
+      "lcpMs": 907.91,
+      "cls": 0,
+      "performance": 1,
+      "runs": 3
+    }
+  }
+}

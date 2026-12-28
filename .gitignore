@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/.lighthouseci
+/lighthouse-results
 
 # next.js
 /.next/

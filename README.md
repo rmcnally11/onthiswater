@@ -38,6 +38,10 @@ This is a conditions instrument, not a bite guarantee and not a chart for naviga
 
 Species doctrine follows the Flats Field Manual (Texas, Keys, Bahamas). Bag and season notes cite the **TPWD Outdoor Annual (Sep 1, 2025–Aug 31, 2026)** and **FWC**. Always verify before you keep a fish.
 
+## Lighthouse CI
+
+Pull requests and `workflow_dispatch` run a mobile Lighthouse check on `/`, `/newsletter`, `/?area=galveston`, and `/water/galveston`. There is no `/tide-charts` route; those three paths are the pages that draw the tide charts. The job builds the site, serves it locally, takes the median of 3 runs, and records performance, LCP, CLS, and TBT. Results are in the Actions job summary, the `lighthouse-mobile` artifact, and temporary public report links when upload succeeds. [`lighthouse/baseline.json`](./lighthouse/baseline.json) holds main's median mobile TBT from a CI run. The TBT comparison warns by default. How to update the baseline and how to flip the tide-charts PR to a hard 25% drop gate is in [`docs/lighthouse-ci.md`](./docs/lighthouse-ci.md).
+
 ## Run it
 
 ```bash
