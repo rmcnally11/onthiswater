@@ -74,7 +74,7 @@ export function TideCurveStatic({
           {" · "}
           <a
             href={href}
-            className="text-[color:var(--sea)] underline decoration-[color:var(--sea)]/40 underline-offset-4"
+            className="normal-case text-[color:var(--sea)] underline decoration-[color:var(--sea)]/40 underline-offset-4"
           >
             Drag the tide clock →
           </a>
