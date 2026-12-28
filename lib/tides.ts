@@ -33,10 +33,32 @@ function lastGoodBlobKey(station: string, day: string) {
   return `tide-last-good/v1/${snapshotEnv()}/${station}/${day}.json`;
 }
 
-function freshLastGood(record: { savedAt: number; predictions: StoredPredictions } | null | undefined) {
+const LAST_GOOD_BLOB_WRITE_MS = 6 * 3600 * 1000;
+type LastGoodRecord = { savedAt: number; predictions: StoredPredictions };
+let blobGet = get;
+let blobPut = put;
+
+function freshLastGood(record: LastGoodRecord | null | undefined) {
   if (!record?.predictions?.hourly?.length) return null;
   if (Date.now() - record.savedAt > TIDE_PREDICTION_REVALIDATE_S * 1000) return null;
   return record.predictions;
+}
+
+async function loadLastGoodRecord(station: string, day: string): Promise<LastGoodRecord | null> {
+  const slot = predictionSlot(station, day);
+  const local = lastGoodStore.get(slot);
+  if (local) return local;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  try {
+    const result = await blobGet(lastGoodBlobKey(station, day), { access: "private", useCache: false });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const parsed = JSON.parse(await new Response(result.stream).text()) as LastGoodRecord;
+    if (!parsed?.predictions?.hourly?.length) return null;
+    lastGoodStore.set(slot, parsed);
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 function utcDay(at: Date) {
@@ -68,36 +90,21 @@ function predictionsCover(hourly: HourlyPoint[], now: Date) {
 }
 
 async function readCachedPredictions(station: string, day: string): Promise<StoredPredictions | null> {
-  const slot = predictionSlot(station, day);
-  const local = freshLastGood(lastGoodStore.get(slot));
-  if (local) return local;
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
-  try {
-    const result = await get(lastGoodBlobKey(station, day), { access: "private", useCache: false });
-    if (!result || result.statusCode !== 200 || !result.stream) return null;
-    const parsed = JSON.parse(await new Response(result.stream).text()) as {
-      savedAt: number;
-      predictions: StoredPredictions;
-    };
-    const fresh = freshLastGood(parsed);
-    if (fresh) lastGoodStore.set(slot, parsed);
-    return fresh;
-  } catch {
-    return null;
-  }
+  return freshLastGood(await loadLastGoodRecord(station, day));
 }
 
 async function writeCachedPredictions(station: string, day: string, payload: StoredPredictions) {
+  const slot = predictionSlot(station, day);
+  const existing = await loadLastGoodRecord(station, day);
+  if (existing && Date.now() - existing.savedAt < LAST_GOOD_BLOB_WRITE_MS) {
+    lastGoodStore.set(slot, { savedAt: existing.savedAt, predictions: payload });
+    return;
+  }
   const record = { savedAt: Date.now(), predictions: payload };
-  lastGoodStore.set(predictionSlot(station, day), record);
+  lastGoodStore.set(slot, record);
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;
   try {
-    await put(lastGoodBlobKey(station, day), JSON.stringify(record), {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-    });
+    await blobPut(lastGoodBlobKey(station, day), JSON.stringify(record), { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
   } catch {
     /* A cache write miss must not drop a live NOAA read. */
   }
@@ -155,16 +162,19 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
   }
 }
 
-/** Tests clear last-good memory. Production also persists last-good in Blob. */
 export function clearTidePredictionCacheForTests() {
   lastGoodPredictions.clear();
   lastGoodStore.clear();
   loggedTables.clear();
 }
 
-/** Simulate a new instance: drop the in-process map and keep the durable store. */
 export function clearTidePredictionMemoryForTests() {
   lastGoodPredictions.clear();
+}
+
+export function setTideLastGoodBlobForTests(next: { get: typeof get; put: typeof put } | null) {
+  blobGet = next?.get ?? get;
+  blobPut = next?.put ?? put;
 }
 
 function stageFromSlope(slope: number, nearExtrema: boolean, rising: boolean): TideStage {
