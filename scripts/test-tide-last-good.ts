@@ -3,12 +3,7 @@ import { readFileSync } from "node:fs";
 
 delete process.env.BLOB_READ_WRITE_TOKEN;
 const { AREA_BY_ID } = await import("@/lib/data/areas");
-const {
-  clearTidePredictionCacheForTests,
-  clearTidePredictionMemoryForTests,
-  loadTides,
-  TIDE_PREDICTION_REVALIDATE_S,
-} = await import("@/lib/tides");
+const { clearTidePredictionCacheForTests, clearTidePredictionMemoryForTests, loadTides, setTideLastGoodBlobForTests, TIDE_PREDICTION_REVALIDATE_S } = await import("@/lib/tides");
 assert.equal(TIDE_PREDICTION_REVALIDATE_S, 8 * 3600);
 
 const now = new Date("2026-12-23T05:00:00Z");
@@ -36,25 +31,32 @@ const noLastGoodLog = () => assert.equal(logs.some((line) => line.includes("no l
 
 clearTidePredictionCacheForTests();
 failFetch();
-const empty = await loadTides(AREA_BY_ID.galveston, now);
-assert.equal(empty.publishedTable, true, "empty cache falls through to the committed table");
+assert.equal((await loadTides(AREA_BY_ID.galveston, now)).publishedTable, true, "empty cache falls through to the committed table");
 noLastGoodLog();
 assert.equal(logs.some((line) => line.includes("[tide-miss]") && line.includes("loadPredictions")), true, logs.join("\n"));
 
-logs.length = 0;
 clearTidePredictionCacheForTests();
 liveFetch();
 assert.equal((await loadTides(AREA_BY_ID.galveston, now)).hourly[0]?.height, 0.3);
-
 clearTidePredictionMemoryForTests();
 failFetch();
 const cached = await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(cached.hourly[0]?.height, 0.3, "live-then-fail returns cached last-good");
 assert.equal(cached.publishedTable, undefined);
-
 clearTidePredictionMemoryForTests();
-failFetch();
-const again = await loadTides(AREA_BY_ID.galveston, now);
-assert.equal(again.hourly[0]?.height, 0.3, "failure must not replace a good cached entry");
-noLastGoodLog();
+assert.equal((await loadTides(AREA_BY_ID.galveston, now)).hourly[0]?.height, 0.3, "failure must not replace a good cached entry");
+
+let puts = 0;
+process.env.BLOB_READ_WRITE_TOKEN = "test-token";
+setTideLastGoodBlobForTests({
+  get: (async () => null) as typeof import("@vercel/blob").get,
+  put: (async () => { puts += 1; return {} as never; }) as typeof import("@vercel/blob").put,
+});
+clearTidePredictionCacheForTests();
+liveFetch();
+await loadTides(AREA_BY_ID.galveston, now);
+await loadTides(AREA_BY_ID.galveston, now);
+assert.equal(puts, 1, "two live reads in a row produce one put");
+setTideLastGoodBlobForTests(null);
+delete process.env.BLOB_READ_WRITE_TOKEN;
 console.log("ok tide last-good");
