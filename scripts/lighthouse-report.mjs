@@ -5,10 +5,13 @@
 //   node scripts/lighthouse-report.mjs --self-test
 //   node scripts/lighthouse-report.mjs --write-baseline
 //
-// Default gate mode is warn: a TBT regression or a missed 25% drop prints a
+// Default gate mode is warn: a TBT regression or a missed drop prints a
 // warning and the process still exits 0. Set LIGHTHOUSE_TBT_GATE=hard to fail
-// the job when a tide-charts URL has not dropped median TBT by 25% versus the
-// committed baseline. Home is reported and never hard-gated.
+// the job when a tide-charts URL has not dropped median TBT by both 25% and
+// 50 ms versus the committed baseline. A URL whose baseline TBT is under
+// 100 ms is reported only. Home is reported and never hard-gated on the drop
+// rule. In hard mode any URL with baseline TBT at or above 100 ms fails if
+// median TBT rises by more than max(25%, 50 ms).
 
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -19,6 +22,8 @@ const CATALOG_PATH = join(ROOT, "lighthouse/urls.json");
 const BASELINE_PATH = join(ROOT, "lighthouse/baseline.json");
 const REPORT_DIR = process.env.LIGHTHOUSE_REPORT_DIR || join(ROOT, ".lighthouseci");
 const DROP_TARGET = 0.25;
+const ABS_DROP_FLOOR_MS = 50;
+const MIN_HARD_BASELINE_MS = 100;
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -120,7 +125,13 @@ function compare(rows, baseline, gateMode) {
     const baselineTbt = recorded?.tbtMs;
     const changePct = pctChange(row.tbtMs, baselineTbt);
     const dropPct = changePct == null ? null : -changePct;
-    const metDrop = dropPct != null && dropPct >= DROP_TARGET * 100;
+    const absDropMs = row.tbtMs == null || baselineTbt == null ? null : baselineTbt - row.tbtMs;
+    const metDrop =
+      dropPct != null &&
+      dropPct >= DROP_TARGET * 100 &&
+      absDropMs != null &&
+      absDropMs >= ABS_DROP_FLOOR_MS;
+    const lowBaseline = baselineTbt != null && baselineTbt < MIN_HARD_BASELINE_MS;
     comparisons.push({
       ...row,
       baselineTbtMs: baselineTbt ?? null,
@@ -134,12 +145,28 @@ function compare(rows, baseline, gateMode) {
       warnings.push(`${row.path}: baseline has no TBT for this URL`);
       continue;
     }
+    if (lowBaseline) {
+      warnings.push(
+        `${row.path}: baseline TBT ${baselineTbt} ms is under ${MIN_HARD_BASELINE_MS} ms; reported only, never hard-gated`,
+      );
+    }
     if (row.tbtMs == null) {
       const message = `${row.path}: Lighthouse did not record TBT`;
-      if (gateMode === "hard" && row.role === "tide-charts") failures.push(message);
+      if (gateMode === "hard" && row.role === "tide-charts" && !lowBaseline) failures.push(message);
       else warnings.push(message);
       continue;
     }
+
+    const riseMs = row.tbtMs - baselineTbt;
+    const riseLimitMs = Math.max(baselineTbt * DROP_TARGET, ABS_DROP_FLOOR_MS);
+    if (!lowBaseline && riseMs > riseLimitMs) {
+      const message =
+        `${row.path}: median TBT ${row.tbtMs} ms rose ${round(riseMs, 2)} ms vs baseline ${baselineTbt} ms ` +
+        `(regression guard limit ${round(riseLimitMs, 2)} ms)`;
+      if (gateMode === "hard") failures.push(message);
+      else warnings.push(message);
+    }
+
     if (row.role !== "tide-charts") {
       if (changePct != null && changePct > 0) {
         warnings.push(
@@ -155,10 +182,11 @@ function compare(rows, baseline, gateMode) {
           : dropPct >= 0
             ? `${round(dropPct, 1)}% drop`
             : `${round(-dropPct, 1)}% rise`;
+      const absLabel = absDropMs == null ? "n/a" : `${round(absDropMs, 2)} ms`;
       const message =
         `${row.path}: median TBT ${row.tbtMs} ms vs baseline ${baselineTbt} ms ` +
-        `(${changeLabel}; need ${DROP_TARGET * 100}% drop)`;
-      if (gateMode === "hard") failures.push(message);
+        `(${changeLabel}, ${absLabel} absolute; need ${DROP_TARGET * 100}% drop and ${ABS_DROP_FLOOR_MS} ms)`;
+      if (gateMode === "hard" && !lowBaseline) failures.push(message);
       else warnings.push(message);
     }
   }
@@ -180,13 +208,13 @@ function formatPct(value) {
   return `${sign}${value}%`;
 }
 
-function renderSummary({ comparisons, warnings, failures, gateMode, missing, uploadLinks }) {
+function renderSummary({ comparisons, warnings, failures, gateMode, missing, uploadLinks, runs }) {
   const lines = [
     "## Lighthouse CI (mobile)",
     "",
-    `Gate mode: \`${gateMode}\`. Median of 3 runs. Tide-charts success bar is a 25% drop in TBT versus \`lighthouse/baseline.json\`.`,
+    `Gate mode: \`${gateMode}\`. Median of ${runs} runs. Tide-charts success bar is a 25% drop and at least ${ABS_DROP_FLOOR_MS} ms in TBT versus \`lighthouse/baseline.json\`. URLs with baseline TBT under ${MIN_HARD_BASELINE_MS} ms are reported only.`,
     "",
-    "| URL | Role | Runs | Perf | LCP (ms) | CLS | TBT (ms) | Baseline TBT | TBT change | 25% drop |",
+    "| URL | Role | Runs | Perf | LCP (ms) | CLS | TBT (ms) | Baseline TBT | TBT change | 25% + 50 ms drop |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
   ];
   for (const row of comparisons) {
@@ -312,6 +340,48 @@ function selfTest() {
   checks.push(warn.comparisons[1].metDrop === true);
   checks.push(warn.comparisons[1].tbtDropPct === 25);
 
+  function gateRow(path, role, tbtMs) {
+    return { path, role, runs: 3, tbtMs, lcpMs: 1, cls: 0, performance: 1 };
+  }
+
+  const tinyDrop = compare(
+    [gateRow("/newsletter", "tide-charts", 70 / 3)],
+    { status: "measured", urls: { "/newsletter": { tbtMs: 100 / 3 } } },
+    "hard",
+  );
+  const tinyOk = tinyDrop.comparisons[0].metDrop === false;
+  checks.push(tinyOk);
+  console.log(`${tinyOk ? "ok" : "FAIL"}: 30% drop of 10 ms does not pass`);
+
+  const realDrop = compare(
+    [gateRow("/newsletter", "tide-charts", 140)],
+    { status: "measured", urls: { "/newsletter": { tbtMs: 200 } } },
+    "hard",
+  );
+  const realOk = realDrop.comparisons[0].metDrop === true && realDrop.failures.length === 0;
+  checks.push(realOk);
+  console.log(`${realOk ? "ok" : "FAIL"}: 30% drop of 60 ms passes`);
+
+  const lowBase = compare(
+    [gateRow("/newsletter", "tide-charts", 80)],
+    { status: "measured", urls: { "/newsletter": { tbtMs: 80 } } },
+    "hard",
+  );
+  const lowOk =
+    lowBase.failures.length === 0 &&
+    lowBase.warnings.some((item) => item.includes("under 100 ms"));
+  checks.push(lowOk);
+  console.log(`${lowOk ? "ok" : "FAIL"}: baseline under 100 ms never fails in hard mode on the drop rule`);
+
+  const rise = compare(
+    [gateRow("/newsletter", "tide-charts", 160)],
+    { status: "measured", urls: { "/newsletter": { tbtMs: 100 } } },
+    "hard",
+  );
+  const riseOk = rise.failures.some((item) => item.includes("regression guard"));
+  checks.push(riseOk);
+  console.log(`${riseOk ? "ok" : "FAIL"}: rise of 60 ms on a 100 ms baseline fails the regression guard`);
+
   const short = compare(
     rows.map((row) => (row.path === "/newsletter" ? { ...row, tbtMs: 3200 } : row)),
     baseline,
@@ -381,6 +451,7 @@ function main() {
     gateMode,
     missing,
     uploadLinks: uploadLinksFromEnv(),
+    runs: catalog.runs,
   });
   console.log(markdown);
 
