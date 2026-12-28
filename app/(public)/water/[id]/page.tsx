@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { MorningCard } from "@/app/(cards)/card/page";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
+import { OtherWaters } from "@/components/other-waters";
 import { HouseCardFrame } from "@/components/house-frame";
 import { JsonLd } from "@/components/json-ld";
 import { WaterFaq } from "@/components/water-faq";
@@ -159,6 +160,7 @@ export default async function WaterLandingPage({
           <p className="max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]">{page.explainer}</p>
         </div>
         {faq ? <WaterFaq items={faq} /> : null}
+        <OtherWaters />
         <AlmanacSubscribe placement="water-page" />
       </div>
     </div>

@@ -140,3 +140,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: test:water-hrefs
+        run: npm run test:water-hrefs
