@@ -271,3 +271,9 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 2026-12-23: A NOAA `/water` miss is not a stored hour. Retry CO-OPS and do not cache a modeled tide for a station that has a gauge.
 
 2026-12-23: Store a NOAA hour when the temp station answered with no reading, and when the gauge answered that it has no predictions. Do not store a failed temp read.
+
+## 34. Last-good tide cache is a lookup (2026-12-28)
+
+PR #114 stored last-good NOAA predictions in `unstable_cache`. The callback read an in-process Map and threw `no last good NOAA predictions` when that Map was empty. A miss on read was caught, but after 8 hours Next revalidated the stale entry on an instance with nothing staged and logged `revalidating cache with key`. That started 2026-12-26 13:34 UTC (7:34am CST) on `/`, `/compare`, and `/morning/[area]/[date]`. Pages still returned 200.
+
+**Rule.** Read last-good with a cache lookup. A miss returns null and stores nothing. Do not throw from the callback to mean empty, and do not write a miss over a stored prediction. A live NOAA miss still logs once through `logTideMiss`. Keep `TIDE_PREDICTION_REVALIDATE_S` at 8 hours.
