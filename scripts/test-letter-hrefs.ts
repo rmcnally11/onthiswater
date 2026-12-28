@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ForTheLetterPage from "../app/(public)/for-the-letter/page.tsx";
 import { LetterIssue } from "../components/letter-issue.tsx";
+import { TideCurveStatic } from "../components/viz/tide-curve-static.tsx";
 import { siteOrigin } from "../lib/brand.ts";
 import { AREA_BY_ID } from "../lib/data/areas.ts";
 import { texasRecordBays } from "../lib/data/long-record.ts";
@@ -188,3 +189,15 @@ for (const desk of DESKS) {
   );
   assert.equal(fields.href.includes("/?area="), false, fields.href);
 }
+
+assert.equal(letterHtml.includes("cursor-crosshair"), false, "letter charts are not client islands");
+assert.match(letterHtml, /Tide curve needs more hourly points from the gauge/);
+const hourly = [0, 1, 2, 3].map((h) => ({ time: `2026-11-28 0${h}:00`, height: 0.4 + h * 0.2 }));
+const chartProps = { hourly, timezone: "America/Chicago", href: "/morning/galveston", fillId: "tideFill-letter-galveston" };
+const liveHtml = renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "noaa", station: "8771450" }));
+assert.match(liveHtml, /aria-label="Tide curve"/);
+assert.match(liveHtml, /Drag the tide clock →/);
+assert.match(liveHtml, /href="\/morning\/galveston"/);
+assert.match(renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "noaa", station: "8771450", publishedTable: true })), /published table/);
+assert.match(renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "modeled", station: "8771450", fallback: "fetch_failed" })), /didn(?:'|&#x27;)t answer this hour/);
+assert.match(renderToStaticMarkup(createElement(TideCurveStatic, { ...chartProps, source: "modeled", station: null, href: "/morning/andros" })), /Modeled M2 clock — no NOAA gauge/);

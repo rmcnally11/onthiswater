@@ -6,7 +6,7 @@ import { Waterline } from "@/components/viz/waterline";
 import { Badge } from "@/components/ui/badge";
 import { RegsStamp } from "@/components/regs-stamp";
 import { FeedNotes } from "@/components/feed-notes";
-import { TideCurve } from "@/components/viz/tide-curve";
+import { TideCurveStatic } from "@/components/viz/tide-curve-static";
 import { MoonDisk } from "@/components/viz/moon-disk";
 import { WindCompass } from "@/components/viz/wind-compass";
 import { WindMark } from "@/components/viz/wind-mark";
@@ -93,7 +93,7 @@ function DeskCard({ desk, tomorrow }: { desk: DeskIssue; tomorrow?: Briefing | n
             />
           </div>
           <div className="mt-3">
-            <TideCurve
+            <TideCurveStatic
               hourly={c.tides.hourly}
               nextHiLo={c.tides.nextHiLo}
               timezone={briefing.area.timezone}
@@ -104,7 +104,8 @@ function DeskCard({ desk, tomorrow }: { desk: DeskIssue; tomorrow?: Briefing | n
               fallback={c.tides.fallback}
               publishedTable={c.tides.publishedTable}
               windows={briefing.when.map((window) => ({ start: window.start, end: window.end }))}
-              height={140}
+              href={href}
+              fillId={`tideFill-letter-${desk.areaId}`}
             />
           </div>
           {tomorrow && briefing.kind === "today" ? (
