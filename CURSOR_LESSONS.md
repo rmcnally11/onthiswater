@@ -276,4 +276,4 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 
 PR #114 stored last-good NOAA predictions in `unstable_cache`. The callback read an in-process Map and threw `no last good NOAA predictions` when that Map was empty. A miss on read was caught, but after 8 hours Next revalidated the stale entry on an instance with nothing staged and logged `revalidating cache with key`. That started 2026-12-26 13:34 UTC (7:34am CST) on `/`, `/compare`, and `/morning/[area]/[date]`. Pages still returned 200.
 
-**Rule.** Read last-good with a cache lookup. A miss returns null and stores nothing. Do not throw from the callback to mean empty, and do not write a miss over a stored prediction. A live NOAA miss still logs once through `logTideMiss`. Keep `TIDE_PREDICTION_REVALIDATE_S` at 8 hours.
+**Rule.** Keep last-good in the Blob snapshot store, keyed by station and UTC day. A miss returns null. Write only after a live NOAA read succeeds. Do not throw from a cached callback to mean empty, and do not rebuild `unstable_cache` keys from internals. A live NOAA miss still logs once through `logTideMiss`. Keep `TIDE_PREDICTION_REVALIDATE_S` at 8 hours.
