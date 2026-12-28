@@ -149,9 +149,15 @@ function compare(rows, baseline, gateMode) {
       continue;
     }
     if (!metDrop) {
+      const changeLabel =
+        dropPct == null
+          ? "n/a"
+          : dropPct >= 0
+            ? `${round(dropPct, 1)}% drop`
+            : `${round(-dropPct, 1)}% rise`;
       const message =
         `${row.path}: median TBT ${row.tbtMs} ms vs baseline ${baselineTbt} ms ` +
-        `(${dropPct == null ? "n/a" : `${round(dropPct, 1)}% drop`}; need ${DROP_TARGET * 100}% drop)`;
+        `(${changeLabel}; need ${DROP_TARGET * 100}% drop)`;
       if (gateMode === "hard") failures.push(message);
       else warnings.push(message);
     }
@@ -313,6 +319,14 @@ function selfTest() {
   );
   checks.push(short.failures.length === 0);
   checks.push(short.warnings.some((item) => item.includes("/newsletter")));
+  checks.push(short.warnings.some((item) => item.includes("20% drop")));
+
+  const rose = compare(
+    rows.map((row) => (row.path === "/newsletter" ? { ...row, tbtMs: 5000 } : row)),
+    baseline,
+    "warn",
+  );
+  checks.push(rose.warnings.some((item) => item.includes("25% rise")));
 
   const hard = compare(
     rows.map((row) => (row.path === "/newsletter" ? { ...row, tbtMs: 3200 } : row)),
