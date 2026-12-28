@@ -14,6 +14,7 @@ import { CHARCOAL } from "@/lib/house";
 import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo";
 import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
+import { WATER_PAGE_REVALIDATE_S, waterAsOfLine } from "@/lib/water-revalidate";
 
 const NON_NOAA_WATER_IDS = new Set(["andros", "ascension", "alphonse", "horta", "sao-miguel"]);
 
@@ -37,11 +38,12 @@ export function waterTempNowLine(
   return `Water temperature now: ${tempF.toFixed(1)}°F (${source})`;
 }
 
-// Five minutes, the same window as the stored gauge. This document does not
-// read cookies, headers, draft mode, or the query, so the CDN can store it.
-// `dynamic = "error"` keeps a stray request API from turning the response
-// private. Gauge fetches on this route pass `revalidate: 300`. Left as
+// WATER_PAGE_REVALIDATE_S: the ISR document and the gauge fetches share it.
+// This document does not read cookies, headers, draft mode, or the query, so
+// the CDN can store it. `dynamic = "error"` keeps a stray request API from
+// turning the response private. Gauge fetches pass that same window. Left as
 // `cache: "no-store"`, `fetchCache = "force-cache"` would keep them for a year.
+// `revalidate` stays a numeric literal: Next.js will not read an imported id.
 // A build with no Blob token does not throw: CI leaves VERCEL unset, so the
 // snapshot store stays in memory, and a miss that cannot be filled prerenders
 // the quiet card.
@@ -98,7 +100,7 @@ export default async function WaterLandingPage({
   let briefing;
   let yolo = null;
   try {
-    const snap = await withFetchRevalidate(300, () => getMorningSnapshot(area.id));
+    const snap = await withFetchRevalidate(WATER_PAGE_REVALIDATE_S, () => getMorningSnapshot(area.id));
     briefing = snap.briefing;
     yolo = snap.yolo;
   } catch (error) {
@@ -121,6 +123,7 @@ export default async function WaterLandingPage({
   );
   const faq = waterPageFaq(page.id);
   const waterTempLine = waterTempNowLine(briefing, page.id);
+  const asOfLine = waterAsOfLine(briefing?.generatedAt);
 
   return (
     <div className="space-y-8">
@@ -140,6 +143,11 @@ export default async function WaterLandingPage({
       <div className="overflow-x-auto">{card}</div>
       <div className="mx-auto max-w-3xl space-y-8">
         <div>
+          {asOfLine ? (
+            <p className="mb-2 max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]/80">
+              {asOfLine}
+            </p>
+          ) : null}
           {waterTempLine ? (
             <p className="mb-2 max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]/80">
               {waterTempLine}

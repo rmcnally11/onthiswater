@@ -16,8 +16,10 @@ import { waterPageFaq } from "@/lib/water-faq";
 import { faqJsonLd } from "@/lib/seo";
 import { WaterFaq } from "../components/water-faq.tsx";
 import { fetchLatest } from "@/lib/noaa";
+import { fetchCacheFields, withFetchRevalidate } from "@/lib/external-fetch";
 import { noaaDateSpan } from "@/lib/time";
 import { clearTidePredictionCacheForTests, loadTides } from "@/lib/tides";
+import { WATER_PAGE_REVALIDATE_S, waterAsOfLine } from "@/lib/water-revalidate";
 import { TideCurve, tideModeledLine } from "../components/viz/tide-curve.tsx";
 import { MorningCard } from "../app/(cards)/card/page.tsx";
 import {
@@ -35,10 +37,15 @@ const cardSource = read("app/(cards)/card/page.tsx");
 const layoutSource = read("app/layout.tsx");
 
 assert.match(layoutSource, /template: "%s — On This Water"/);
+assert.equal(WATER_PAGE_REVALIDATE_S, 300);
 assert.match(pageSource, /export const revalidate = 300/);
+assert.match(pageSource, new RegExp(`export const revalidate = ${WATER_PAGE_REVALIDATE_S}`));
+assert.match(pageSource, /WATER_PAGE_REVALIDATE_S/);
 assert.match(pageSource, /export const fetchCache = "force-cache"/);
 assert.match(pageSource, /export const dynamic = "error"/);
-assert.match(pageSource, /withFetchRevalidate\(300/);
+assert.match(pageSource, /withFetchRevalidate\(WATER_PAGE_REVALIDATE_S/);
+assert.doesNotMatch(pageSource, /withFetchRevalidate\(300/);
+assert.match(pageSource, /waterAsOfLine\(briefing\?\.generatedAt\)/);
 assert.doesNotMatch(pageSource, /force-dynamic/);
 assert.doesNotMatch(pageSource, /cookies\(/);
 assert.doesNotMatch(pageSource, /headers\(/);
@@ -774,5 +781,53 @@ for (const station of predictionStations) {
 assert.match(read("lib/newsletter.ts"), /getBriefing/);
 assert.match(read("app/api/letter/route.ts"), /getNewsletter/);
 assert.match(read("lib/conditions.ts"), /loadTides/);
+
+const waterFetchLibs = [
+  "lib/noaa.ts",
+  "lib/nws.ts",
+  "lib/openmeteo.ts",
+  "lib/ndbc.ts",
+  "lib/hab.ts",
+  "lib/salinity.ts",
+  "lib/sargassum.ts",
+  "lib/rivers.ts",
+  "lib/layers.ts",
+  "lib/conditions.ts",
+  "lib/briefing.ts",
+  "lib/tides.ts",
+  "lib/snapshot-store.ts",
+] as const;
+for (const path of waterFetchLibs) {
+  const source = read(path);
+  assert.equal(source.includes("next: { revalidate:"), false, path);
+  if (path !== "lib/tides.ts") {
+    assert.doesNotMatch(source, /revalidate:\s*\d/, path);
+  }
+}
+assert.match(read("lib/calendar.ts"), /getYoloDay/);
+assert.match(read("lib/calendar.ts"), /readOrCreateCalendar/);
+assert.match(read("lib/external-fetch.ts"), /revalidate: fields\.revalidate/);
+assert.match(read("lib/noaa.ts"), /fetchExternal/);
+assert.match(read("lib/nws.ts"), /fetchExternal/);
+assert.match(read("lib/openmeteo.ts"), /fetchExternal/);
+assert.match(read("lib/conditions.ts"), /loadTides/);
+assert.match(read("lib/briefing.ts"), /getYoloDay/);
+assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
+assert.match(read("lib/tides.ts"), /revalidate: TIDE_PREDICTION_REVALIDATE_S/);
+assert.doesNotMatch(read("next.config.ts"), /\/water/);
+assert.doesNotMatch(read("vercel.json"), /water/);
+assert.doesNotMatch(read("proxy.ts"), /\/water/);
+
+const waterWindow = await withFetchRevalidate(WATER_PAGE_REVALIDATE_S, async () => fetchCacheFields("no-store"));
+assert.deepEqual(waterWindow, { revalidate: WATER_PAGE_REVALIDATE_S });
+assert.deepEqual(fetchCacheFields("no-store"), { cache: "no-store" });
+
+assert.equal(waterAsOfLine("2026-12-28T12:00:00.000Z"), "As of 6:00 AM CT");
+assert.equal(waterAsOfLine("2026-12-28T18:07:00.000Z"), "As of 12:07 PM CT");
+assert.equal(waterAsOfLine("2026-07-04T17:05:00.000Z"), "As of 12:05 PM CT");
+assert.equal(waterAsOfLine(null), null);
+assert.equal(waterAsOfLine("not-a-date"), null);
+assert.match(pageSource, /As of |waterAsOfLine/);
+assert.doesNotMatch(pageSource, /new Date\(\)/);
 
 console.log(`ok water pages ${WATER_PAGES.length}; sitemap includes ${WATER_PAGES.length}`);
