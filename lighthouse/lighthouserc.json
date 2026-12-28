@@ -7,7 +7,7 @@
         "http://127.0.0.1:43217/?area=galveston",
         "http://127.0.0.1:43217/water/galveston"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "formFactor": "mobile",
         "screenEmulation": {
