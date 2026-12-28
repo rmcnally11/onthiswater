@@ -28,16 +28,36 @@ function predictionSlot(station: string, day: string) {
   return `${station}:${day}`;
 }
 
+type TideCache = {
+  generateSimpleCacheKey(input: string): Promise<string>;
+  get(key: string, ctx: { kind: string; revalidate: number; tags: string[] }): Promise<{ value?: { data?: { body?: string } } } | null>;
+};
+
+function lastGoodLoader(station: string, day: string) {
+  return async () => {
+    const staged = stagedPredictions.get(predictionSlot(station, day));
+    if (staged) return staged;
+    const existing = await peekLastGood(station, day);
+    if (existing) return existing;
+    throw new Error("no last good NOAA predictions");
+  };
+}
+
 function lastGoodCache(station: string, day: string) {
-  return unstable_cache(
-    async () => {
-      const staged = stagedPredictions.get(predictionSlot(station, day));
-      if (staged) return staged;
-      throw new Error("no last good NOAA predictions");
-    },
-    ["noaa-tide-last-good-v1", station, day],
-    { revalidate: TIDE_PREDICTION_REVALIDATE_S },
-  );
+  return unstable_cache(lastGoodLoader(station, day), ["noaa-tide-last-good-v2", station, day], {
+    revalidate: TIDE_PREDICTION_REVALIDATE_S,
+  });
+}
+
+async function peekLastGood(station: string, day: string): Promise<StoredPredictions | null> {
+  const cache = (globalThis as typeof globalThis & { __incrementalCache?: TideCache }).__incrementalCache;
+  if (!cache) return null;
+  const key = `${lastGoodLoader(station, day).toString()}-noaa-tide-last-good-v2,${station},${day}-[]`;
+  const body = (await cache.get(await cache.generateSimpleCacheKey(key), { kind: "FETCH", revalidate: TIDE_PREDICTION_REVALIDATE_S, tags: [] }))
+    ?.value?.data?.body;
+  if (!body) return null;
+  const parsed = JSON.parse(body) as StoredPredictions | null;
+  return parsed?.hourly?.length ? parsed : null;
 }
 
 function utcDay(at: Date) {
@@ -70,7 +90,7 @@ function predictionsCover(hourly: HourlyPoint[], now: Date) {
 
 async function readCachedPredictions(station: string, day: string): Promise<StoredPredictions | null> {
   try {
-    return await lastGoodCache(station, day)();
+    return await peekLastGood(station, day);
   } catch {
     return null;
   }
