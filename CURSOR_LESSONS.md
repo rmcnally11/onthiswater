@@ -220,6 +220,8 @@ Matagorda, Rockport / Aransas, and Port O'Connor are morning areas. They are not
 
 2026-12-26: When Search Console shows a non-desk water drawing fragmented /?area= demand with existing NOAA stations, promote it to WATER_PAGES directly rather than widening /water/[id] or sitemap.ts.
 
+2026-12-28: Key West and Biscayne Bay follow that same WATER_PAGES promotion. Keep the NOAA station already on the area when datagetter returns hourly predictions. A closer subordinate with hilo-only predictions is not a live gauge.
+
 ## 30. The shop is one footer line (2026-12-08)
 
 2026-12-08: The shop appears only as one footer line, never in titles, H1s, the FAQ, JSON-LD, water cards, card images or the header.

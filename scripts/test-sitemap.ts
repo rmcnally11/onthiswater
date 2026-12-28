@@ -96,7 +96,7 @@ assert.equal(
   urls.some((url) => /\/water\/(sabine|matagorda|aransas|corpus|baffin|lower-laguna)\?/.test(url)),
   false,
 );
-assert.equal(HIGH_DEMAND_WATER_IDS.length, 2);
+assert.equal(HIGH_DEMAND_WATER_IDS.length, 4);
 for (const id of HIGH_DEMAND_WATER_IDS) {
   const url = `https://www.onthiswater.com/water/${id}`;
   assert.equal(urls.filter((row) => row === url).length, 1, url);
@@ -108,7 +108,7 @@ for (const id of HIGH_DEMAND_WATER_IDS) {
   assert.equal(row.lastModified, undefined, url);
 }
 
-assert.equal(WATER_PAGES.length, 24);
+assert.equal(WATER_PAGES.length, 26);
 
 for (const row of rows) {
   const path = new URL(row.url).pathname;
