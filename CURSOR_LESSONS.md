@@ -271,3 +271,11 @@ Next.js 16.5.2 (2026-12-15) is the security release. Advisories affect `>= 16.0.
 2026-12-23: A NOAA `/water` miss is not a stored hour. Retry CO-OPS and do not cache a modeled tide for a station that has a gauge.
 
 2026-12-23: Store a NOAA hour when the temp station answered with no reading, and when the gauge answered that it has no predictions. Do not store a failed temp read.
+
+## 34. Weekly upkeep, 2026-12-27
+
+A redirect that still lands on 200 is still a moved official page. Cape Hatteras now answers at `https://www.nps.gov/caha/index.htm`. Palm Beach County parks now answers at `https://discover.pbc.gov/parks/Pages/default.aspx`. Rewrite the source URL. DOI citations can keep the doi.org address.
+
+The book name, lock, and water fields had visible labels with no `htmlFor`. The inputs already had ids from the UI kit, so a screen reader announced the placeholder. Point each label at its field. The loading shells stay, and `useId` keeps those hidden copies from sharing an id with the form on screen.
+
+`npm audit fix` can patch `postcss-selector-parser` with no `package.json` change. The leftover high findings are still `@vercel/blob` 2.9.0, and the offered fix is 3.0.1. Do not run `npm audit fix --force`.

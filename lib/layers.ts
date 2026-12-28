@@ -568,7 +568,7 @@ const ACCESS: OfficialPoint[] = [
     lon: -80.082,
     kind: "access",
     source: "Palm Beach County Parks",
-    sourceUrl: "https://discover.pbc.gov/parks/",
+    sourceUrl: "https://discover.pbc.gov/parks/Pages/default.aspx",
     detail: "Loxahatchee / Jupiter Inlet. County ramp. The inlet is in sight.",
   },
   {
@@ -578,7 +578,7 @@ const ACCESS: OfficialPoint[] = [
     lon: -80.056,
     kind: "access",
     source: "Palm Beach County Parks",
-    sourceUrl: "https://discover.pbc.gov/parks/",
+    sourceUrl: "https://discover.pbc.gov/parks/Pages/default.aspx",
     detail: "Public pier. Snook and a beach tarpon if they swing close.",
   },
   {
@@ -726,7 +726,7 @@ const ACCESS: OfficialPoint[] = [
     lon: -75.69,
     kind: "access",
     source: "NCDMF / National Park Service",
-    sourceUrl: "https://www.nps.gov/caha/",
+    sourceUrl: "https://www.nps.gov/caha/index.htm",
     detail: "South Banks door. NOAA 8654467 is on this water. Cape Hatteras National Seashore rules.",
   },
   {
