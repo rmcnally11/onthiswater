@@ -123,11 +123,11 @@ for (const page of WATER_PAGES) {
     );
   } else {
     assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
-    assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);
+    assert.equal(page.title.includes("Fishing Report & Tides"), true, page.title);
     assert.ok(page.title.length <= 60, `${page.title.length} ${page.title}`);
   }
   if (page.id === "galveston") {
-    assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water");
+    assert.equal(page.title, "Galveston Fishing Report & Tides | On This Water");
   }
   assert.equal(page.title.includes(page.id), false, page.id);
   assert.notEqual(page.title, deskTitle(area), page.id);
