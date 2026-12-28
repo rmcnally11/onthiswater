@@ -1,0 +1,107 @@
+# Mobile Lighthouse on the home page and the tide-chart pages.
+# Builds and serves locally. Does not wait on a Vercel preview: branch
+# aliases truncate, markdown-only tips skip the preview, and
+# workflow_dispatch has no preview URL. TBT comparison stays on one host.
+name: Lighthouse
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse mobile
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # warn: report TBT vs baseline and stay green.
+      # hard: fail when a tide-charts URL has not dropped median TBT by 25%.
+      LIGHTHOUSE_TBT_GATE: warn
+      LIGHTHOUSE_ORIGIN: http://127.0.0.1:43217
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Prove the TBT gate warns and can fail
+        run: node scripts/lighthouse-report.mjs --self-test
+
+      - name: Build
+        run: npm run build
+
+      - name: Start production server
+        run: |
+          npm run start -- --port 43217 --hostname 127.0.0.1 > /tmp/next-start.log 2>&1 &
+          echo $! > /tmp/next-start.pid
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$LIGHTHOUSE_ORIGIN/"; then
+              echo "Server ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Server did not become ready"
+          cat /tmp/next-start.log
+          exit 1
+
+      - name: Warm covered URLs
+        run: |
+          for path in / /newsletter '/?area=galveston' /water/galveston; do
+            curl -fsS -o /dev/null "$LIGHTHOUSE_ORIGIN$path"
+          done
+
+      - name: Collect Lighthouse
+        run: npx lhci collect --config=lighthouserc.cjs
+
+      - name: Upload temporary public reports
+        id: upload
+        continue-on-error: true
+        run: |
+          set +e
+          npx lhci upload --config=lighthouserc.cjs | tee /tmp/lhci-upload.log
+          status=${PIPESTATUS[0]}
+          grep -Eo 'https://storage.googleapis.com/[^[:space:]]+' /tmp/lhci-upload.log > /tmp/lhci-links.txt || true
+          {
+            echo "links<<EOF"
+            cat /tmp/lhci-links.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          exit $status
+
+      - name: Summarize and compare TBT
+        env:
+          LIGHTHOUSE_UPLOAD_LINKS: ${{ steps.upload.outputs.links }}
+        run: node scripts/lighthouse-report.mjs
+
+      - name: Upload Lighthouse artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-mobile
+          path: |
+            .lighthouseci
+            lighthouse-results
+          if-no-files-found: warn
+
+      - name: Stop production server
+        if: always()
+        run: |
+          if [ -f /tmp/next-start.pid ]; then
+            kill "$(cat /tmp/next-start.pid)" || true
+          fi

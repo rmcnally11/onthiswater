@@ -1,0 +1,27 @@
+{
+  "origin": "http://127.0.0.1:43217",
+  "runs": 3,
+  "formFactor": "mobile",
+  "urls": [
+    {
+      "path": "/",
+      "role": "home",
+      "note": "Home. All-water board. No TideCurve on this route."
+    },
+    {
+      "path": "/newsletter",
+      "role": "tide-charts",
+      "note": "Saturday Field Letter. One TideCurve per desk (16 charts)."
+    },
+    {
+      "path": "/?area=galveston",
+      "role": "tide-charts",
+      "note": "Area brief. Interactive TideCurve on BriefingPanel."
+    },
+    {
+      "path": "/water/galveston",
+      "role": "tide-charts",
+      "note": "Water landing. MorningCard includes TideCurve."
+    }
+  ]
+}

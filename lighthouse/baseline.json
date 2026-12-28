@@ -1,0 +1,12 @@
+{
+  "status": "pending-ci",
+  "note": "Filled from a GitHub Actions Lighthouse CI run on this branch. TBT values are never invented.",
+  "measuredAt": null,
+  "commit": null,
+  "runUrl": null,
+  "formFactor": "mobile",
+  "runs": 3,
+  "aggregation": "median",
+  "origin": "http://127.0.0.1:43217",
+  "urls": {}
+}
