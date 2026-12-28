@@ -4,7 +4,7 @@ Mobile performance check for pull requests and `workflow_dispatch`. Free and ope
 
 ## What runs
 
-The workflow [`.github/workflows/lighthouse.yml`](../.github/workflows/lighthouse.yml) builds the site, serves it with `next start` on `127.0.0.1:43217`, and runs Lighthouse with the mobile form factor, 3 runs per URL, median.
+The workflow [`.github/workflows/lighthouse.yml`](../.github/workflows/lighthouse.yml) builds the site, serves it with `next start` on `127.0.0.1:43217`, and runs Lighthouse with the mobile form factor, 3 runs per URL, median. The job installs `@lhci/cli@0.18.0` for that run only, so the app lockfile stays unchanged.
 
 There is no `/tide-charts` route. The covered URLs are the pages that actually draw tide charts, plus home:
 

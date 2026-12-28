@@ -56,7 +56,6 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
-    "@lhci/cli": "0.18.0",
     "@tailwindcss/postcss": "^4",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^26",

@@ -39,6 +39,10 @@ jobs:
       - name: Install
         run: npm ci
 
+      # Keep @lhci/cli out of the app lockfile so the existing lint tree stays put.
+      - name: Install Lighthouse CI
+        run: npm install --no-save --no-package-lock @lhci/cli@0.18.0
+
       - name: Prove the TBT gate warns and can fail
         run: node scripts/lighthouse-report.mjs --self-test
 
@@ -67,14 +71,14 @@ jobs:
           done
 
       - name: Collect Lighthouse
-        run: npx lhci collect --config=lighthouserc.cjs
+        run: npx lhci collect --config=lighthouse/lighthouserc.json
 
       - name: Upload temporary public reports
         id: upload
         continue-on-error: true
         run: |
           set +e
-          npx lhci upload --config=lighthouserc.cjs | tee /tmp/lhci-upload.log
+          npx lhci upload --config=lighthouse/lighthouserc.json | tee /tmp/lhci-upload.log
           status=${PIPESTATUS[0]}
           grep -Eo 'https://storage.googleapis.com/[^[:space:]]+' /tmp/lhci-upload.log > /tmp/lhci-links.txt || true
           {
@@ -91,9 +95,10 @@ jobs:
 
       - name: Upload Lighthouse artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: lighthouse-mobile
+          include-hidden-files: true
           path: |
             .lighthouseci
             lighthouse-results
