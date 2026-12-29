@@ -283,7 +283,7 @@ export type LatestResult =
   | { failed: false; reading: LatestReading | null }
   | { failed: true; reading: null };
 
-export async function fetchLatest(station: string, product: string): Promise<LatestResult> {
+export async function fetchLatest(station: string, product: string, timeoutMs = 2800): Promise<LatestResult> {
   try {
     const json = await getJson(
       qs({
@@ -296,6 +296,7 @@ export async function fetchLatest(station: string, product: string): Promise<Lat
         format: "json",
         application: APP,
       }),
+      timeoutMs,
     );
     const row = json.data?.[0];
     if (!row) return { failed: false, reading: null };
@@ -310,7 +311,9 @@ export async function fetchLatest(station: string, product: string): Promise<Lat
         at: parseNoaaGmt(row.t),
       },
     };
-  } catch {
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error ?? "error");
+    console.error(`fetchLatest ${station} ${product}: ${detail}`);
     return { failed: true, reading: null };
   }
 }

@@ -12,6 +12,7 @@ import { AREA_BY_ID } from "@/lib/data/areas";
 import { theaterLabel } from "@/lib/data/theaters";
 import { withFetchRevalidate } from "@/lib/external-fetch";
 import { CHARCOAL } from "@/lib/house";
+import { fetchLatest } from "@/lib/noaa";
 import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo";
 import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
@@ -38,6 +39,29 @@ export function waterTempNowLine(
   if (tempF == null || !Number.isFinite(tempF)) return null;
   const source = briefing.conditions?.waterTempSource?.trim() || "NOAA gauge";
   return `Water temperature now: ${tempF.toFixed(1)}°F (${source})`;
+}
+
+export async function waterTempPageLine(
+  briefing: WaterTempBriefing | undefined,
+  waterId: string,
+  now = Date.now(),
+): Promise<string | null> {
+  const current = waterTempNowLine(briefing, waterId);
+  if (current) return current;
+  if (NON_NOAA_WATER_IDS.has(waterId)) return null;
+  if (briefing != null) {
+    const station = AREA_BY_ID[waterId]?.noaaTempStation ?? AREA_BY_ID[waterId]?.noaaStation;
+    if (station) {
+      const latest = await withFetchRevalidate(WATER_PAGE_REVALIDATE_S, () =>
+        fetchLatest(station, "water_temperature", 4000),
+      );
+      const tempF = latest.reading?.value;
+      if (tempF != null && Number.isFinite(tempF)) {
+        return `Water temperature now: ${tempF.toFixed(1)}°F (NOAA ${station})`;
+      }
+    }
+  }
+  return waterTempFallbackLine(waterId, now);
 }
 
 // WATER_PAGE_REVALIDATE_S: the ISR document and the gauge fetches share it.
@@ -124,9 +148,7 @@ export default async function WaterLandingPage({
     quietCard(page.waterName)
   );
   const faq = waterPageFaq(page.id);
-  const waterTempLine =
-    waterTempNowLine(briefing, page.id) ??
-    (NON_NOAA_WATER_IDS.has(page.id) ? null : await waterTempFallbackLine(page.id));
+  const waterTempLine = await waterTempPageLine(briefing, page.id);
   const asOfLine = waterAsOfLine(briefing?.generatedAt);
 
   return (
