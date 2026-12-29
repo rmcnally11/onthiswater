@@ -163,9 +163,11 @@ export async function getMorningSnapshot(
         const dl = await fetch(meta.downloadUrl).then((res) => `dl:${res.status}`).catch((error) => `dlerr:${error instanceof Error ? error.message : error}`);
         const token = process.env.BLOB_READ_WRITE_TOKEN;
         const authed = token
-          ? await fetch(meta.url, { headers: { authorization: `Bearer ${token}` } }).then((res) => `auth:${res.status}`).catch((error) => `autherr:${error instanceof Error ? error.message : error}`)
+          ? await fetch(meta.url, { headers: { authorization: `Bearer ${token}` } }).then((res) => `auth:${res.status}:retry=${res.headers.get("retry-after") ?? ""}`).catch((error) => `autherr:${error instanceof Error ? error.message : error}`)
           : "auth:notoken";
-        return `head:${meta.size} ${byUrl} ${raw} ${dl} ${authed}`;
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        const later = await get(key, { access: "private", useCache: true }).then((row) => row ? `later:${row.statusCode}` : "later:null").catch((error) => `latererr:${error instanceof Error ? error.message : error}`);
+        return `head:${meta.size} ${byUrl} ${raw} ${dl} ${authed} ${later}`;
       }).catch((error) => `headerr:${error instanceof Error ? error.message : error}`);
       throw new Error(`snapshot probe before=${before} after=${after} ${headed} returned=${snap.briefing.generatedAt}`);
     }
