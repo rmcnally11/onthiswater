@@ -64,12 +64,17 @@ function isCachedError(status) {
 }
 
 // Lychee checks a repeated URL once. The later copies are "Error (cached)"
-// with no status code. If the first copy was a network error, that cached
-// line is the same miss and stays a warning. A cached 404 still fails,
-// because the first copy kept its code or had no transport sibling.
-function classifyErrorRows(rows) {
+// with no status code. Timeouts are filed in timeout_map, so the first copy
+// of a timed-out URL is not in error_map. If that first copy was a warning
+// (timeout, network error, 5xx), the cached line stays a warning. A cached
+// 404 still fails, because the first copy kept its code.
+function classifyErrorRows(rows, timeoutRows = []) {
   const firstKind = new Map();
   for (const row of rows) {
+    if (isCachedError(row.status)) continue;
+    if (!firstKind.has(row.url)) firstKind.set(row.url, classifyStatus(row.status));
+  }
+  for (const row of timeoutRows) {
     if (isCachedError(row.status)) continue;
     if (!firstKind.has(row.url)) firstKind.set(row.url, classifyStatus(row.status));
   }
@@ -155,18 +160,6 @@ function classify(report) {
     });
   }
 
-  const errors = walk(report.error_map, "error_map");
-  if (errors.problem) {
-    failures.push({ source: "", url: "", reason: errors.problem, code: null });
-  }
-  const errorKinds = classifyErrorRows(errors.rows);
-  for (const [index, row] of errors.rows.entries()) {
-    const kind = errorKinds[index];
-    const item = itemFrom(row);
-    if (kind === "warning") warnings.push(item);
-    else if (kind === "failure") failures.push(item);
-  }
-
   if ((report.timeouts ?? 0) > 0 && (report.timeout_map == null || typeof report.timeout_map !== "object")) {
     warnings.push({
       source: "",
@@ -180,6 +173,19 @@ function classify(report) {
   if (timeouts.problem) {
     failures.push({ source: "", url: "", reason: timeouts.problem, code: null });
   }
+
+  const errors = walk(report.error_map, "error_map");
+  if (errors.problem) {
+    failures.push({ source: "", url: "", reason: errors.problem, code: null });
+  }
+  const errorKinds = classifyErrorRows(errors.rows, timeouts.rows);
+  for (const [index, row] of errors.rows.entries()) {
+    const kind = errorKinds[index];
+    const item = itemFrom(row);
+    if (kind === "warning") warnings.push(item);
+    else if (kind === "failure") failures.push(item);
+  }
+
   for (const row of timeouts.rows) {
     const kind = classifyStatus(row.status);
     const item = itemFrom(row);
@@ -489,6 +495,35 @@ function selfTest() {
         }),
       ),
       { ok: false, failures: 2, warnings: 0, failureCode: 404 },
+    ),
+    assertCase(
+      "cached timeout stays a warning",
+      classify(
+        report({
+          errors: 2,
+          timeouts: 1,
+          error_map: {
+            "lib/layers.ts": [
+              entry("https://example.com/slow-host", {
+                text: "Error (cached)",
+                details: "Error (cached)",
+              }),
+            ],
+            "README.md": [
+              entry("https://example.com/slow-host", {
+                text: "Error (cached)",
+                details: "Error (cached)",
+              }),
+            ],
+          },
+          timeout_map: {
+            "docs/pr-22-link-verdicts.md": [
+              entry("https://example.com/slow-host", { text: "Timeout", details: "Request timed out" }),
+            ],
+          },
+        }),
+      ),
+      { ok: true, failures: 0, warnings: 3, warningIncludes: "Error (cached)" },
     ),
   ];
 
