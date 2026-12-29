@@ -17,7 +17,7 @@ import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo
 import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
 import { WATER_PAGE_REVALIDATE_S, waterAsOfLine } from "@/lib/water-revalidate";
-import { waterTempFallbackLine } from "@/lib/water-temp-last-good";
+import { rememberLastGoodWaterTemp, waterTempFallbackLine } from "@/lib/water-temp-last-good";
 
 const NON_NOAA_WATER_IDS = new Set(["andros", "ascension", "alphonse", "horta", "sao-miguel"]);
 
@@ -56,7 +56,8 @@ export async function waterTempPageLine(
         fetchLatest(station, "water_temperature", 4000),
       );
       const tempF = latest.reading?.value;
-      if (tempF != null && Number.isFinite(tempF)) {
+      if (tempF != null && Number.isFinite(tempF) && latest.reading) {
+        await rememberLastGoodWaterTemp(station, tempF, latest.reading.at.toISOString()).catch(() => undefined);
         return `Water temperature now: ${tempF.toFixed(1)}°F (NOAA ${station})`;
       }
     }

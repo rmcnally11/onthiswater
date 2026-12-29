@@ -60,8 +60,18 @@ delete process.env.BLOB_READ_WRITE_TOKEN;
 
 clearLastGoodWaterTempForTests();
 seedLastGoodWaterTempForTests("8771450", { tempF: 68.4, observedAt: "2026-12-28T16:05:00.000Z", savedAt: "2026-12-28T16:05:00.000Z" });
+let retryPuts = 0;
+process.env.BLOB_READ_WRITE_TOKEN = "test-token";
+setLastGoodWaterTempBlobForTests((async () => null) as typeof import("@vercel/blob").get);
+setLastGoodWaterTempPutForTests((async () => { retryPuts += 1; return {} as never; }) as typeof import("@vercel/blob").put);
 globalThis.fetch = (async () => new Response(JSON.stringify({ data: [{ t: "2026-12-28 16:05", v: "71.2" }] }), { status: 200 })) as typeof fetch;
 assert.equal(await waterTempPageLine(miss, "galveston", now), "Water temperature now: 71.2°F (NOAA 8771450)");
+assert.equal(retryPuts, 1);
+setLastGoodWaterTempPutForTests(null);
+setLastGoodWaterTempBlobForTests(null);
+delete process.env.BLOB_READ_WRITE_TOKEN;
+clearLastGoodWaterTempForTests();
+seedLastGoodWaterTempForTests("8771450", { tempF: 68.4, observedAt: "2026-12-28T16:05:00.000Z", savedAt: "2026-12-28T16:05:00.000Z" });
 globalThis.fetch = (async () => { throw new Error("fetch failed"); }) as typeof fetch;
 assert.equal(await waterTempPageLine(miss, "galveston", now), "68.4°F as of 10:05 AM CT");
 const logged: string[] = [];
