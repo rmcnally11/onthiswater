@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BlobNotFoundError } from "@vercel/blob";
-
 delete process.env.BLOB_READ_WRITE_TOKEN;
 const { AREA_BY_ID } = await import("@/lib/data/areas");
 const { clearTidePredictionCacheForTests, clearTidePredictionMemoryForTests, loadTides, setTideLastGoodBlobForTests, TIDE_PREDICTION_REVALIDATE_S } = await import("@/lib/tides");
@@ -42,7 +40,7 @@ assert.equal((await loadTides(AREA_BY_ID.galveston, now)).hourly[0]?.height, 0.3
 let puts = 0;
 process.env.BLOB_READ_WRITE_TOKEN = "test-token";
 setTideLastGoodBlobForTests({
-  head: (async () => { throw new BlobNotFoundError(); }) as typeof import("@vercel/blob").head,
+  get: (async () => null) as typeof import("@vercel/blob").get,
   put: (async () => { puts += 1; return {} as never; }) as typeof import("@vercel/blob").put,
 });
 clearTidePredictionCacheForTests();
@@ -52,7 +50,22 @@ await loadTides(AREA_BY_ID.galveston, now);
 assert.equal(puts, 1, "two live reads in a row produce one put");
 clearTidePredictionCacheForTests();
 failFetch();
-assert.equal((await loadTides(AREA_BY_ID.galveston, now)).publishedTable, true, "BlobNotFoundError is a miss");
+assert.equal((await loadTides(AREA_BY_ID.galveston, now)).publishedTable, true, "missing blob is a miss");
+const stored = {
+  savedAt: Date.now(),
+  predictions: { hilo: [], hourly: hourly.predictions.map((row: { t: string; v: string }) => ({ time: row.t, height: Number(row.v) })) },
+};
+setTideLastGoodBlobForTests({
+  get: (async () => ({ statusCode: 200, stream: new Response(JSON.stringify(stored)).body })) as typeof import("@vercel/blob").get,
+  put: (async () => { puts += 1; return {} as never; }) as typeof import("@vercel/blob").put,
+});
+clearTidePredictionCacheForTests();
+failFetch();
+assert.equal((await loadTides(AREA_BY_ID.galveston, now)).hourly[0]?.height, 0.3, "new instance reads the stored last-good");
+const tidesSrc = readFileSync(new URL("../lib/tides.ts", import.meta.url), "utf8");
+assert.match(tidesSrc, /get\(/);
+assert.doesNotMatch(tidesSrc, /head\(/);
+assert.doesNotMatch(tidesSrc, /authorization:/i);
 setTideLastGoodBlobForTests(null);
 delete process.env.BLOB_READ_WRITE_TOKEN;
 console.log("ok tide last-good");

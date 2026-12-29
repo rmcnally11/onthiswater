@@ -1,28 +1,21 @@
-import { BlobNotFoundError, head, put } from "@vercel/blob";
+import { BlobNotFoundError, get, put } from "@vercel/blob";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { snapshotEnv } from "@/lib/snapshot-store";
-import { WATER_PAGE_REVALIDATE_S } from "@/lib/water-revalidate";
 
 export type LastGoodWaterTemp = { tempF: number; observedAt: string; savedAt: string };
 
 const memory = new Map<string, LastGoodWaterTemp>();
 const keyFor = (station: string) => `water-temp/v1/${snapshotEnv()}/${station}.json`;
+let blobGet = get;
 
 async function readRow(station: string): Promise<LastGoodWaterTemp | null> {
   const key = keyFor(station);
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return memory.get(key) ?? null;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return memory.get(key) ?? null;
   try {
-    // get() cannot set Next cache. head() returns the documented url; fetch that
-    // with the page revalidate so /water force-cache does not freeze a miss.
-    const meta = await head(key, { abortSignal: AbortSignal.timeout(4000) });
-    const res = await fetch(meta.url, {
-      headers: { authorization: `Bearer ${token}` },
-      next: { revalidate: WATER_PAGE_REVALIDATE_S },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) return memory.get(key) ?? null;
-    const row = JSON.parse(await res.text()) as LastGoodWaterTemp;
+    // Private blobs need get(); a Bearer fetch of the blob URL treats a stored row as a miss.
+    const result = await blobGet(key, { access: "private", useCache: false, abortSignal: AbortSignal.timeout(4000) });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const row = JSON.parse(await new Response(result.stream).text()) as LastGoodWaterTemp;
     return Number.isFinite(row.tempF) && row.observedAt ? row : null;
   } catch (error) {
     if (error instanceof BlobNotFoundError) return null;
@@ -69,4 +62,7 @@ export function seedLastGoodWaterTempForTests(station: string, row: LastGoodWate
 }
 export function clearLastGoodWaterTempForTests() {
   memory.clear();
+}
+export function setLastGoodWaterTempBlobForTests(next: typeof get | null) {
+  blobGet = next ?? get;
 }

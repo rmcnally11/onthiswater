@@ -5,6 +5,7 @@ import {
   clearLastGoodWaterTempForTests,
   rememberLastGoodWaterTemp,
   seedLastGoodWaterTempForTests,
+  setLastGoodWaterTempBlobForTests,
   waterTempFallbackLine,
 } from "../lib/water-temp-last-good.ts";
 
@@ -34,9 +35,19 @@ await rememberLastGoodWaterTemp("8771450", 70.1, "2026-12-28T18:00:00.000Z");
 await rememberLastGoodWaterTemp("8771450", 60, "2026-12-28T18:04:00.000Z");
 assert.equal(await waterTempFallbackLine("galveston", now), "70.1°F as of 12:00 PM CT");
 const store = readFileSync(new URL("../lib/water-temp-last-good.ts", import.meta.url), "utf8");
-assert.match(store, /head\(/);
+assert.match(store, /get\(/);
+assert.doesNotMatch(store, /head\(/);
+assert.doesNotMatch(store, /authorization:/i);
 assert.doesNotMatch(store, /token\.split/);
 assert.match(store, /BlobNotFoundError/);
-assert.match(store, /next: \{ revalidate: WATER_PAGE_REVALIDATE_S \}/);
 assert.match(readFileSync(new URL("../app/(public)/water/[id]/page.tsx", import.meta.url), "utf8"), /waterTempFallbackLine/);
+process.env.BLOB_READ_WRITE_TOKEN = "test-token";
+setLastGoodWaterTempBlobForTests((async () => ({
+  statusCode: 200,
+  stream: new Response(JSON.stringify({ tempF: 69.2, observedAt: "2026-12-28T16:05:00.000Z", savedAt: "2026-12-28T16:05:00.000Z" })).body,
+})) as typeof import("@vercel/blob").get);
+clearLastGoodWaterTempForTests();
+assert.equal(await waterTempFallbackLine("galveston", now), "69.2°F as of 10:05 AM CT");
+setLastGoodWaterTempBlobForTests(null);
+delete process.env.BLOB_READ_WRITE_TOKEN;
 console.log("test-water-temp-last-good: live > last-good < 24h > hidden");
