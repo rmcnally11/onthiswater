@@ -108,6 +108,9 @@ jobs:
       - name: test:dispatch
         run: npm run test:dispatch
 
+      - name: test:cron-warm
+        run: npm run test:cron-warm
+
       - name: test:wx
         run: npm run test:wx
 
