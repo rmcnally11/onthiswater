@@ -1,4 +1,4 @@
-import { head } from "@vercel/blob";
+import { get, head } from "@vercel/blob";
 import type { ActivityId, Briefing, CalendarDay } from "@/lib/types";
 import { parseActivity } from "@/lib/activity";
 import { getArea } from "@/lib/data/areas";
@@ -157,7 +157,10 @@ export async function getMorningSnapshot(
     );
     if (process.env.VERCEL_ENV === "preview") {
       const after = await snapshotStore().read(key).then((row) => row?.briefing.generatedAt ?? "miss").catch((error) => `err:${error instanceof Error ? error.message : error}`);
-      const headed = await head(key).then((meta) => `head:${meta.size}`).catch((error) => `headerr:${error instanceof Error ? error.message : error}`);
+      const headed = await head(key).then(async (meta) => {
+        const byUrl = await get(meta.url, { access: "private", useCache: true }).then((row) => row ? `urlget:${row.statusCode}` : "urlget:null").catch((error) => `urlgeterr:${error instanceof Error ? error.message : error}`);
+        return `head:${meta.size} ${byUrl}`;
+      }).catch((error) => `headerr:${error instanceof Error ? error.message : error}`);
       throw new Error(`snapshot probe before=${before} after=${after} ${headed} returned=${snap.briefing.generatedAt}`);
     }
     return snap;
