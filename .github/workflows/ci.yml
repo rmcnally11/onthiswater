@@ -123,6 +123,9 @@ jobs:
       - name: test:water-pages
         run: npm run test:water-pages
 
+      - name: test:water-card-snapshot
+        run: npm run test:water-card-snapshot
+
       - name: test:tide-last-good
         run: npm run test:tide-last-good
 

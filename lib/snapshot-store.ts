@@ -101,6 +101,42 @@ function blobCall<T>(run: (signal: AbortSignal) => Promise<T>) {
   return withAbortDeadline(BLOB_MS, run);
 }
 
+type FetchWithOrigin = typeof fetch & { _nextOriginalFetch?: typeof fetch };
+
+/**
+ * `@vercel/blob` `get()` calls `fetch` with no cache option. `/water/[id]`
+ * exports `fetchCache = "force-cache"`, and Next then stores that GET with
+ * infinite revalidate — including past the snapshot hour. `useCache: false`
+ * only skips the Blob CDN. A `cache: "no-store"` on that GET is rewritten to
+ * infinite cache while `fetchCache = "force-cache"` is set. Route the read
+ * through Next's original fetch with `cache: "no-store"`.
+ */
+let originFetchDepth = 0;
+let patchedFetch: typeof fetch | null = null;
+
+function noStoreFetch(base: typeof fetch): typeof fetch {
+  return ((input, init) => base(input, { ...init, cache: "no-store" })) as typeof fetch;
+}
+
+async function blobGet(key: string, signal: AbortSignal) {
+  const current = globalThis.fetch as FetchWithOrigin;
+  const origin = current._nextOriginalFetch ?? current;
+  if (originFetchDepth === 0) {
+    patchedFetch = current;
+    globalThis.fetch = noStoreFetch(origin);
+  }
+  originFetchDepth += 1;
+  try {
+    return await get(key, { access: "private", useCache: false, abortSignal: signal });
+  } finally {
+    originFetchDepth -= 1;
+    if (originFetchDepth === 0 && patchedFetch) {
+      globalThis.fetch = patchedFetch;
+      patchedFetch = null;
+    }
+  }
+}
+
 /**
  * Per-instance memory in front of Blob. Keys are hour-scoped and first-writer
  * wins, so a record never changes once read; caching it saves a Blob read on
@@ -131,7 +167,7 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
       if (memo.has(key)) return clone(memo.get(key) as T);
       // One signal covers the headers and the body. Aborting it cancels a stalled download.
       const text = await blobCall(async (signal) => {
-        const result = await get(key, { access: "private", useCache: false, abortSignal: signal });
+        const result = await blobGet(key, signal);
         if (!result || result.statusCode !== 200 || !result.stream) return null;
         return new Response(result.stream).text();
       });
@@ -161,7 +197,7 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
         return "created";
       } catch (error) {
         const stored = await blobCall((signal) =>
-          get(key, { access: "private", useCache: false, abortSignal: signal }),
+          blobGet(key, signal),
         ).catch(() => null);
         if (stored && stored.statusCode === 200) return "exists";
         throw error;
