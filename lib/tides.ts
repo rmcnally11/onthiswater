@@ -1,4 +1,4 @@
-import { BlobNotFoundError, head, put } from "@vercel/blob";
+import { BlobNotFoundError, get, put } from "@vercel/blob";
 import type { Area, HiLo, HourlyTide, TideAnalysis, TideStage } from "@/lib/types";
 import { modeledHourlyTide } from "@/lib/moon";
 import {
@@ -35,7 +35,7 @@ function lastGoodBlobKey(station: string, day: string) {
 
 const LAST_GOOD_BLOB_WRITE_MS = 6 * 3600 * 1000;
 type LastGoodRecord = { savedAt: number; predictions: StoredPredictions };
-let blobHead = head;
+let blobGet = get;
 let blobPut = put;
 
 function freshLastGood(record: LastGoodRecord | null | undefined) {
@@ -50,10 +50,9 @@ async function loadLastGoodRecord(station: string, day: string): Promise<LastGoo
   if (local) return local;
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
   try {
-    const meta = await blobHead(lastGoodBlobKey(station, day), { abortSignal: AbortSignal.timeout(4000) });
-    const res = await fetch(meta.url, { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` }, next: { revalidate: TIDE_PREDICTION_REVALIDATE_S }, signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return null;
-    const parsed = JSON.parse(await res.text()) as LastGoodRecord;
+    const result = await blobGet(lastGoodBlobKey(station, day), { access: "private", useCache: false, abortSignal: AbortSignal.timeout(4000) });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    const parsed = JSON.parse(await new Response(result.stream).text()) as LastGoodRecord;
     if (!parsed?.predictions?.hourly?.length) return null;
     lastGoodStore.set(slot, parsed);
     return parsed;
@@ -174,8 +173,8 @@ export function clearTidePredictionMemoryForTests() {
   lastGoodPredictions.clear();
 }
 
-export function setTideLastGoodBlobForTests(next: { head: typeof head; put: typeof put } | null) {
-  blobHead = next?.head ?? head;
+export function setTideLastGoodBlobForTests(next: { get: typeof get; put: typeof put } | null) {
+  blobGet = next?.get ?? get;
   blobPut = next?.put ?? put;
 }
 
