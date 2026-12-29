@@ -13,6 +13,7 @@ import { addDaysYmd, formatYmdLong, ymdInZone } from "@/lib/time";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { deskRegionLabel } from "@/lib/desk-title";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
+import { OtherWaters } from "@/components/other-waters";
 import { FieldLetterHeader, PrintSheet, RoomSaltWater } from "@/components/house-art";
 import { JsonLd } from "@/components/json-ld";
 import {
@@ -147,6 +148,7 @@ export default async function Home({
           <AllWaterLoader activity={activity} date={date} />
         </Suspense>
         <AlmanacSubscribe placement="home" className="max-w-3xl" />
+        <OtherWaters />
       </div>
     );
   }
@@ -209,6 +211,7 @@ export default async function Home({
         />
       )}
       <AlmanacSubscribe placement="home" className="max-w-3xl" />
+      <OtherWaters />
     </div>
   );
 }
