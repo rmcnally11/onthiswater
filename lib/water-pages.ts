@@ -84,7 +84,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   andros: {
     waterName: "Andros",
-    title: "Andros Fishing Report & Tides | On This Water",
+    title: "Andros Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
       "Live tide and wind on Andros. There is no NOAA gauge, so the tide is a modeled clock. Go or wait is the morning read.",
@@ -95,7 +95,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   ascension: {
     waterName: "Ascension Bay",
-    title: "Ascension Bay Fishing Report & Tides | On This Water",
+    title: "Ascension Bay Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
       "Live tide and wind on Ascension Bay. The tide is a modeled Caribbean clock, with no NOAA gauge. Go or wait is the morning read.",
@@ -117,7 +117,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   alphonse: {
     waterName: "Alphonse",
-    title: "Alphonse Fishing Report & Tides | On This Water",
+    title: "Alphonse Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
       "Live tide and wind on Alphonse and St François. There is no NOAA gauge, so the tide is a modeled Indian Ocean clock. Go or wait is the morning read.",
@@ -194,7 +194,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   horta: {
     waterName: "Horta",
-    title: "Horta Fishing Report & Tides | On This Water",
+    title: "Horta Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
       "Live tide and wind on Horta, Faial. There is no NOAA gauge, so the tide is a modeled Atlantic clock. Go or wait is the morning read.",
@@ -205,7 +205,7 @@ const WATER_COPY: Record<DeskId, WaterCopy> = {
   },
   "sao-miguel": {
     waterName: "São Miguel",
-    title: "São Miguel Fishing Report & Tides | On This Water",
+    title: "São Miguel Fishing Report & Conditions | On This Water",
     absoluteTitle: true,
     description:
       "Live tide and wind on São Miguel, at Ponta Delgada. The tide is modeled. Go or wait is this island's morning read.",
