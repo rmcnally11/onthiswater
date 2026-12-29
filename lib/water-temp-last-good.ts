@@ -7,6 +7,7 @@ export type LastGoodWaterTemp = { tempF: number; observedAt: string; savedAt: st
 const memory = new Map<string, LastGoodWaterTemp>();
 const keyFor = (station: string) => `water-temp/v1/${snapshotEnv()}/${station}.json`;
 let blobGet = get;
+let blobPut = put;
 
 async function readRow(station: string): Promise<LastGoodWaterTemp | null> {
   const key = keyFor(station);
@@ -30,12 +31,16 @@ export async function rememberLastGoodWaterTemp(station: string, tempF: number, 
   const row = { tempF, observedAt, savedAt: new Date().toISOString() };
   memory.set(keyFor(station), row);
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;
-  await put(keyFor(station), JSON.stringify(row), {
+  const key = keyFor(station);
+  await blobPut(key, JSON.stringify(row), {
     access: "private",
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/json",
-  }).catch(() => undefined);
+  }).catch((error) => {
+    const detail = error instanceof Error ? error.message : String(error ?? "error");
+    console.error(`rememberLastGoodWaterTemp ${station} ${key}: ${detail}`);
+  });
 }
 
 export function lastGoodWaterTempLine(row: LastGoodWaterTemp | null, now = Date.now()): string | null {
@@ -65,4 +70,7 @@ export function clearLastGoodWaterTempForTests() {
 }
 export function setLastGoodWaterTempBlobForTests(next: typeof get | null) {
   blobGet = next ?? get;
+}
+export function setLastGoodWaterTempPutForTests(next: typeof put | null) {
+  blobPut = next ?? put;
 }

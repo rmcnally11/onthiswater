@@ -7,6 +7,7 @@ import {
   rememberLastGoodWaterTemp,
   seedLastGoodWaterTempForTests,
   setLastGoodWaterTempBlobForTests,
+  setLastGoodWaterTempPutForTests,
   waterTempFallbackLine,
 } from "../lib/water-temp-last-good.ts";
 
@@ -43,6 +44,7 @@ assert.doesNotMatch(store, /head\(/);
 assert.doesNotMatch(store, /authorization:/i);
 assert.doesNotMatch(store, /token\.split/);
 assert.match(store, /BlobNotFoundError/);
+assert.match(store, /rememberLastGoodWaterTemp \$\{station\}/);
 const pageSrc = readFileSync(new URL("../app/(public)/water/[id]/page.tsx", import.meta.url), "utf8");
 assert.match(pageSrc, /waterTempPageLine/);
 assert.match(pageSrc, /export const revalidate = 300/);
@@ -72,4 +74,19 @@ assert.match(logged.join("\n"), /8771450/);
 assert.match(logged.join("\n"), /water_temperature/);
 assert.match(logged.join("\n"), /403/);
 globalThis.fetch = originalFetch;
+process.env.BLOB_READ_WRITE_TOKEN = "test-token";
+setLastGoodWaterTempBlobForTests((async () => null) as typeof import("@vercel/blob").get);
+setLastGoodWaterTempPutForTests((async () => { throw new Error("blob put failed"); }) as typeof import("@vercel/blob").put);
+clearLastGoodWaterTempForTests();
+const putLogs: string[] = [];
+console.error = (...args: unknown[]) => { putLogs.push(args.map(String).join(" ")); };
+await rememberLastGoodWaterTemp("8771450", 70.1, "2026-12-28T18:00:00.000Z");
+console.error = originalError;
+assert.match(putLogs.join("\n"), /8771450/);
+assert.match(putLogs.join("\n"), /water-temp\/v1\//);
+assert.match(putLogs.join("\n"), /blob put failed/);
+assert.doesNotMatch(putLogs.join("\n"), /test-token|Bearer/i);
+setLastGoodWaterTempPutForTests(null);
+setLastGoodWaterTempBlobForTests(null);
+delete process.env.BLOB_READ_WRITE_TOKEN;
 console.log("test-water-temp-last-good: live > last-good < 24h > hidden");
