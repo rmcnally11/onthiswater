@@ -120,6 +120,9 @@ jobs:
       - name: test:water-pages
         run: npm run test:water-pages
 
+      - name: test:tide-last-good
+        run: npm run test:tide-last-good
+
       - name: test:regions
         run: npm run test:regions
 

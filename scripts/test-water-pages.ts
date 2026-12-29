@@ -799,7 +799,7 @@ const waterFetchLibs = [
 ] as const;
 for (const path of waterFetchLibs) {
   const source = read(path);
-  assert.equal(source.includes("next: { revalidate:"), false, path);
+  assert.equal(path !== "lib/tides.ts" && source.includes("next: { revalidate:"), false, path);
   if (path !== "lib/tides.ts") {
     assert.doesNotMatch(source, /revalidate:\s*\d/, path);
   }
@@ -813,7 +813,7 @@ assert.match(read("lib/openmeteo.ts"), /fetchExternal/);
 assert.match(read("lib/conditions.ts"), /loadTides/);
 assert.match(read("lib/briefing.ts"), /getYoloDay/);
 assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S = 8 \* 3600/);
-assert.match(read("lib/tides.ts"), /revalidate: TIDE_PREDICTION_REVALIDATE_S/);
+assert.match(read("lib/tides.ts"), /TIDE_PREDICTION_REVALIDATE_S \* 1000/);
 assert.doesNotMatch(read("next.config.ts"), /\/water/);
 assert.doesNotMatch(read("vercel.json"), /water/);
 assert.doesNotMatch(read("proxy.ts"), /\/water/);

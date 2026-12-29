@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { BlobNotFoundError, head, put } from "@vercel/blob";
 import type { Area, HiLo, HourlyTide, TideAnalysis, TideStage } from "@/lib/types";
 import { modeledHourlyTide } from "@/lib/moon";
 import {
@@ -9,6 +9,7 @@ import {
   logTideMiss,
   TIDE_PREDICTION_TIMEOUT_MS,
 } from "@/lib/noaa";
+import { snapshotEnv } from "@/lib/snapshot-store";
 import { readCommittedPredictions } from "@/lib/tide-table";
 import { parseNoaaGmt } from "@/lib/time";
 import type { AnomalyPoint } from "@/lib/types";
@@ -21,23 +22,45 @@ type HourlyPoint = { time: string; height: number; at: Date };
 type StoredPredictions = { hilo: HiLoPoint[]; hourly: HourlyPoint[]; publishedTable?: boolean };
 
 const lastGoodPredictions = new Map<string, StoredPredictions>();
-const stagedPredictions = new Map<string, StoredPredictions>();
+const lastGoodStore = new Map<string, { savedAt: number; predictions: StoredPredictions }>();
 const loggedTables = new Set<string>();
 
 function predictionSlot(station: string, day: string) {
   return `${station}:${day}`;
 }
 
-function lastGoodCache(station: string, day: string) {
-  return unstable_cache(
-    async () => {
-      const staged = stagedPredictions.get(predictionSlot(station, day));
-      if (staged) return staged;
-      throw new Error("no last good NOAA predictions");
-    },
-    ["noaa-tide-last-good-v1", station, day],
-    { revalidate: TIDE_PREDICTION_REVALIDATE_S },
-  );
+function lastGoodBlobKey(station: string, day: string) {
+  return `tide-last-good/v1/${snapshotEnv()}/${station}/${day}.json`;
+}
+
+const LAST_GOOD_BLOB_WRITE_MS = 6 * 3600 * 1000;
+type LastGoodRecord = { savedAt: number; predictions: StoredPredictions };
+let blobHead = head;
+let blobPut = put;
+
+function freshLastGood(record: LastGoodRecord | null | undefined) {
+  if (!record?.predictions?.hourly?.length) return null;
+  if (Date.now() - record.savedAt > TIDE_PREDICTION_REVALIDATE_S * 1000) return null;
+  return record.predictions;
+}
+
+async function loadLastGoodRecord(station: string, day: string): Promise<LastGoodRecord | null> {
+  const slot = predictionSlot(station, day);
+  const local = lastGoodStore.get(slot);
+  if (local) return local;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  try {
+    const meta = await blobHead(lastGoodBlobKey(station, day), { abortSignal: AbortSignal.timeout(4000) });
+    const res = await fetch(meta.url, { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` }, next: { revalidate: TIDE_PREDICTION_REVALIDATE_S }, signal: AbortSignal.timeout(4000) });
+    if (!res.ok) return null;
+    const parsed = JSON.parse(await res.text()) as LastGoodRecord;
+    if (!parsed?.predictions?.hourly?.length) return null;
+    lastGoodStore.set(slot, parsed);
+    return parsed;
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    return null;
+  }
 }
 
 function utcDay(at: Date) {
@@ -69,17 +92,21 @@ function predictionsCover(hourly: HourlyPoint[], now: Date) {
 }
 
 async function readCachedPredictions(station: string, day: string): Promise<StoredPredictions | null> {
-  try {
-    return await lastGoodCache(station, day)();
-  } catch {
-    return null;
-  }
+  return freshLastGood(await loadLastGoodRecord(station, day));
 }
 
 async function writeCachedPredictions(station: string, day: string, payload: StoredPredictions) {
-  stagedPredictions.set(predictionSlot(station, day), payload);
+  const slot = predictionSlot(station, day);
+  const existing = await loadLastGoodRecord(station, day);
+  if (existing && Date.now() - existing.savedAt < LAST_GOOD_BLOB_WRITE_MS) {
+    lastGoodStore.set(slot, { savedAt: existing.savedAt, predictions: payload });
+    return;
+  }
+  const record = { savedAt: Date.now(), predictions: payload };
+  lastGoodStore.set(slot, record);
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
   try {
-    await lastGoodCache(station, day)();
+    await blobPut(lastGoodBlobKey(station, day), JSON.stringify(record), { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" });
   } catch {
     /* A cache write miss must not drop a live NOAA read. */
   }
@@ -137,11 +164,19 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
   }
 }
 
-/** Tests clear the in-process last-good map. Production uses the Next cache. */
 export function clearTidePredictionCacheForTests() {
   lastGoodPredictions.clear();
-  stagedPredictions.clear();
+  lastGoodStore.clear();
   loggedTables.clear();
+}
+
+export function clearTidePredictionMemoryForTests() {
+  lastGoodPredictions.clear();
+}
+
+export function setTideLastGoodBlobForTests(next: { head: typeof head; put: typeof put } | null) {
+  blobHead = next?.head ?? head;
+  blobPut = next?.put ?? put;
 }
 
 function stageFromSlope(slope: number, nearExtrema: boolean, rising: boolean): TideStage {
