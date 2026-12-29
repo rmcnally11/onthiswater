@@ -31,6 +31,20 @@ assert.doesNotMatch(storeSrc, /blob\.vercel-storage\.com/);
 assert.match(cardSrc, /console\.error\("card snapshot", area\.id, error\)/);
 assert.match(waterSrc, /waterAsOfLine\(briefing\?\.generatedAt\)/);
 
+const CARD_AREAS = ["galveston", "biscayne", "key-west"] as const;
+
+async function renderCard(area: string) {
+  return renderToStaticMarkup(await MorningCardPage({ searchParams: Promise.resolve({ area }) }));
+}
+
+for (const id of CARD_AREAS) {
+  const html = await renderCard(id);
+  assert.match(html, new RegExp(getArea(id).shortName));
+  assert.doesNotMatch(html, /Gauge quiet/);
+  assert.doesNotMatch(html, /already exists/);
+  await snapshotStore().retire?.(resolveMorningHour(id).key);
+}
+
 const waterHour = resolveMorningHour("galveston");
 const cardHour = resolveMorningHour("galveston", undefined, undefined, undefined);
 assert.equal(waterHour.key, cardHour.key);
@@ -74,18 +88,19 @@ const recomputed = await getMorningSnapshot("galveston");
 assert.equal(recomputed.briefing.conditions.weather.windMph, 3);
 assert.equal(recomputed.briefing.generatedAt, generatedAt);
 
-async function renderCard(area: string) {
-  return renderToStaticMarkup(await MorningCardPage({ searchParams: Promise.resolve({ area }) }));
+for (const id of CARD_AREAS) {
+  const area = getArea(id);
+  if (id !== "galveston") {
+    const snap: MorningSnapshot = {
+      ...stored,
+      briefing: { ...stored.briefing, area, generatedAt },
+    };
+    assert.equal(await snapshotStore().create(resolveMorningHour(id).key, snap), "created");
+  }
+  const html = await renderCard(id);
+  assert.match(html, new RegExp(area.shortName));
+  assert.match(html, /3 mph/);
+  assert.doesNotMatch(html, /Gauge quiet/);
 }
-
-const storedHtml = await renderCard("galveston");
-assert.match(storedHtml, /Galveston/);
-assert.match(storedHtml, /3 mph/);
-assert.doesNotMatch(storedHtml, /Gauge quiet/);
-
-const missHtml = await renderCard("sabine");
-assert.match(missHtml, /Sabine/);
-assert.doesNotMatch(missHtml, /Gauge quiet/);
-assert.doesNotMatch(missHtml, /already exists/);
 
 console.log("ok water card snapshot");
