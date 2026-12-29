@@ -80,4 +80,19 @@ assert.equal(localKey, "morning/v1/development/hatteras/all/2026-10-06/08.json")
 assert.notEqual(prodKey, previewKey);
 assert.equal(snapshotKey("hatteras", "all", "2026-10-06", "08", "preview weird"), "morning/v1/development/hatteras/all/2026-10-06/08.json");
 
+const held = memorySnapshotStore();
+await held.create("held-hour", snap(7.1, 11, "2026-10-12"));
+let reads = 0;
+const flaky = {
+  async read(key: string) {
+    reads += 1;
+    if (reads === 1) throw new Error("upstream timed out after 4000ms");
+    return held.read(key);
+  },
+  create: held.create.bind(held),
+};
+const shared = await readOrCreate(flaky, "held-hour", async () => snap(1, 99, "2099-01-01"));
+assert.equal(shared.briefing.conditions.weather.windMph, 11);
+assert.equal(reads, 2);
+
 console.log("ok snapshot store");

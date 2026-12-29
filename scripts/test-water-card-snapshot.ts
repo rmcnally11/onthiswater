@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import MorningCardPage from "../app/(cards)/card/page.tsx";
+import WaterLandingPage from "../app/(public)/water/[id]/page.tsx";
 import { getMorningSnapshot, resolveMorningHour } from "../lib/briefing.ts";
 import { getArea } from "../lib/data/areas.ts";
 import { snapshotStore, type MorningSnapshot } from "../lib/snapshot-store.ts";
@@ -83,6 +84,14 @@ assert.equal(waterSnap.briefing.generatedAt, generatedAt);
 assert.equal(cardSnap.briefing.generatedAt, generatedAt);
 assert.equal(waterAsOfLine(waterSnap.briefing.generatedAt), "As of 8:13 AM CT");
 assert.equal(waterSnap.briefing.generatedAt, cardSnap.briefing.generatedAt);
+
+const cardHtml = await renderCard("galveston");
+const waterHtml = renderToStaticMarkup(await WaterLandingPage({ params: Promise.resolve({ id: "galveston" }) }));
+for (const html of [cardHtml, waterHtml]) {
+  assert.match(html, /3 mph ENE/);
+  assert.match(html, /From ENE/);
+  assert.doesNotMatch(html, /Gauge quiet/);
+}
 
 const recomputed = await getMorningSnapshot("galveston");
 assert.equal(recomputed.briefing.conditions.weather.windMph, 3);

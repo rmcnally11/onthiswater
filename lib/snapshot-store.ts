@@ -288,13 +288,30 @@ export async function readOrCreate(
   compute: () => Promise<MorningSnapshot>,
   retireKey?: string,
 ): Promise<MorningSnapshot> {
-  let hit: MorningSnapshot | null;
-  try {
-    hit = await store.read(key);
-  } catch (error) {
-    if (!isBlobThrottle(error)) throw error;
-    // Blob is throttled: serve a fresh compute rather than skipping the desk.
-    return clone(await compute());
+  let hit: MorningSnapshot | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      hit = await store.read(key);
+      break;
+    } catch (error) {
+      if (!isBlobThrottle(error)) throw error;
+      // A timed-out read must not skip an hour that is already stored.
+      if (attempt === 1) {
+        const fresh = clone(await compute());
+        const raced = await store.read(key).catch(() => null);
+        if (raced) return raced;
+        if (snapshotReady(fresh)) {
+          try {
+            await store.create(key, fresh);
+          } catch (createError) {
+            if (!isBlobThrottle(createError)) throw createError;
+          }
+          const stored = await store.read(key).catch(() => null);
+          if (stored) return stored;
+        }
+        return fresh;
+      }
+    }
   }
   if (hit) return hit;
 
@@ -307,8 +324,9 @@ export async function readOrCreate(
   try {
     await store.create(key, fresh);
   } catch (error) {
-    if (isBlobThrottle(error)) return fresh;
-    throw error;
+    if (!isBlobThrottle(error)) throw error;
+    const stored = await store.read(key).catch(() => null);
+    return stored ?? fresh;
   }
   if (retireKey && retireKey !== key) void store.retire?.(retireKey);
 
