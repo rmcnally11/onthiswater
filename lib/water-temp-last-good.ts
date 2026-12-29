@@ -1,4 +1,4 @@
-import { put } from "@vercel/blob";
+import { BlobNotFoundError, head, put } from "@vercel/blob";
 import { AREA_BY_ID } from "@/lib/data/areas";
 import { snapshotEnv } from "@/lib/snapshot-store";
 import { WATER_PAGE_REVALIDATE_S } from "@/lib/water-revalidate";
@@ -13,11 +13,10 @@ async function readRow(station: string): Promise<LastGoodWaterTemp | null> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) return memory.get(key) ?? null;
   try {
-    // Blob get() calls fetch() with no cache option. /water fetchCache=force-cache
-    // then keeps that GET forever and overrides cache:"no-store". cache=0 is
-    // useCache:false. next.revalidate matches the page so a miss is not frozen.
-    const storeId = token.split("_")[3];
-    const res = await fetch(`https://${storeId}.private.blob.vercel-storage.com/${key}?cache=0`, {
+    // get() cannot set Next cache. head() returns the documented url; fetch that
+    // with the page revalidate so /water force-cache does not freeze a miss.
+    const meta = await head(key, { abortSignal: AbortSignal.timeout(4000) });
+    const res = await fetch(meta.url, {
       headers: { authorization: `Bearer ${token}` },
       next: { revalidate: WATER_PAGE_REVALIDATE_S },
       signal: AbortSignal.timeout(4000),
@@ -25,7 +24,8 @@ async function readRow(station: string): Promise<LastGoodWaterTemp | null> {
     if (!res.ok) return memory.get(key) ?? null;
     const row = JSON.parse(await res.text()) as LastGoodWaterTemp;
     return Number.isFinite(row.tempF) && row.observedAt ? row : null;
-  } catch {
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
     return memory.get(key) ?? null;
   }
 }
