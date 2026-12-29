@@ -180,7 +180,7 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
         );
         return "created";
       } catch (error) {
-        const stored = await blobCall((signal) => blobGetText(key, signal)).catch(() => null);
+        const stored = await blobCall((signal) => blobGetText(key, signal));
         if (stored) return "exists";
         throw error;
       }
