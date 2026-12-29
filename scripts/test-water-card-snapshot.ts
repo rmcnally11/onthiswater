@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import MorningCardPage from "../app/(cards)/card/page.tsx";
 import { getMorningSnapshot, resolveMorningHour } from "../lib/briefing.ts";
+import { getArea } from "../lib/data/areas.ts";
 import { snapshotStore, type MorningSnapshot } from "../lib/snapshot-store.ts";
 import { waterAsOfLine } from "../lib/water-revalidate.ts";
 
@@ -19,12 +22,13 @@ assert.match(waterSrc, /getMorningSnapshot\(area\.id\)/);
 assert.match(cardSrc, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h\)/);
 assert.match(briefingSrc, /readOrCreate\(/);
 assert.match(briefingSrc, /snapshotStore\(\)/);
-assert.match(storeSrc, /head\(/);
-assert.match(storeSrc, /BlobNotFoundError/);
-assert.match(storeSrc, /next: \{ revalidate: WATER_PAGE_REVALIDATE_S \}/);
+assert.match(storeSrc, /get\(key, \{ access: "private", useCache: false/);
+assert.doesNotMatch(storeSrc, /head\(/);
+assert.doesNotMatch(storeSrc, /authorization: `Bearer \$\{token\}`/);
 assert.doesNotMatch(storeSrc, /_nextOriginalFetch/);
 assert.doesNotMatch(storeSrc, /token\.split/);
 assert.doesNotMatch(storeSrc, /blob\.vercel-storage\.com/);
+assert.match(cardSrc, /console\.error\("card snapshot", area\.id, error\)/);
 assert.match(waterSrc, /waterAsOfLine\(briefing\?\.generatedAt\)/);
 
 const waterHour = resolveMorningHour("galveston");
@@ -41,11 +45,13 @@ const stored: MorningSnapshot = {
     kind: "today",
     overall: 6,
     generatedAt,
-    area: { id: "galveston", noaaStation: "8771450" },
+    area: getArea("galveston"),
     conditions: {
-      weather: { windMph: 3, windGustMph: 5, windCardinal: "ENE" },
-      tides: { source: "noaa", predictedNow: 1.2 },
+      weather: { windMph: 3, windGustMph: 5, windCardinal: "ENE", wx: "clear", precipChance: 0, sky: "Clear" },
+      tides: { source: "noaa", predictedNow: 1.2, hourly: [], nextHiLo: [], stage: "incoming" },
+      moon: { phase: 0.6, illumination: 0.72, name: "Waxing gibbous", springNeap: "mid" },
     },
+    when: [],
   } as MorningSnapshot["briefing"],
 };
 
@@ -67,5 +73,19 @@ assert.equal(waterSnap.briefing.generatedAt, cardSnap.briefing.generatedAt);
 const recomputed = await getMorningSnapshot("galveston");
 assert.equal(recomputed.briefing.conditions.weather.windMph, 3);
 assert.equal(recomputed.briefing.generatedAt, generatedAt);
+
+async function renderCard(area: string) {
+  return renderToStaticMarkup(await MorningCardPage({ searchParams: Promise.resolve({ area }) }));
+}
+
+const storedHtml = await renderCard("galveston");
+assert.match(storedHtml, /Galveston/);
+assert.match(storedHtml, /3 mph/);
+assert.doesNotMatch(storedHtml, /Gauge quiet/);
+
+const missHtml = await renderCard("sabine");
+assert.match(missHtml, /Sabine/);
+assert.doesNotMatch(missHtml, /Gauge quiet/);
+assert.doesNotMatch(missHtml, /already exists/);
 
 console.log("ok water card snapshot");
