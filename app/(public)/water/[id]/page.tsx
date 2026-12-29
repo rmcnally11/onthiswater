@@ -15,6 +15,7 @@ import { breadcrumbJsonLd, faqJsonLd, ogImageForArea, pageMeta } from "@/lib/seo
 import { waterPageFaq } from "@/lib/water-faq";
 import { WATER_PAGES, waterPageById } from "@/lib/water-pages";
 import { WATER_PAGE_REVALIDATE_S, waterAsOfLine } from "@/lib/water-revalidate";
+import { waterTempFallbackLine } from "@/lib/water-temp-last-good";
 
 const NON_NOAA_WATER_IDS = new Set(["andros", "ascension", "alphonse", "horta", "sao-miguel"]);
 
@@ -122,7 +123,9 @@ export default async function WaterLandingPage({
     quietCard(page.waterName)
   );
   const faq = waterPageFaq(page.id);
-  const waterTempLine = waterTempNowLine(briefing, page.id);
+  const waterTempLine =
+    waterTempNowLine(briefing, page.id) ??
+    (NON_NOAA_WATER_IDS.has(page.id) ? null : await waterTempFallbackLine(page.id));
   const asOfLine = waterAsOfLine(briefing?.generatedAt);
 
   return (

@@ -1,5 +1,6 @@
 import type { Area, BuoyNow, Conditions, HabNow, MarineAlert, RiverNow, SalinityNow, SargassumNow, WeatherNow } from "@/lib/types";
 import { fetchAirPressure, fetchLatest } from "@/lib/noaa";
+import { rememberLastGoodWaterTemp } from "@/lib/water-temp-last-good";
 import { fetchNwsAlerts, fetchNwsForecast, nwsWindAt, nwsWindNow } from "@/lib/nws";
 import { fetchOpenMeteo } from "@/lib/openmeteo";
 import { fetchUsgsDischarge } from "@/lib/rivers";
@@ -291,6 +292,7 @@ export async function loadConditions(area: Area, at = new Date()): Promise<Condi
   if (wt.reading?.value != null && tempStation) {
     waterTempF = wt.reading.value;
     waterTempSource = `NOAA ${tempStation}`;
+    await rememberLastGoodWaterTemp(tempStation, waterTempF, wt.reading.at.toISOString()).catch(() => undefined);
   }
   return {
     areaId: area.id,
