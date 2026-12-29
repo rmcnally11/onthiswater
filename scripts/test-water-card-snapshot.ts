@@ -19,9 +19,12 @@ assert.match(waterSrc, /getMorningSnapshot\(area\.id\)/);
 assert.match(cardSrc, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h\)/);
 assert.match(briefingSrc, /readOrCreate\(/);
 assert.match(briefingSrc, /snapshotStore\(\)/);
-assert.match(storeSrc, /cache: "no-store"/);
-assert.match(storeSrc, /_nextOriginalFetch/);
-assert.match(storeSrc, /useCache: false/);
+assert.match(storeSrc, /head\(/);
+assert.match(storeSrc, /BlobNotFoundError/);
+assert.match(storeSrc, /next: \{ revalidate: WATER_PAGE_REVALIDATE_S \}/);
+assert.doesNotMatch(storeSrc, /_nextOriginalFetch/);
+assert.doesNotMatch(storeSrc, /token\.split/);
+assert.doesNotMatch(storeSrc, /blob\.vercel-storage\.com/);
 assert.match(waterSrc, /waterAsOfLine\(briefing\?\.generatedAt\)/);
 
 const waterHour = resolveMorningHour("galveston");

@@ -799,8 +799,8 @@ const waterFetchLibs = [
 ] as const;
 for (const path of waterFetchLibs) {
   const source = read(path);
-  assert.equal(path !== "lib/tides.ts" && source.includes("next: { revalidate:"), false, path);
-  if (path !== "lib/tides.ts") {
+  if (path !== "lib/tides.ts" && path !== "lib/snapshot-store.ts") {
+    assert.equal(source.includes("next: { revalidate:"), false, path);
     assert.doesNotMatch(source, /revalidate:\s*\d/, path);
   }
 }

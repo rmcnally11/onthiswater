@@ -1,6 +1,7 @@
-import { get, put, del } from "@vercel/blob";
+import { BlobNotFoundError, head, put, del } from "@vercel/blob";
 import { DeadlineError, withAbortDeadline } from "@/lib/deadline";
 import type { Briefing, CalendarDay } from "@/lib/types";
+import { WATER_PAGE_REVALIDATE_S } from "@/lib/water-revalidate";
 
 /**
  * One morning record per deployment environment, area, activity, local date,
@@ -101,39 +102,25 @@ function blobCall<T>(run: (signal: AbortSignal) => Promise<T>) {
   return withAbortDeadline(BLOB_MS, run);
 }
 
-type FetchWithOrigin = typeof fetch & { _nextOriginalFetch?: typeof fetch };
-
 /**
- * `@vercel/blob` `get()` calls `fetch` with no cache option. `/water/[id]`
- * exports `fetchCache = "force-cache"`, and Next then stores that GET with
- * infinite revalidate — including past the snapshot hour. `useCache: false`
- * only skips the Blob CDN. A `cache: "no-store"` on that GET is rewritten to
- * infinite cache while `fetchCache = "force-cache"` is set. Route the read
- * through Next's original fetch with `cache: "no-store"`.
+ * `get()` cannot set Next cache, and `/water` `force-cache` freezes that GET.
+ * `head()` returns the documented url; fetch it with the page revalidate so
+ * the hour record is not kept indefinitely. Do not build the Blob URL here.
  */
-let originFetchDepth = 0;
-let patchedFetch: typeof fetch | null = null;
-
-function noStoreFetch(base: typeof fetch): typeof fetch {
-  return ((input, init) => base(input, { ...init, cache: "no-store" })) as typeof fetch;
-}
-
-async function blobGet(key: string, signal: AbortSignal) {
-  const current = globalThis.fetch as FetchWithOrigin;
-  const origin = current._nextOriginalFetch ?? current;
-  if (originFetchDepth === 0) {
-    patchedFetch = current;
-    globalThis.fetch = noStoreFetch(origin);
-  }
-  originFetchDepth += 1;
+async function blobGetText(key: string, signal: AbortSignal) {
   try {
-    return await get(key, { access: "private", useCache: false, abortSignal: signal });
-  } finally {
-    originFetchDepth -= 1;
-    if (originFetchDepth === 0 && patchedFetch) {
-      globalThis.fetch = patchedFetch;
-      patchedFetch = null;
-    }
+    const meta = await head(key, { abortSignal: signal });
+    const token = process.env.BLOB_READ_WRITE_TOKEN;
+    const res = await fetch(meta.url, {
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      next: { revalidate: WATER_PAGE_REVALIDATE_S },
+      signal,
+    });
+    if (!res.ok) return null;
+    return await res.text();
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
   }
 }
 
@@ -166,11 +153,7 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
     async read(key) {
       if (memo.has(key)) return clone(memo.get(key) as T);
       // One signal covers the headers and the body. Aborting it cancels a stalled download.
-      const text = await blobCall(async (signal) => {
-        const result = await blobGet(key, signal);
-        if (!result || result.statusCode !== 200 || !result.stream) return null;
-        return new Response(result.stream).text();
-      });
+      const text = await blobCall((signal) => blobGetText(key, signal));
       if (!text) return null;
       try {
         const parsed: unknown = JSON.parse(text);
@@ -196,10 +179,8 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
         );
         return "created";
       } catch (error) {
-        const stored = await blobCall((signal) =>
-          blobGet(key, signal),
-        ).catch(() => null);
-        if (stored && stored.statusCode === 200) return "exists";
+        const stored = await blobCall((signal) => blobGetText(key, signal)).catch(() => null);
+        if (stored) return "exists";
         throw error;
       }
     },
