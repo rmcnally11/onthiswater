@@ -148,8 +148,6 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           text = await blobCall((signal) => blobGetText(key, signal, true));
-          // A cached miss can hide a blob written moments earlier.
-          if (!text) text = await blobCall((signal) => blobGetText(key, signal, false));
           break;
         } catch (error) {
           if (!isBlobThrottle(error) || attempt === 2) throw error;

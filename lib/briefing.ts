@@ -1,4 +1,3 @@
-import { get, head } from "@vercel/blob";
 import type { ActivityId, Briefing, CalendarDay } from "@/lib/types";
 import { parseActivity } from "@/lib/activity";
 import { getArea } from "@/lib/data/areas";
@@ -145,34 +144,12 @@ export async function getMorningSnapshot(
   const at = instantFor(dateYmd, hourKey, area.timezone);
   const retire = snapshotHour(new Date(at.getTime() - 48 * 3600000), area.timezone);
   const retireKey = snapshotKey(area.id, activity, retire.ymd, retire.hour);
-  const work = (async () => {
-    const before = process.env.VERCEL_ENV === "preview"
-      ? await snapshotStore().read(key).then((row) => row?.briefing.generatedAt ?? "miss").catch((error) => `err:${error instanceof Error ? error.message : error}`)
-      : "";
-    const snap = await readOrCreate(
-      snapshotStore(),
-      key,
-      () => computeSnapshot(area.id, activity, dateYmd, hourKey),
-      retireKey,
-    );
-    if (process.env.VERCEL_ENV === "preview") {
-      const after = await snapshotStore().read(key).then((row) => row?.briefing.generatedAt ?? "miss").catch((error) => `err:${error instanceof Error ? error.message : error}`);
-      const headed = await head(key).then(async (meta) => {
-        const byUrl = await get(meta.url, { access: "private", useCache: true }).then((row) => row ? `urlget:${row.statusCode}` : "urlget:null").catch((error) => `urlgeterr:${error instanceof Error ? error.message : error}`);
-        const raw = await fetch(meta.url).then((res) => `fetch:${res.status}`).catch((error) => `fetcherr:${error instanceof Error ? error.message : error}`);
-        const dl = await fetch(meta.downloadUrl).then((res) => `dl:${res.status}`).catch((error) => `dlerr:${error instanceof Error ? error.message : error}`);
-        const token = process.env.BLOB_READ_WRITE_TOKEN;
-        const authed = token
-          ? await fetch(meta.url, { headers: { authorization: `Bearer ${token}` } }).then((res) => `auth:${res.status}:retry=${res.headers.get("retry-after") ?? ""}`).catch((error) => `autherr:${error instanceof Error ? error.message : error}`)
-          : "auth:notoken";
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        const later = await get(key, { access: "private", useCache: true }).then((row) => row ? `later:${row.statusCode}` : "later:null").catch((error) => `latererr:${error instanceof Error ? error.message : error}`);
-        return `head:${meta.size} ${byUrl} ${raw} ${dl} ${authed} ${later}`;
-      }).catch((error) => `headerr:${error instanceof Error ? error.message : error}`);
-      throw new Error(`snapshot probe before=${before} after=${after} ${headed} returned=${snap.briefing.generatedAt}`);
-    }
-    return snap;
-  })().finally(() => {
+  const work = readOrCreate(
+    snapshotStore(),
+    key,
+    () => computeSnapshot(area.id, activity, dateYmd, hourKey),
+    retireKey,
+  ).finally(() => {
     if (inflight.get(key) === work) inflight.delete(key);
   });
   inflight.set(key, work);
