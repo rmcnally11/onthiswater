@@ -271,6 +271,12 @@ const cardSource = readFileSync(new URL("../app/(cards)/card/page.tsx", import.m
 assert.doesNotMatch(cardSource, /ScoreRing|of 10|OF 10|Scores are 1/);
 assert.match(cardSource, /noScore:\s*true/);
 assert.match(cardSource, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h\)/);
+assert.match(cardSource, /HouseCardFrame className="box-border h-\[675px\] w-\[1200px\]"/);
+assert.match(
+  cardSource,
+  /HouseCardFrame className="box-border h-\[675px\] w-full max-w-\[1200px\] min-\[1200px\]:flex min-\[1200px\]:w-\[1200px\]"/,
+);
+assert.match(cardSource, /Gauge quiet · \{area\.shortName\}/);
 
 const calendarSource = readFileSync(new URL("../app/(cards)/card/calendar/page.tsx", import.meta.url), "utf8");
 assert.match(calendarSource, /hideScores/);
