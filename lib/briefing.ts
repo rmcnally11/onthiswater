@@ -149,7 +149,12 @@ export async function getMorningSnapshot(
     key,
     () => computeSnapshot(area.id, activity, dateYmd, hourKey),
     retireKey,
-  ).finally(() => {
+  ).then((snap) => {
+    if (process.env.VERCEL_ENV === "preview") {
+      throw new Error(`snapshot probe key=${key} generatedAt=${snap.briefing.generatedAt} token=${Boolean(process.env.BLOB_READ_WRITE_TOKEN)} env=${process.env.VERCEL_ENV ?? ""}`);
+    }
+    return snap;
+  }).finally(() => {
     if (inflight.get(key) === work) inflight.delete(key);
   });
   inflight.set(key, work);
