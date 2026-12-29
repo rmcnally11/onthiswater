@@ -1,4 +1,4 @@
-import { BlobNotFoundError, get, head, put, del } from "@vercel/blob";
+import { get, put, del } from "@vercel/blob";
 import { DeadlineError, withAbortDeadline } from "@/lib/deadline";
 import type { Briefing, CalendarDay } from "@/lib/types";
 
@@ -106,23 +106,13 @@ function blobCall<T>(run: (signal: AbortSignal) => Promise<T>) {
  * applied. Hour keys are first-writer-wins, so a cached GET of that key is
  * the same bytes. Do not fetch a Blob URL with a hand-built Authorization header.
  */
-async function blobGetBody(target: string, signal: AbortSignal) {
-  const result = await get(target, { access: "private", useCache: false, abortSignal: signal });
+async function blobGetText(key: string, signal: AbortSignal, useCache: boolean) {
+  // Hour keys are first-writer-wins, so a cached GET is the same bytes.
+  // useCache false is only for the read right after a write, and it is the
+  // origin path that answered 429 Too Many Requests on preview.
+  const result = await get(key, { access: "private", useCache, abortSignal: signal });
   if (!result || result.statusCode !== 200 || !result.stream) return null;
   return new Response(result.stream).text();
-}
-
-async function blobGetText(key: string, signal: AbortSignal) {
-  const direct = await blobGetBody(key, signal);
-  if (direct) return direct;
-  // Pathname get() can 404 while put() still sees the hour. head() returns the documented url.
-  try {
-    const meta = await head(key, { abortSignal: signal });
-    return await blobGetBody(meta.url, signal);
-  } catch (error) {
-    if (error instanceof BlobNotFoundError) return null;
-    throw error;
-  }
 }
 
 /**
@@ -154,7 +144,18 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
     async read(key) {
       if (memo.has(key)) return clone(memo.get(key) as T);
       // One signal covers the headers and the body. Aborting it cancels a stalled download.
-      const text = await blobCall((signal) => blobGetText(key, signal));
+      let text: string | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          text = await blobCall((signal) => blobGetText(key, signal, true));
+          // A cached miss can hide a blob written moments earlier.
+          if (!text) text = await blobCall((signal) => blobGetText(key, signal, false));
+          break;
+        } catch (error) {
+          if (!isBlobThrottle(error) || attempt === 2) throw error;
+          await sleep(200 * (attempt + 1));
+        }
+      }
       if (!text) return null;
       try {
         const parsed: unknown = JSON.parse(text);
@@ -180,7 +181,7 @@ function blobJsonStore<T>(isValue: (value: unknown) => value is T): SnapshotStor
         );
         return "created";
       } catch (error) {
-        const stored = await blobCall((signal) => blobGetText(key, signal));
+        const stored = await blobCall((signal) => blobGetText(key, signal, false));
         if (stored) return "exists";
         throw error;
       }

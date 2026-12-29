@@ -144,22 +144,12 @@ export async function getMorningSnapshot(
   const at = instantFor(dateYmd, hourKey, area.timezone);
   const retire = snapshotHour(new Date(at.getTime() - 48 * 3600000), area.timezone);
   const retireKey = snapshotKey(area.id, activity, retire.ymd, retire.hour);
-  const work = (async () => {
-    const before = process.env.VERCEL_ENV === "preview"
-      ? await snapshotStore().read(key).then((row) => row?.briefing.generatedAt ?? "miss").catch((error) => `err:${error instanceof Error ? error.message : error}`)
-      : "";
-    const snap = await readOrCreate(
-      snapshotStore(),
-      key,
-      () => computeSnapshot(area.id, activity, dateYmd, hourKey),
-      retireKey,
-    );
-    if (process.env.VERCEL_ENV === "preview") {
-      const after = await snapshotStore().read(key).then((row) => row?.briefing.generatedAt ?? "miss").catch((error) => `err:${error instanceof Error ? error.message : error}`);
-      throw new Error(`snapshot probe before=${before} after=${after} returned=${snap.briefing.generatedAt}`);
-    }
-    return snap;
-  })().finally(() => {
+  const work = readOrCreate(
+    snapshotStore(),
+    key,
+    () => computeSnapshot(area.id, activity, dateYmd, hourKey),
+    retireKey,
+  ).finally(() => {
     if (inflight.get(key) === work) inflight.delete(key);
   });
   inflight.set(key, work);
