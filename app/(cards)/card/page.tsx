@@ -137,9 +137,9 @@ export default async function MorningCardPage({
 
   if (!briefing) {
     return belowCard(
-      <HouseCardFrame className="box-border flex h-[675px] w-[1200px]">
-        <div className="flex h-full items-center justify-center">
-          <p className="font-heading text-3xl" style={{ color: CHARCOAL }}>
+      <HouseCardFrame className="box-border h-[675px] w-full max-w-[1200px] min-[1200px]:flex min-[1200px]:w-[1200px]">
+        <div className="flex h-full w-full items-center justify-center px-4 min-[1200px]:w-auto min-[1200px]:px-0">
+          <p className="text-center font-heading text-3xl min-[1200px]:text-left" style={{ color: CHARCOAL }}>
             Gauge quiet · {area.shortName}
           </p>
         </div>
