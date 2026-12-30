@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-30T12:00:00.000Z",
+  "docks": [
+    {
+      "id": "galveston-yacht-marina",
+      "name": "Galveston Yacht Marina",
+      "city": "Galveston",
+      "state": "TX",
+      "lat": 29.319,
+      "lng": -94.7789,
+      "pageUrl": "https://www.dockposted.com/docks/galveston-yacht-marina",
+      "reportUrl": "https://www.dockposted.com/for-marinas/report?dock=galveston-yacht-marina&from=otw",
+      "display": {
+        "label": "Price over a week old. Call the dock.",
+        "price": null,
+        "product": null,
+        "date": null,
+        "postedBy": null,
+        "status": "stale"
+      }
+    },
+    {
+      "id": "pelican-rest-marina",
+      "name": "Pelican Rest Marina",
+      "city": "Galveston",
+      "state": "TX",
+      "lat": 29.2846,
+      "lng": -94.85736,
+      "pageUrl": "https://www.dockposted.com/docks/pelican-rest-marina",
+      "reportUrl": "https://www.dockposted.com/for-marinas/report?dock=pelican-rest-marina&from=otw",
+      "display": {
+        "label": "No price posted. Call the dock.",
+        "price": null,
+        "product": null,
+        "date": null,
+        "postedBy": null,
+        "status": "none"
+      }
+    },
+    {
+      "id": "harborwalk-hitchcock",
+      "name": "HarborWalk Marina",
+      "city": "Hitchcock",
+      "state": "TX",
+      "lat": 29.285,
+      "lng": -94.95778,
+      "pageUrl": "https://www.dockposted.com/docks/harborwalk-hitchcock",
+      "reportUrl": "https://www.dockposted.com/for-marinas/report?dock=harborwalk-hitchcock&from=otw",
+      "display": {
+        "label": "Posted by the dock Dec 29",
+        "price": "$3.89",
+        "product": "Regular",
+        "date": "Dec 29",
+        "postedBy": "the dock",
+        "status": "posted"
+      }
+    },
+    {
+      "id": "eagle-point-san-leon",
+      "name": "Eagle Point Fishing Camp",
+      "city": "San Leon",
+      "state": "TX",
+      "lat": 29.49642,
+      "lng": -94.91025,
+      "pageUrl": "https://www.dockposted.com/docks/eagle-point-san-leon",
+      "reportUrl": "https://www.dockposted.com/for-marinas/report?dock=eagle-point-san-leon&from=otw",
+      "display": {
+        "label": "No price posted. Call the dock.",
+        "price": null,
+        "product": null,
+        "date": null,
+        "postedBy": null,
+        "status": "none"
+      }
+    },
+    {
+      "id": "harborwalk-lake-charles",
+      "name": "Harborwalk Marina",
+      "city": "Lake Charles",
+      "state": "LA",
+      "lat": 30.2264,
+      "lng": -93.2281,
+      "pageUrl": "https://www.dockposted.com/docks/harborwalk-lake-charles",
+      "reportUrl": "https://www.dockposted.com/for-marinas/report?dock=harborwalk-lake-charles&from=otw",
+      "display": {
+        "label": "No price posted. Call the dock.",
+        "price": null,
+        "product": null,
+        "date": null,
+        "postedBy": null,
+        "status": "none"
+      }
+    }
+  ]
+}

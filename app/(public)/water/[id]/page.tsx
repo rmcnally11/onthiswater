@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { MorningCard } from "@/app/(cards)/card/page";
 import { AlmanacSubscribe } from "@/components/almanac-subscribe";
+import { FuelDocks } from "@/components/fuel-docks";
 import { OtherWaters } from "@/components/other-waters";
 import { HouseCardFrame } from "@/components/house-frame";
 import { JsonLd } from "@/components/json-ld";
@@ -9,6 +10,7 @@ import { WaterFaq } from "@/components/water-faq";
 import { Waterline } from "@/components/viz/waterline";
 import { getMorningSnapshot } from "@/lib/briefing";
 import { AREA_BY_ID } from "@/lib/data/areas";
+import { nearbyDockPrices } from "@/lib/dock-prices";
 import { theaterLabel } from "@/lib/data/theaters";
 import { withFetchRevalidate } from "@/lib/external-fetch";
 import { CHARCOAL } from "@/lib/house";
@@ -151,6 +153,7 @@ export default async function WaterLandingPage({
   const faq = waterPageFaq(page.id);
   const waterTempLine = await waterTempPageLine(briefing, page.id);
   const asOfLine = waterAsOfLine(briefing?.generatedAt);
+  const fuelDocks = await nearbyDockPrices(area.lat, area.lon);
 
   return (
     <div className="space-y-8">
@@ -183,6 +186,7 @@ export default async function WaterLandingPage({
           <p className="max-w-2xl text-sm leading-relaxed text-[color:var(--cream)]">{page.explainer}</p>
         </div>
         {faq ? <WaterFaq items={faq} /> : null}
+        {fuelDocks ? <FuelDocks docks={fuelDocks} /> : null}
         <OtherWaters />
         <AlmanacSubscribe placement="water-page" />
       </div>

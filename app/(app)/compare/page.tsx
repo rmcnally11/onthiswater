@@ -1,8 +1,10 @@
 import { getBriefing, parseActivity, parseBriefDate } from "@/lib/briefing";
 import { AREAS, getArea, neighborArea } from "@/lib/data/areas";
+import { nearbyDockPrices } from "@/lib/dock-prices";
 import { THEATER_META } from "@/lib/data/theaters";
 import { readWaterPref } from "@/lib/prefs";
 import { letterDeskForTheater } from "@/lib/desks";
+import { FuelDocks } from "@/components/fuel-docks";
 import { ScoreRing } from "@/components/viz/score-ring";
 import { Waterline } from "@/components/viz/waterline";
 import { WindTable } from "@/components/wind-table";
@@ -115,6 +117,7 @@ export default async function ComparePage({
   const leftBrief = leftSettled.status === "fulfilled" ? leftSettled.value : undefined;
   const rightBrief = rightSettled.status === "fulfilled" ? rightSettled.value : undefined;
   const dayLabel = date ? formatYmdLong(date, left.timezone) : "this morning";
+  const [leftFuel, rightFuel] = await Promise.all([nearbyDockPrices(left.lat, left.lon), nearbyDockPrices(right.lat, right.lon)]);
 
   return (
     <div className="space-y-6">
@@ -169,6 +172,7 @@ export default async function ComparePage({
             briefing={leftBrief}
             error={leftSettled.status === "rejected" ? String(leftSettled.reason) : undefined}
           />
+          {leftFuel ? <FuelDocks docks={leftFuel} headingId="fuel-docks-left" /> : null}
         </div>
         <div>
           <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-[color:var(--cream)]/40">Right desk</p>
@@ -191,6 +195,7 @@ export default async function ComparePage({
             briefing={rightBrief}
             error={rightSettled.status === "rejected" ? String(rightSettled.reason) : undefined}
           />
+          {rightFuel ? <FuelDocks docks={rightFuel} headingId="fuel-docks-right" /> : null}
         </div>
       </div>
     </div>
