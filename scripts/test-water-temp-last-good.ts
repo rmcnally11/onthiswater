@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { waterTempNowLine, waterTempPageLine } from "../app/(public)/water/[id]/page.tsx";
-import { fetchLatest } from "../lib/noaa.ts";
+import { fetchHiLo, fetchHourly, fetchHourlyObserved, fetchLatest } from "../lib/noaa.ts";
+import { AREA_BY_ID } from "../lib/data/areas.ts";
+import { clearTidePredictionCacheForTests, loadTides } from "../lib/tides.ts";
 import {
   clearLastGoodWaterTempForTests,
   rememberLastGoodWaterTemp,
@@ -99,4 +101,75 @@ assert.doesNotMatch(putLogs.join("\n"), /test-token|Bearer/i);
 setLastGoodWaterTempPutForTests(null);
 setLastGoodWaterTempBlobForTests(null);
 delete process.env.BLOB_READ_WRITE_TOKEN;
+const seen: string[] = [];
+const notes: string[] = [];
+const warn = console.warn;
+const error = console.error;
+console.warn = (...args: unknown[]) => { notes.push(args.map(String).join(" ")); };
+console.error = (...args: unknown[]) => { notes.push(args.map(String).join(" ")); };
+const href = (input: RequestInfo | URL) => typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+globalThis.fetch = (async (input: RequestInfo | URL) => {
+  const url = href(input);
+  seen.push(url);
+  if (!url.includes("tidesandcurrents.noaa.gov")) throw new Error(`unexpected fetch ${url}`);
+  return new Response(JSON.stringify({ data: [{ t: "2026-12-28 16:05", v: "1.2", s: "8", d: "90" }] }), { status: 200 });
+}) as typeof fetch;
+for (const station of ["8771450", "8761724", "8723970", "8724580", "8723214"]) {
+  seen.length = 0;
+  assert.equal((await fetchLatest(station, "water_level")).failed, false, station);
+  assert.equal(seen.length, 1, station);
+  assert.match(seen[0] ?? "", /datum=MLLW/, station);
+  assert.match(seen[0] ?? "", /product=water_level/, station);
+}
+for (const product of ["wind", "water_temperature"]) {
+  seen.length = 0;
+  assert.equal((await fetchLatest("8771450", product)).failed, false, product);
+  assert.equal(seen.length, 1, product);
+  assert.doesNotMatch(seen[0] ?? "", /datum=/, product);
+}
+for (const station of ["8776604", "9752621"]) {
+  seen.length = 0;
+  notes.length = 0;
+  assert.deepEqual(await fetchLatest(station, "water_level"), { failed: false, reading: null });
+  assert.deepEqual(await fetchHourlyObserved(station, new Date("2026-12-28T16:00:00.000Z")), []);
+  assert.equal((await fetchLatest(station, "wind")).failed, false, station);
+  assert.equal((await fetchLatest(station, "water_temperature")).failed, false, station);
+  assert.equal(seen.some((url) => url.includes("product=water_level")), false, station);
+  assert.equal(seen.filter((url) => url.includes("product=wind") || url.includes("product=water_temperature")).length, 2, station);
+  assert.equal(notes.length, 0, notes.join("\n"));
+}
+for (const station of ["8776604", "8723689", "9752621"]) {
+  seen.length = 0;
+  notes.length = 0;
+  await assert.rejects(() => fetchHiLo(station, new Date("2026-12-28T16:00:00.000Z")), /No Predictions data was found/);
+  await assert.rejects(() => fetchHourly(station, new Date("2026-12-28T16:00:00.000Z")), /No Predictions data was found/);
+  assert.equal(seen.length, 0, station);
+  assert.equal(notes.length, 0, notes.join("\n"));
+}
+clearTidePredictionCacheForTests();
+for (const id of ["baffin", "vieques"] as const) {
+  notes.length = 0;
+  const tides = await loadTides(AREA_BY_ID[id], new Date("2026-12-28T16:00:00.000Z"));
+  assert.equal(tides.source, "modeled", id);
+  assert.equal(tides.fallback, "no_predictions", id);
+  assert.equal(notes.some((line) => line.includes("[tide-miss]")), false, notes.join("\n"));
+}
+async function statusOnce(status: number) {
+  seen.length = 0;
+  notes.length = 0;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    seen.push(href(input));
+    return new Response("nope", { status });
+  }) as typeof fetch;
+  assert.equal((await fetchLatest("8771450", "water_level")).failed, true);
+  assert.equal(seen.length, status >= 500 ? 2 : 1, String(status));
+  assert.equal(notes.length, 1, notes.join("\n"));
+  assert.match(notes[0] ?? "", new RegExp(String(status)));
+}
+await statusOnce(400);
+await statusOnce(403);
+await statusOnce(500);
+console.warn = warn;
+console.error = error;
+globalThis.fetch = originalFetch;
 console.log("test-water-temp-last-good: live > last-good < 24h > hidden");

@@ -4,6 +4,15 @@ import { noaaDateSpan, parseNoaaGmt } from "@/lib/time";
 
 const APP = USER_AGENT;
 const BASE = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
+/** Stations whose NOAA product rejects datum=MLLW. Wind and water temperature stay live. */
+const NO_MLLW = {
+  water_level: new Set(["8776604", "9752621"]),
+  predictions: new Set(["8776604", "8723689", "9752621"]),
+};
+
+export function skipsMllw(station: string, product: "water_level" | "predictions") {
+  return NO_MLLW[product].has(station);
+}
 /** Tide predictions get a longer budget than observed products. One retry still follows. */
 export const TIDE_PREDICTION_TIMEOUT_MS = 6000;
 
@@ -149,6 +158,7 @@ async function getPredictionJson(url: string, timeoutMs: number) {
 }
 
 export async function fetchHiLo(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
+  if (skipsMllw(station, "predictions")) throw new Error("No Predictions data was found");
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 86400000), days + 1);
   const json = await getPredictionJson(
     qs({
@@ -175,6 +185,7 @@ export async function fetchHiLo(station: string, start: Date, days = 3, timeoutM
 }
 
 export async function fetchHourly(station: string, start: Date, days = 3, timeoutMs = TIDE_PREDICTION_TIMEOUT_MS) {
+  if (skipsMllw(station, "predictions")) throw new Error("No Predictions data was found");
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
   const json = await getPredictionJson(
     qs({
@@ -200,6 +211,7 @@ export async function fetchHourly(station: string, start: Date, days = 3, timeou
 }
 
 export async function fetchHourlyObserved(station: string, start: Date, days = 1) {
+  if (skipsMllw(station, "water_level")) return [];
   const { begin, end } = noaaDateSpan(new Date(start.getTime() - 6 * 3600000), days);
   const json = await getJson(
     qs({
@@ -284,13 +296,14 @@ export type LatestResult =
   | { failed: true; reading: null };
 
 export async function fetchLatest(station: string, product: string, timeoutMs = 2800): Promise<LatestResult> {
+  if (product === "water_level" && skipsMllw(station, "water_level")) return { failed: false, reading: null };
   try {
     const json = await getJson(
       qs({
         date: "latest",
         station,
         product,
-        datum: "MLLW",
+        ...(product === "water_level" ? { datum: "MLLW" } : {}),
         time_zone: "gmt",
         units: "english",
         format: "json",

@@ -7,6 +7,7 @@ import {
   fetchHourlyObserved,
   fetchLatest,
   logTideMiss,
+  skipsMllw,
   TIDE_PREDICTION_TIMEOUT_MS,
 } from "@/lib/noaa";
 import { snapshotEnv } from "@/lib/snapshot-store";
@@ -127,7 +128,7 @@ async function loadPredictions(station: string, now: Date): Promise<StoredPredic
     await writeCachedPredictions(station, utcDay(now), live);
     return live;
   } catch (error) {
-    logTideMiss({
+    if (!skipsMllw(station, "predictions")) logTideMiss({
       station,
       product: "predictions",
       stage: "loadPredictions",
@@ -297,7 +298,7 @@ export async function loadTides(
       };
     } catch (error) {
       fallback = noPredictions(error) ? "no_predictions" : "fetch_failed";
-      logTideMiss({
+      if (!skipsMllw(area.noaaStation, "predictions")) logTideMiss({
         station: area.noaaStation,
         product: "predictions",
         stage: "loadTides",
