@@ -47,11 +47,17 @@ jobs:
         run: node scripts/lighthouse-report.mjs --self-test
 
       - name: Build
-        run: npm run build
+        run: |
+          node -e 'require("http").createServer((q,s)=>s.end(require("fs").readFileSync("scripts/fixtures/dock-prices.json"))).listen(43301,"127.0.0.1")' &
+          echo $! > /tmp/dock-prices.pid
+          for i in 1 2 3 4 5; do curl -fsS -o /dev/null http://127.0.0.1:43301/ && break; sleep 0.2; done
+          DOCK_PRICES_URL=http://127.0.0.1:43301/ npm run build
+          kill "$(cat /tmp/dock-prices.pid)" || true
 
       - name: Start production server
         run: |
-          npm run start -- --port 43217 --hostname 127.0.0.1 > /tmp/next-start.log 2>&1 &
+          node -e 'require("http").createServer((q,s)=>s.end(require("fs").readFileSync("scripts/fixtures/dock-prices.json"))).listen(43301,"127.0.0.1")' &
+          DOCK_PRICES_URL=http://127.0.0.1:43301/ npm run start -- --port 43217 --hostname 127.0.0.1 > /tmp/next-start.log 2>&1 &
           echo $! > /tmp/next-start.pid
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null "$LIGHTHOUSE_ORIGIN/"; then

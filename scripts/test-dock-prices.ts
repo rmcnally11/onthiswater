@@ -25,6 +25,7 @@ for (const bit of [posted.display.label, posted.display.price!, posted.display.p
 const nearHtml = renderToStaticMarkup(createElement(FuelDocks, { docks: [...near, posted] }));
 const reportHrefs = [...nearHtml.matchAll(/href="(https:\/\/www\.dockposted\.com\/for-marinas\/report[^"]*)"/g)].map((match) => match[1].replaceAll("&amp;", "&"));
 for (const dock of [...near, posted]) assert.equal(reportHrefs.includes(dock.reportUrl), true, dock.reportUrl);
+assert.equal(nearHtml.includes(`href="${posted.reportUrl.replaceAll("&", "&amp;")}" rel="nofollow"`), true);
 process.env.DOCK_PRICES_URL = "http://127.0.0.1:9/";
 assert.equal(await nearbyDockPrices(29.45, -94.85), null);
 const fixtureServer = createServer((_req, res) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(fixture)); });

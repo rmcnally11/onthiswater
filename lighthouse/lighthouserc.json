@@ -5,7 +5,8 @@
         "http://127.0.0.1:43217/",
         "http://127.0.0.1:43217/newsletter",
         "http://127.0.0.1:43217/?area=galveston",
-        "http://127.0.0.1:43217/water/galveston"
+        "http://127.0.0.1:43217/water/galveston",
+        "http://127.0.0.1:43217/compare"
       ],
       "numberOfRuns": 5,
       "settings": {

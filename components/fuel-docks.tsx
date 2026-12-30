@@ -11,7 +11,7 @@ export function FuelDocks({ docks, headingId = "fuel-docks-title" }: { docks: Do
             <span className="text-[color:var(--cream)]/75"> · {dock.city}</span>
             <p className="mt-1">{dock.display.label}</p>
             {dock.display.price != null ? <p className="mt-1">{dock.display.price} · {dock.display.product} · {dock.display.date}</p> : null}
-            <a href={dock.reportUrl} className="mt-1 inline-block underline decoration-[color:var(--copper)]/40 underline-offset-2">Post today&apos;s price</a>
+            <a href={dock.reportUrl} rel="nofollow" className="mt-1 inline-block underline decoration-[color:var(--copper)]/40 underline-offset-2">Post today&apos;s price</a>
           </li>
         ))}
       </ul>
