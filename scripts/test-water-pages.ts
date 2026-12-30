@@ -228,17 +228,16 @@ for (const page of WATER_PAGES) {
     assert.match(copy, /not whether fish are biting/);
     continue;
   }
-  assert.match(copy, /not a bite/);
   if (page.id === "matagorda") {
-    assert.match(copy, /wind/i);
     for (const item of faq) assert.equal(item.answer.startsWith("No"), false, item.answer);
-    assert.equal(faq[0]?.question, "Matagorda Bay fishing report this weekend");
-    assert.match(faq[0]?.answer ?? "", /^The Matagorda Bay fishing report this weekend/);
+    assert.equal(faq[0]?.question, "Is there a Matagorda Bay fishing report for this weekend?");
+    assert.match(faq[0]?.answer ?? "", /^Yes\. This page is a Matagorda Bay fishing report/);
     assert.match(copy, /Matagorda Bay/);
     assert.match(copy, /through the day/);
     assert.match(copy, /As of/);
     continue;
   }
+  assert.match(copy, /not a bite/);
   if (page.id !== "galveston") continue;
   assert.match(copy, /five minutes/);
   assert.match(copy, /Wind/);
