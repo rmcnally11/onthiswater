@@ -123,6 +123,9 @@ jobs:
       - name: test:water-pages
         run: npm run test:water-pages
 
+      - name: test:water-aransas-faq
+        run: npm run test:water-aransas-faq
+
       - name: test:water-card-snapshot
         run: npm run test:water-card-snapshot
 
