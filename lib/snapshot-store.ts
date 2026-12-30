@@ -294,15 +294,18 @@ export async function readOrCreate(
   } catch (error) {
     if (!isBlobThrottle(error)) throw error;
     // Blob is throttled: serve a fresh compute rather than skipping the desk.
+    console.warn("snapshot recompute", key, "throttle");
     return clone(await compute());
   }
   if (hit) return hit;
 
   const fresh = clone(await compute());
   if (!snapshotReady(fresh)) {
+    console.warn("snapshot recompute", key, "not-ready");
     const raced = await store.read(key).catch(() => null);
     return raced ?? fresh;
   }
+  console.warn("snapshot recompute", key, "miss");
 
   try {
     await store.create(key, fresh);
