@@ -21,6 +21,23 @@ const TEXAS_WATER_FAQ: Record<string, WaterFaqItem[]> = {
         "Through the day. The As of time shows when the latest read was taken. If the NOAA gauge misses, the water temperature line shows the last good reading and its time.",
     },
   ],
+  matagorda: [
+    {
+      question: "Is there a Matagorda Bay fishing report for this weekend?",
+      answer:
+        "Yes. This page is a Matagorda Bay fishing report for this weekend and every day: tide stage, wind speed and direction, water temperature when the NOAA gauge is reporting, and a go-or-wait call, each with the time it was read. It shows conditions, not whether fish are biting.",
+    },
+    {
+      question: "What are the tide and wind on Matagorda Bay today?",
+      answer:
+        "The current tide stage and wind for Matagorda Bay are at the top of this page, with the time of the read. Check it again the morning you launch, because both change through the day.",
+    },
+    {
+      question: "How often does this page update?",
+      answer:
+        "Through the day. The As of time shows when the latest read was taken. If the NOAA gauge misses, the water temperature line shows the last good reading and its time.",
+    },
+  ],
   galveston: [
     {
       question: "What does this page read?",
