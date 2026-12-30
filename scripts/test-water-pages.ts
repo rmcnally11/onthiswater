@@ -222,9 +222,13 @@ for (const page of WATER_PAGES) {
   assert.doesNotMatch(copy, /honey/i);
   assert.doesNotMatch(copy, /rollover/i);
   assert.doesNotMatch(copy, /\bjacks?\b/i);
-  assert.match(copy, /not a bite/);
   assert.match(copy, /NOAA/);
   assert.match(copy, /tide/);
+  if (page.id === "aransas") {
+    assert.match(copy, /not whether fish are biting/);
+    continue;
+  }
+  assert.match(copy, /not a bite/);
   if (page.id !== "galveston") continue;
   assert.match(copy, /five minutes/);
   assert.match(copy, /Wind/);

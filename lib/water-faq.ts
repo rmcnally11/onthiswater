@@ -6,24 +6,19 @@ export type WaterFaqItem = { question: string; answer: string };
 const TEXAS_WATER_FAQ: Record<string, WaterFaqItem[]> = {
   aransas: [
     {
-      question: "Aransas Bay fishing report this weekend?",
+      question: "Is there an Aransas Bay fishing report for this weekend?",
       answer:
-        "This weekend the Aransas Bay fishing report on this page is the tide stage today, the wind, the water temperature when the NOAA gauge has it, the go or wait read, and the As of time. The page updates through the day. That read is conditions on Aransas Bay, not a bite report.",
+        "Yes. This page reads Aransas Bay through the day: tide stage, wind speed and direction, water temperature when the NOAA gauge is reporting, and a go-or-wait call, each with the time it was read. Check it the morning you go. It shows conditions, not whether fish are biting.",
     },
     {
-      question: "Rockport trout tide and wind today?",
+      question: "What are the tide and wind at Rockport today?",
       answer:
-        "The Rockport tide and wind today are on this page, with the tide stage, the go or wait read, and the As of time for Aransas Bay. Speckled trout conditions here means that tide and wind read, not a bite report. The page updates through the day.",
+        "The current tide stage and wind for Aransas Bay off Rockport are at the top of this page, with the time of the read. Speckled trout anglers can use the same read to plan a wade or a drift.",
     },
     {
-      question: "What does this Aransas Bay page read?",
+      question: "How often does this page update?",
       answer:
-        "This page reads the tide stage, the wind, the water temperature when the NOAA gauge has it, and the go or wait read for Aransas Bay. The As of time is on the page. It is a condition read, not a bite report.",
-    },
-    {
-      question: "When does this Aransas Bay page update?",
-      answer:
-        "This page updates through the day. Each read keeps the current tide stage, wind, water temperature when the NOAA gauge has it, go or wait read, and As of time for Aransas Bay.",
+        "Through the day. The As of time shows when the latest read was taken. If the NOAA gauge misses, the water temperature line shows the last good reading and its time.",
     },
   ],
   galveston: [
