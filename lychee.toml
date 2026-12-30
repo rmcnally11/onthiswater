@@ -60,6 +60,12 @@ exclude = [
   # check of onthiswater.com fails even when the page is up.
   '^https?://(www\.)?onthiswater\.com',
 
+  # Dock Posted dock pages and price-report links. A CI hit bumps their count.
+  '^https?://(www\.)?dockposted\.com/docks',
+  '^https?://(www\.)?dockposted\.com/for-marinas',
+  # The prices feed 404s until Dock Posted PR #85 is live.
+  '^https?://(www\.)?dockposted\.com/api/docks/prices',
+
   # Local dev servers.
   '^https?://localhost([:/?#]|$)',
   '^https?://127\.0\.0\.1([:/?#]|$)',

@@ -22,6 +22,11 @@
       "path": "/water/galveston",
       "role": "tide-charts",
       "note": "Water landing. MorningCard includes TideCurve."
+    },
+    {
+      "path": "/compare",
+      "role": "compare",
+      "note": "Stay or drive. Fuel strip is server-rendered."
     }
   ]
 }
