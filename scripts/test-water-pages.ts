@@ -196,7 +196,7 @@ assert.deepEqual(texasIds, ["galveston", ...TEXAS_BAY_WATER_IDS]);
 
 for (const page of WATER_PAGES) {
   const faq = waterPageFaq(page.id);
-  if (page.id !== "galveston" && page.id !== "aransas") {
+  if (page.id !== "galveston" && page.id !== "aransas" && page.id !== "matagorda") {
     assert.equal(faq, null, page.id);
     continue;
   }
@@ -229,6 +229,16 @@ for (const page of WATER_PAGES) {
     continue;
   }
   assert.match(copy, /not a bite/);
+  if (page.id === "matagorda") {
+    assert.match(copy, /wind/i);
+    for (const item of faq) assert.equal(item.answer.startsWith("No"), false, item.answer);
+    assert.equal(faq[0]?.question, "Matagorda Bay fishing report this weekend");
+    assert.match(faq[0]?.answer ?? "", /^The Matagorda Bay fishing report this weekend/);
+    assert.match(copy, /Matagorda Bay/);
+    assert.match(copy, /through the day/);
+    assert.match(copy, /As of/);
+    continue;
+  }
   if (page.id !== "galveston") continue;
   assert.match(copy, /five minutes/);
   assert.match(copy, /Wind/);
@@ -638,6 +648,26 @@ for (const id of ["galveston", "matagorda"] as const) {
     new RegExp(`<h2 class="mt-1 font-heading text-5xl text-\\[color:var\\(--cream\\)\\]">${shortName}</h2>`),
     `${id} card title`,
   );
+  if (id === "matagorda") {
+    const faq = waterPageFaq("matagorda");
+    assert.ok(faq);
+    assert.match(html, /id="water-faq-title"/);
+    assert.doesNotMatch(html, /Rollover/);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+      (match) => JSON.parse(match[1]) as { "@type"?: string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] },
+    );
+    const faqLd = blocks.find((block) => block["@type"] === "FAQPage");
+    assert.ok(faqLd, "matagorda FAQPage JSON-LD");
+    assert.deepEqual(
+      faqLd.mainEntity?.map((entry) => entry.name),
+      faq.map((item) => item.question),
+    );
+    for (const item of faq) {
+      assert.equal(html.includes(item.question), true, item.question);
+      assert.equal(html.includes(item.answer), true, item.answer);
+      assert.equal(item.answer.startsWith("No"), false, item.answer);
+    }
+  }
 }
 
 globalThis.fetch = originalFetch;
