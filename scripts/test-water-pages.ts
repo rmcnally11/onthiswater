@@ -196,7 +196,7 @@ assert.deepEqual(texasIds, ["galveston", ...TEXAS_BAY_WATER_IDS]);
 
 for (const page of WATER_PAGES) {
   const faq = waterPageFaq(page.id);
-  if (page.id !== "galveston") {
+  if (page.id !== "galveston" && page.id !== "aransas") {
     assert.equal(faq, null, page.id);
     continue;
   }
@@ -222,11 +222,16 @@ for (const page of WATER_PAGES) {
   assert.doesNotMatch(copy, /honey/i);
   assert.doesNotMatch(copy, /rollover/i);
   assert.doesNotMatch(copy, /\bjacks?\b/i);
-  assert.match(copy, /not a bite/);
-  assert.match(copy, /five minutes/);
   assert.match(copy, /NOAA/);
-  assert.match(copy, /Wind/);
   assert.match(copy, /tide/);
+  if (page.id === "aransas") {
+    assert.match(copy, /not whether fish are biting/);
+    continue;
+  }
+  assert.match(copy, /not a bite/);
+  if (page.id !== "galveston") continue;
+  assert.match(copy, /five minutes/);
+  assert.match(copy, /Wind/);
   assert.match(copy, /moon/i);
   assert.match(copy, /sky/i);
   assert.equal(
