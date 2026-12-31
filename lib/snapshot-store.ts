@@ -1,6 +1,29 @@
 import { get, put, del } from "@vercel/blob";
 import { DeadlineError, withAbortDeadline } from "@/lib/deadline";
+import { snapshotMismatchFields } from "@/lib/snapshot-mismatch";
 import type { Briefing, CalendarDay } from "@/lib/types";
+
+export type SnapshotSurface = "card" | "water" | "home";
+
+const loggedMismatch = new Set<string>();
+
+function noteMismatch(
+  stored: MorningSnapshot | null,
+  served: MorningSnapshot,
+  key: string,
+  surface?: SnapshotSurface,
+) {
+  if (!stored || !surface) return;
+  const fields = snapshotMismatchFields(stored, served);
+  if (!fields.length) return;
+  const bits = key.split("/");
+  const areaId = stored.briefing.area?.id ?? (bits[0] === "morning" ? bits[3] : key);
+  const hourKey = bits[0] === "morning" ? (bits[6] ?? key).replace(/\.json$/, "") : key;
+  const id = `${areaId}|${hourKey}|${surface}`;
+  if (loggedMismatch.has(id)) return;
+  loggedMismatch.add(id);
+  console.warn("card/page mismatch", areaId, hourKey, surface, fields.join(","));
+}
 
 /**
  * One morning record per deployment environment, area, activity, local date,
@@ -287,6 +310,7 @@ export async function readOrCreate(
   key: string,
   compute: () => Promise<MorningSnapshot>,
   retireKey?: string,
+  surface?: SnapshotSurface,
 ): Promise<MorningSnapshot> {
   let hit: MorningSnapshot | null;
   try {
@@ -295,7 +319,9 @@ export async function readOrCreate(
     if (!isBlobThrottle(error)) throw error;
     // Blob is throttled: serve a fresh compute rather than skipping the desk.
     console.warn("snapshot recompute", key, "throttle");
-    return clone(await compute());
+    const fresh = clone(await compute());
+    noteMismatch(await store.read(key).catch(() => null), fresh, key, surface);
+    return fresh;
   }
   if (hit) return hit;
 
@@ -303,6 +329,7 @@ export async function readOrCreate(
   if (!snapshotReady(fresh)) {
     console.warn("snapshot recompute", key, "not-ready");
     const raced = await store.read(key).catch(() => null);
+    noteMismatch(raced, fresh, key, surface);
     return raced ?? fresh;
   }
   console.warn("snapshot recompute", key, "miss");
@@ -320,7 +347,10 @@ export async function readOrCreate(
       if (isBlobThrottle(error)) return fresh;
       throw error;
     });
-    if (stored) return stored;
+    if (stored) {
+      noteMismatch(stored, fresh, key, surface);
+      return stored;
+    }
     await sleep(40 * (attempt + 1));
   }
   throw new Error("Morning snapshot was not readable after write");

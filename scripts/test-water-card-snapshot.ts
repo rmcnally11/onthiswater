@@ -19,8 +19,8 @@ const cardSrc = read("app/(cards)/card/page.tsx");
 const storeSrc = read("lib/snapshot-store.ts");
 const briefingSrc = read("lib/briefing.ts");
 
-assert.match(waterSrc, /getMorningSnapshot\(area\.id\)/);
-assert.match(cardSrc, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h\)/);
+assert.match(waterSrc, /getMorningSnapshot\(area\.id, undefined, undefined, undefined, "water"\)/);
+assert.match(cardSrc, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h, "card"\)/);
 assert.match(briefingSrc, /readOrCreate\(/);
 assert.match(briefingSrc, /snapshotStore\(\)/);
 assert.match(storeSrc, /get\(key, \{ access: "private", useCache: false/);

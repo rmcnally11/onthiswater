@@ -270,7 +270,7 @@ assert.match(quietCalendar, /Calendar did not set/);
 const cardSource = readFileSync(new URL("../app/(cards)/card/page.tsx", import.meta.url), "utf8");
 assert.doesNotMatch(cardSource, /ScoreRing|of 10|OF 10|Scores are 1/);
 assert.match(cardSource, /noScore:\s*true/);
-assert.match(cardSource, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h\)/);
+assert.match(cardSource, /getMorningSnapshot\(area\.id, undefined, undefined, q\.h, "card"\)/);
 assert.match(cardSource, /HouseCardFrame className="box-border h-\[675px\] w-\[1200px\]"/);
 assert.match(
   cardSource,

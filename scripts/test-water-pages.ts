@@ -56,7 +56,7 @@ assert.match(pageSource, /dynamicParams = false/);
 assert.match(pageSource, /generateStaticParams/);
 assert.match(pageSource, /notFound\(\)/);
 assert.match(pageSource, /<MorningCard /);
-assert.match(pageSource, /getMorningSnapshot\(area\.id\)/);
+assert.match(pageSource, /getMorningSnapshot\(area\.id, undefined, undefined, undefined, "water"\)/);
 assert.match(cardSource, /getMorningSnapshot\(/);
 assert.match(pageSource, /<AlmanacSubscribe placement="water-page"/);
 assert.doesNotMatch(pageSource, /site-header/);

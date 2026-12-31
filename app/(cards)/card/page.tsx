@@ -127,7 +127,7 @@ export default async function MorningCardPage({
   let briefing;
   let yolo = null;
   try {
-    const snap = await getMorningSnapshot(area.id, undefined, undefined, q.h);
+    const snap = await getMorningSnapshot(area.id, undefined, undefined, q.h, "card");
     briefing = snap.briefing;
     yolo = snap.yolo;
   } catch (error) {
