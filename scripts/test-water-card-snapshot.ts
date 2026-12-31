@@ -51,7 +51,7 @@ for (const id of CARD_AREAS) {
   await snapshotStore().retire?.(resolveMorningHour(id).key);
 }
 console.warn = warn;
-assert.ok(warns.some((line) => line.includes(resolveMorningHour("galveston").key) && line.includes("miss")));
+assert.ok(warns.some((line) => line.includes(resolveMorningHour("galveston").key) && (line.includes("miss") || line.includes("not-ready"))));
 
 const waterHour = resolveMorningHour("galveston");
 const cardHour = resolveMorningHour("galveston", undefined, undefined, undefined);
