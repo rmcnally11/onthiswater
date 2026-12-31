@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { get, put, del } from "@vercel/blob";
 import { DeadlineError, withAbortDeadline } from "@/lib/deadline";
 import { snapshotMismatchFields } from "@/lib/snapshot-mismatch";
@@ -17,8 +18,8 @@ function noteMismatch(
   const fields = snapshotMismatchFields(stored, served);
   if (!fields.length) return;
   const bits = key.split("/");
-  const areaId = stored.briefing.area?.id ?? (bits[0] === "morning" ? bits[3] : key);
-  const hourKey = bits[0] === "morning" ? (bits[6] ?? key).replace(/\.json$/, "") : key;
+  const areaId = stored.briefing.area?.id ?? bits[3] ?? key;
+  const hourKey = (bits[6] ?? key).replace(/\.json$/, "");
   const id = `${areaId}|${hourKey}|${surface}`;
   if (loggedMismatch.has(id)) return;
   loggedMismatch.add(id);
@@ -320,7 +321,11 @@ export async function readOrCreate(
     // Blob is throttled: serve a fresh compute rather than skipping the desk.
     console.warn("snapshot recompute", key, "throttle");
     const fresh = clone(await compute());
-    noteMismatch(await store.read(key).catch(() => null), fresh, key, surface);
+    try {
+      after(() => store.read(key).then((stored) => noteMismatch(stored, fresh, key, surface)).catch(() => undefined));
+    } catch {
+      // No request context, so skip the extra read on the throttled path.
+    }
     return fresh;
   }
   if (hit) return hit;
