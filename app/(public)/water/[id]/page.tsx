@@ -129,7 +129,7 @@ export default async function WaterLandingPage({
   let briefing;
   let yolo = null;
   try {
-    const snap = await withFetchRevalidate(WATER_PAGE_REVALIDATE_S, () => getMorningSnapshot(area.id));
+    const snap = await withFetchRevalidate(WATER_PAGE_REVALIDATE_S, () => getMorningSnapshot(area.id, undefined, undefined, undefined, "water"));
     briefing = snap.briefing;
     yolo = snap.yolo;
   } catch (error) {

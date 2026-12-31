@@ -5,7 +5,7 @@ import { getYoloDay } from "@/lib/calendar";
 import { loadConditions } from "@/lib/conditions";
 import { buildBriefing } from "@/lib/engine";
 import { loadOfficialLayers } from "@/lib/layers";
-import { readOrCreate, snapshotKey, snapshotStore, type MorningSnapshot } from "@/lib/snapshot-store";
+import { readOrCreate, snapshotKey, snapshotStore, type MorningSnapshot, type SnapshotSurface } from "@/lib/snapshot-store";
 import { isYmd, parseHourStamp, snapshotHour, startOfDayInZone, ymdInZone } from "@/lib/time";
 
 export { parseActivity };
@@ -131,6 +131,7 @@ export async function getMorningSnapshot(
   activityRaw?: string | null,
   dateRaw?: string | null,
   hourRaw?: string | null,
+  surface?: SnapshotSurface,
 ): Promise<MorningSnapshot> {
   const { area, activity, dateYmd, hourKey, key } = resolveMorningHour(
     areaId,
@@ -149,6 +150,7 @@ export async function getMorningSnapshot(
     key,
     () => computeSnapshot(area.id, activity, dateYmd, hourKey),
     retireKey,
+    surface,
   ).finally(() => {
     if (inflight.get(key) === work) inflight.delete(key);
   });
@@ -160,7 +162,8 @@ export async function getBriefing(
   areaId?: string | null,
   activityRaw?: string | null,
   dateRaw?: string | null,
+  surface?: SnapshotSurface,
 ): Promise<Briefing> {
-  const snap = await getMorningSnapshot(areaId, activityRaw, dateRaw);
+  const snap = await getMorningSnapshot(areaId, activityRaw, dateRaw, undefined, surface);
   return snap.briefing;
 }

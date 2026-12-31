@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { snapshotMismatchFields } from "../lib/snapshot-mismatch.ts";
 import { memorySnapshotStore, readOrCreate, snapshotKey, type MorningSnapshot } from "../lib/snapshot-store.ts";
 
 function snap(score: number, wind: number | null, yolo: string | null): MorningSnapshot {
@@ -79,5 +80,32 @@ assert.equal(previewKey, "morning/v1/preview/hatteras/all/2026-10-06/08.json");
 assert.equal(localKey, "morning/v1/development/hatteras/all/2026-10-06/08.json");
 assert.notEqual(prodKey, previewKey);
 assert.equal(snapshotKey("hatteras", "all", "2026-10-06", "08", "preview weird"), "morning/v1/development/hatteras/all/2026-10-06/08.json");
+
+const reading = (wind: number, generatedAt: string) => ({
+  v: 1 as const, yolo: null,
+  briefing: { kind: "today", overall: 7.2, generatedAt, area: { id: "galveston" }, conditions: { waterTempF: 68.2, tides: { stage: "incoming" }, weather: { windMph: wind, windCardinal: "NE" } } },
+}) as MorningSnapshot;
+assert.deepEqual(snapshotMismatchFields(reading(7.2, "a"), reading(7.4, "b")), []);
+assert.deepEqual(snapshotMismatchFields(reading(7, "a"), reading(16, "a")), ["wind"]);
+const mismatchLogs: string[] = [];
+const warn = console.warn;
+console.warn = (...args: unknown[]) => { mismatchLogs.push(args.map(String).join(" ")); };
+const held = reading(7, "stored");
+let reads = 0;
+const lateStore = { async read() { reads += 1; return reads % 2 ? null : held; }, async create() { return "exists" as const; } };
+await readOrCreate(lateStore, snapshotKey("galveston", "all", "2026-12-31", "08"), async () => reading(16, "fresh"), undefined, "card");
+await readOrCreate(lateStore, snapshotKey("galveston", "all", "2026-12-31", "08"), async () => reading(16, "fresh"), undefined, "card");
+reads = 0;
+const matchStore = { async read() { reads += 1; return reads === 1 ? null : reading(7.1, "stored"); }, async create() { return "exists" as const; } };
+await readOrCreate(matchStore, snapshotKey("galveston", "all", "2026-12-31", "09"), async () => reading(7.4, "fresh"), undefined, "water");
+console.warn = warn;
+assert.deepEqual(mismatchLogs.filter((line) => line.startsWith("card/page mismatch")), ["card/page mismatch galveston 08 card wind"]);
+let releaseThrottle = () => undefined as void;
+const throttleGate = new Promise<void>((resolve) => { releaseThrottle = resolve; });
+let throttleReads = 0;
+const throttleStore = { async read() { throttleReads += 1; if (throttleReads === 1) throw new Error("429"); await throttleGate; return held; }, async create() { return "created" as const; } };
+const throttleResult = await Promise.race([readOrCreate(throttleStore, snapshotKey("galveston", "all", "2026-12-31", "10"), async () => reading(16, "fresh"), undefined, "home"), sleep(200).then(() => null)]);
+releaseThrottle();
+assert.equal(throttleResult?.briefing.conditions.weather.windMph, 16);
 
 console.log("ok snapshot store");

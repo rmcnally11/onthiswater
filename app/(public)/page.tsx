@@ -162,11 +162,11 @@ export default async function Home({
     const todayYmd = date ?? ymdInZone(new Date(), desk.area.timezone);
     const tomorrowYmd = addDaysYmd(todayYmd, 1);
     [briefing, yolo, tomorrow] = await Promise.all([
-      getBriefing(desk.area.id, desk.activity, date),
+      getBriefing(desk.area.id, desk.activity, date, "home"),
       getYoloDay(desk.area, desk.activity),
       date
         ? Promise.resolve(null)
-        : getBriefing(desk.area.id, desk.activity, tomorrowYmd).catch(() => null),
+        : getBriefing(desk.area.id, desk.activity, tomorrowYmd, "home").catch(() => null),
     ]);
   } catch (e) {
     error = e instanceof Error ? e.message : "Could not build the briefing.";
