@@ -1,0 +1,31 @@
+{
+  "wind": { "s": "8.0", "d": "67", "g": "11.0" },
+  "waterTempF": "62.2",
+  "waterLevelFt": "1.10",
+  "airPressureMb": "1016.4",
+  "hourlyTideFt": "1.20",
+  "hilo": [
+    { "hourUtc": 2, "v": "0.20", "type": "L" },
+    { "hourUtc": 8, "v": "1.40", "type": "H" },
+    { "hourUtc": 14, "v": "0.10", "type": "L" },
+    { "hourUtc": 20, "v": "1.30", "type": "H" }
+  ],
+  "nws": {
+    "cwa": "HGX",
+    "windSpeed": "8 mph",
+    "windDirection": "ENE",
+    "temperature": 68,
+    "shortForecast": "Clear",
+    "precipChance": 0
+  },
+  "openMeteo": {
+    "temperature_2m": 68,
+    "wind_speed_10m": 8,
+    "wind_direction_10m": 67,
+    "wind_gusts_10m": 11,
+    "pressure_msl": 1016,
+    "precipitation": 0,
+    "precipitation_probability": 0,
+    "weather_code": 0
+  }
+}
