@@ -97,6 +97,7 @@ assert.deepEqual(
 
 const titles = WATER_PAGES.map((page) => page.title);
 assert.equal(new Set(titles).size, titles.length, "titles are unique");
+const modeledLetterIds = ["andros", "ascension", "alphonse", "horta", "sao-miguel"] as const;
 
 const paths = sitemap().map((row) => new URL(row.url).pathname);
 
@@ -123,11 +124,16 @@ for (const page of WATER_PAGES) {
     );
   } else {
     assert.equal(page.title.endsWith(" | On This Water"), true, page.title);
-    assert.equal(page.title.includes("Fishing Report & Conditions"), true, page.title);
+    const modeledLetter = (modeledLetterIds as readonly string[]).includes(page.id);
+    assert.equal(
+      page.title.includes(modeledLetter ? "Fishing Report & Conditions" : "Fishing Report & Tides"),
+      true,
+      page.title,
+    );
     assert.ok(page.title.length <= 60, `${page.title.length} ${page.title}`);
   }
   if (page.id === "galveston") {
-    assert.equal(page.title, "Galveston Fishing Report & Conditions | On This Water");
+    assert.equal(page.title, "Galveston Fishing Report & Tides | On This Water");
   }
   assert.equal(page.title.includes(page.id), false, page.id);
   assert.notEqual(page.title, deskTitle(area), page.id);
